@@ -98,9 +98,9 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
         <input id="sid" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="เช่น 10001">
       </div>
       <div class="f">
-        <label for="pin">PIN หรือรหัสผ่าน</label>
-        <input id="pin" type="password" autocomplete="off" maxlength="30" placeholder="PIN ที่อาจารย์ให้ หรือรหัสผ่านของตัวเอง">
-        <div class="hint">ลืมรหัสผ่าน ให้อาจารย์รีเซ็ต แล้วเข้าด้วย PIN เดิม</div>
+        <label for="pin">PIN</label>
+        <input id="pin" type="password" autocomplete="off" maxlength="30" placeholder="PIN ที่อาจารย์ให้ หรือที่เปลี่ยนเอง">
+        <div class="hint">ลืม PIN ให้ถามอาจารย์ประจำวิชา</div>
       </div>
       <button class="go" id="go" type="submit">ดูคะแนน</button>
       <p class="err" id="err" role="alert"></p>
@@ -157,17 +157,17 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
       ${has(d.note) ? `<p class="note">${esc(d.note)}</p>` : ''}
     </article>
     <div class="acts">
-      <button class="out" id="pwBtn" type="button">${d.hasPassword ? 'เปลี่ยนรหัสผ่าน' : 'ตั้งรหัสผ่านของตัวเอง'}</button>
+      <button class="out" id="pwBtn" type="button">เปลี่ยน PIN</button>
       <button class="out" id="out" type="button">ออก</button>
     </div>
     <section class="card pwbox" id="pwBox" hidden>
-      <p>${d.hasPassword ? 'ตั้งรหัสผ่านใหม่แทนอันเดิม' : 'ตั้งแล้ว ครั้งหน้าให้ใช้รหัสผ่านนี้แทน PIN และ PIN เดิมจะใช้ไม่ได้อีก'}</p>
+      <p>ครั้งหน้าให้ใช้ PIN ใหม่ อาจารย์มองเห็น PIN ในชีตได้ อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
       <form id="pwForm" novalidate>
-        <div class="f"><label for="pw1">รหัสผ่านใหม่</label>
-          <input id="pw1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 6 ตัว"></div>
+        <div class="f"><label for="pw1">PIN ใหม่</label>
+          <input id="pw1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 4 ตัว"></div>
         <div class="f"><label for="pw2">พิมพ์อีกครั้ง</label>
           <input id="pw2" type="password" autocomplete="new-password" maxlength="30"></div>
-        <button class="go" id="pwGo" type="submit">บันทึกรหัสผ่าน</button>
+        <button class="go" id="pwGo" type="submit">บันทึก PIN ใหม่</button>
         <p class="err" id="pwErr" role="alert"></p>
       </form>
       <p class="ok" id="pwOk" hidden></p>
@@ -183,25 +183,24 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
   async function savePassword(e) {
     e.preventDefault();
     const a = $('pw1').value, b = $('pw2').value;
-    if (a.length < 6) { $('pwErr').textContent = 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัว'; return; }
-    if (a !== b) { $('pwErr').textContent = 'รหัสผ่าน 2 ช่องไม่ตรงกัน'; return; }
+    if (a.length < 4) { $('pwErr').textContent = 'PIN ต้องยาวอย่างน้อย 4 ตัว'; return; }
+    if (a !== b) { $('pwErr').textContent = 'PIN 2 ช่องไม่ตรงกัน'; return; }
     $('pwErr').textContent = '';
     $('pwGo').disabled = true;
     $('pwGo').textContent = 'กำลังบันทึก…';
     try {
-      const r = await call('setPassword', cred.cls, cred.sid, cred.secret, a);
+      const r = await call('changePin', cred.cls, cred.sid, cred.secret, a);
       if (r.ok) {
         cred.secret = a;
         $('pwForm').hidden = true;
-        $('pwOk').textContent = 'บันทึกแล้ว ครั้งหน้าเข้าด้วยรหัสผ่านนี้';
+        $('pwOk').textContent = 'บันทึกแล้ว ครั้งหน้าเข้าด้วย PIN ใหม่';
         $('pwOk').hidden = false;
-        $('pwBtn').textContent = 'เปลี่ยนรหัสผ่าน';
       } else { $('pwErr').textContent = r.msg; }
     } catch (err) {
       $('pwErr').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
     } finally {
       $('pwGo').disabled = false;
-      $('pwGo').textContent = 'บันทึกรหัสผ่าน';
+      $('pwGo').textContent = 'บันทึก PIN ใหม่';
     }
   }
 
@@ -220,7 +219,7 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
     e.preventDefault();
     const cls = $('cls').value, sid = $('sid').value.trim(), pin = $('pin').value.trim();
     if (!cls) { $('err').textContent = 'เลือกห้องเรียนก่อน'; return; }
-    if (!sid || !pin) { $('err').textContent = 'กรอกรหัสนักเรียนและ PIN/รหัสผ่านให้ครบ'; return; }
+    if (!sid || !pin) { $('err').textContent = 'กรอกรหัสนักเรียนและ PIN ให้ครบ'; return; }
     $('err').textContent = '';
     $('go').disabled = true;
     $('go').textContent = 'กำลังค้นหา…';

@@ -15,7 +15,7 @@ function load(data, opts) {
   vm.runInContext(CODE, ctx);
   // Apps Script ส่งค่ากลับหน้าเว็บแบบ JSON อยู่แล้ว
   const wrap = f => (...a) => JSON.parse(JSON.stringify(f(...a)));
-  return { getInfo: wrap(ctx.getInfo), lookup: wrap(ctx.lookup), setPassword: wrap(ctx.setPassword) };
+  return { getInfo: wrap(ctx.getInfo), lookup: wrap(ctx.lookup), changePin: wrap(ctx.changePin) };
 }
 let n = 0;
 function t(name, fn) { fn(); n++; console.log('  ok', name); }
@@ -140,66 +140,41 @@ t('ช่องว่าง / ข้อมูลยาวผิดปกติ',
   assert.strictEqual(g.lookup('ม.4-1', null, undefined).ok, false);
 });
 
-t('SHA-256 ตัวจำลองตรงกับของจริง', () => {
-  const { sha256Signed_ } = require('./mock_gas.js');
-  for (const s of ['', 'abc', 'salt:รหัสไทย123', 'x'.repeat(200)]) {
-    const want = [...require('crypto').createHash('sha256').update(s).digest()].map(b => b > 127 ? b - 256 : b);
-    assert.deepStrictEqual(sha256Signed_(s), want);
-  }
-});
-
-t('ตั้งรหัสผ่านเอง แล้ว PIN เดิมใช้ไม่ได้', () => {
+t('นักเรียนเปลี่ยน PIN เอง อาจารย์เห็น PIN ใหม่ในชีต', () => {
   const data = copy(SAMPLE);
   const g = load(data);
-  assert.strictEqual(g.lookup('ม.4-1', '10001', '1234').data.hasPassword, false);
-  const r = g.setPassword('ม.4-1', '10001', '1234', 'ninja2026');
+  const r = g.changePin('ม.4-1', '10001', '1234', '8642');
   assert.strictEqual(r.ok, true, JSON.stringify(r));
-  const rows = data.classes['ม.4-1'];
-  assert.strictEqual(rows[0][9], '_รหัสผ่าน', 'สร้างหัวคอลัมน์ให้');
-  assert.match(rows[2][9], /^[0-9a-f]{16}\$[0-9a-f]{64}$/, 'เก็บแบบ hash');
-  assert.ok(!rows[2][9].includes('ninja2026'));
-  assert.strictEqual(g.lookup('ม.4-1', '10001', '1234').ok, false, 'PIN เดิมต้องใช้ไม่ได้');
-  const ok = g.lookup('ม.4-1', '10001', 'ninja2026');
-  assert.strictEqual(ok.ok, true);
-  assert.strictEqual(ok.data.hasPassword, true);
-  assert.ok(!JSON.stringify(ok).includes('$'), 'ห้ามส่ง hash กลับไป');
-  assert.ok(!ok.data.scores.some(s => s.label.startsWith('_')));
-  // คนอื่นยังใช้ PIN ได้ปกติ
-  assert.strictEqual(g.lookup('ม.4-1', '10002', '9674').ok, true);
+  assert.strictEqual(data.classes['ม.4-1'][2][2], '8642', 'PIN ใหม่อยู่ในคอลัมน์ PIN');
+  assert.strictEqual(data.classes['ม.4-1'][0].length, 9, 'ไม่สร้างคอลัมน์เพิ่ม');
+  assert.strictEqual(g.lookup('ม.4-1', '10001', '1234').ok, false, 'PIN เดิมใช้ไม่ได้');
+  assert.strictEqual(g.lookup('ม.4-1', '10001', '8642').ok, true);
+  assert.ok(!JSON.stringify(g.lookup('ม.4-1', '10001', '8642')).includes('8642'), 'ไม่ส่ง PIN กลับไป');
+  assert.strictEqual(g.lookup('ม.4-1', '10002', '9674').ok, true, 'คนอื่นไม่โดนผลกระทบ');
 });
 
-t('เปลี่ยนรหัสผ่านซ้ำได้ รหัสเก่าใช้ไม่ได้', () => {
-  const data = copy(SAMPLE);
-  const g = load(data);
-  g.setPassword('ม.4-1', '10001', '1234', 'first-pass');
-  assert.strictEqual(g.setPassword('ม.4-1', '10001', 'first-pass', 'second-pass').ok, true);
-  assert.strictEqual(g.lookup('ม.4-1', '10001', 'first-pass').ok, false);
-  assert.strictEqual(g.lookup('ม.4-1', '10001', 'second-pass').ok, true);
-  // แถวเดิม คอลัมน์เดิม ไม่สร้างคอลัมน์ซ้ำ
-  assert.strictEqual(data.classes['ม.4-1'][0].filter(h => h === '_รหัสผ่าน').length, 1);
-});
-
-t('ตั้งรหัสผ่านไม่ได้ถ้ารหัสปัจจุบันผิด / สั้น / ซ้ำกับ PIN', () => {
+t('เปลี่ยน PIN ไม่ได้ถ้า PIN ปัจจุบันผิด / สั้น / ซ้ำของเดิม', () => {
   const g = load(copy(SAMPLE));
-  assert.match(g.setPassword('ม.4-1', '10001', '0000', 'goodpass1').msg, /ไม่ถูกต้อง/);
-  assert.match(g.setPassword('ม.4-1', '10001', '1234', '12345').msg, /อย่างน้อย 6/);
-  assert.match(g.setPassword('ม.4-1', '10001', '1234', '001234').msg, /PIN เดิม/);
-  assert.match(g.setPassword('ม.4-1', '10001', '1234', ' spaced ').msg, /ช่องว่าง/);
-  assert.match(g.setPassword('ม.4-1', '10001', '1234', 'y'.repeat(31)).msg, /ยาวเกินไป/);
+  assert.match(g.changePin('ม.4-1', '10001', '0000', '5678').msg, /ไม่ถูกต้อง/);
+  assert.match(g.changePin('ม.4-1', '10001', '1234', '123').msg, /อย่างน้อย 4/);
+  assert.match(g.changePin('ม.4-1', '10001', '1234', '01234').msg, /ไม่ซ้ำ/);
+  assert.match(g.changePin('ม.4-1', '10001', '1234', ' 9999').msg, /ช่องว่าง/);
+  assert.match(g.changePin('ม.4-1', '10001', '1234', 'y'.repeat(31)).msg, /ยาวเกินไป/);
 });
 
-t('ตั้งรหัสผ่านด้วยรหัสผิดก็นับรวมในการล็อก', () => {
+t('เปลี่ยน PIN ด้วย PIN ผิดก็นับรวมในการล็อก', () => {
   const g = load(copy(SAMPLE));
-  for (let i = 0; i < 5; i++) g.setPassword('ม.4-1', '10001', '0000', 'goodpass1');
+  for (let i = 0; i < 5; i++) g.changePin('ม.4-1', '10001', '0000', '5678');
   assert.match(g.lookup('ม.4-1', '10001', '1234').msg, /รอ 10 นาที/);
 });
 
-t('อาจารย์ลบช่องรหัสผ่าน = รีเซ็ต กลับไปใช้ PIN ได้', () => {
+t('PIN เป็นตัวอักษรได้ และเปลี่ยนซ้ำได้', () => {
   const data = copy(SAMPLE);
   const g = load(data);
-  g.setPassword('ม.4-1', '10001', '1234', 'forgotten1');
-  data.classes['ม.4-1'][2][9] = '';
-  assert.strictEqual(g.lookup('ม.4-1', '10001', '1234').ok, true);
+  g.changePin('ม.4-1', '10001', '1234', 'meow');
+  assert.strictEqual(g.changePin('ม.4-1', '10001', 'meow', 'woof99').ok, true);
+  assert.strictEqual(g.lookup('ม.4-1', '10001', 'woof99').ok, true);
+  assert.strictEqual(data.classes['ม.4-1'][2][2], 'woof99');
 });
 
 t('คอลัมน์ที่หัวขึ้นต้นด้วย _ ไม่แสดง', () => {

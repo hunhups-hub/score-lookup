@@ -10,19 +10,17 @@
  *   คอลัมน์ที่หัวขึ้นต้นด้วย _ จะไม่แสดงให้นักเรียนเห็น
  *   แท็บที่ชื่อขึ้นต้นด้วย _ หรือถูกซ่อน จะไม่โชว์ให้นักเรียนเลือก
  *
- * รหัสผ่าน: ครั้งแรกนักเรียนใช้ PIN ที่อาจารย์ให้ แล้วตั้งรหัสผ่านเองได้
- *   ระบบเก็บแบบเข้ารหัส (hash) ในคอลัมน์ "_รหัสผ่าน" (สร้างให้อัตโนมัติ)
- *   ตั้งรหัสผ่านแล้ว PIN เดิมจะใช้ไม่ได้ ถ้านักเรียนลืม อาจารย์ลบช่อง _รหัสผ่าน ของคนนั้น แล้วใช้ PIN ได้อีกครั้ง
+ * เปลี่ยน PIN: นักเรียนเปลี่ยน PIN ของตัวเองได้ PIN ใหม่เขียนทับในคอลัมน์ PIN
+ *   อาจารย์จึงเห็น PIN ปัจจุบันของทุกคนในชีต ถ้านักเรียนลืม อาจารย์ดูให้หรือแก้ในชีตได้เลย
  *
  * ความปลอดภัย: นักเรียนไม่เคยได้ข้อมูลทั้งชีต เซิร์ฟเวอร์ส่งกลับเฉพาะแถวของคนที่ใส่ถูก
  * และถ้าใส่ผิดเกิน MAX_FAILS ครั้ง รหัสนั้นจะถูกล็อก LOCK_SECONDS วินาที
  */
 
 var SETTINGS_SHEET = 'ตั้งค่า';
-var PW_HEADER = '_รหัสผ่าน';
 var MAX_FAILS = 5;
 var LOCK_SECONDS = 600;
-var PW_MIN = 6;
+var PIN_MIN = 4;
 
 /* ---------- หน้าเว็บ ---------- */
 
@@ -57,29 +55,22 @@ function lookup(className, studentId, secret) {
   if (!a.ok) return a;
   var res = buildResult_(a.values[0], a.values[a.row], a.maxRow, a.c);
   res.className = className;
-  res.hasPassword = a.hasPassword;
   return { ok: true, data: res };
 }
 
-function setPassword(className, studentId, secret, newPassword) {
-  newPassword = String(newPassword == null ? '' : newPassword);
-  if (newPassword.length < PW_MIN) return fail_('รหัสผ่านต้องยาวอย่างน้อย ' + PW_MIN + ' ตัว');
-  if (newPassword.length > 30) return fail_('รหัสผ่านยาวเกินไป (ไม่เกิน 30 ตัว)');
-  if (/^\s|\s$/.test(newPassword)) return fail_('รหัสผ่านห้ามขึ้นต้นหรือลงท้ายด้วยช่องว่าง');
+function changePin(className, studentId, currentPin, newPin) {
+  newPin = String(newPin == null ? '' : newPin);
+  if (newPin.length < PIN_MIN) return fail_('PIN ต้องยาวอย่างน้อย ' + PIN_MIN + ' ตัว');
+  if (newPin.length > 30) return fail_('PIN ยาวเกินไป (ไม่เกิน 30 ตัว)');
+  if (/^\s|\s$/.test(newPin)) return fail_('PIN ห้ามขึ้นต้นหรือลงท้ายด้วยช่องว่าง');
 
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    var a = authenticate_(className, studentId, secret);
+    var a = authenticate_(className, studentId, currentPin);
     if (!a.ok) return a;
-    if (norm_(newPassword) === norm_(a.values[a.row][a.c.pin])) return fail_('ห้ามใช้ PIN เดิมเป็นรหัสผ่าน');
-
-    var col = a.c.pw;
-    if (col < 0) {
-      col = a.values[0].length;
-      a.sheet.getRange(1, col + 1).setValue(PW_HEADER);
-    }
-    a.sheet.getRange(a.row + 1, col + 1).setNumberFormat('@').setValue(hashPassword_(newPassword));
+    if (norm_(newPin) === norm_(a.values[a.row][a.c.pin])) return fail_('PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม');
+    a.sheet.getRange(a.row + 1, a.c.pin + 1).setNumberFormat('@').setValue(newPin);
     return { ok: true };
   } finally {
     lock.releaseLock();
@@ -113,8 +104,8 @@ function fillMissingPins() {
 function authenticate_(className, studentId, secret) {
   studentId = String(studentId == null ? '' : studentId).trim();
   secret = String(secret == null ? '' : secret);
-  if (!studentId || !secret.trim()) return fail_('กรอกรหัสนักเรียนและ PIN/รหัสผ่านให้ครบ');
-  if (studentId.length > 30 || secret.length > 30) return fail_('รหัสนักเรียนหรือรหัสผ่านไม่ถูกต้อง');
+  if (!studentId || !secret.trim()) return fail_('กรอกรหัสนักเรียนและ PIN ให้ครบ');
+  if (studentId.length > 30 || secret.length > 30) return fail_('รหัสนักเรียนหรือ PIN ไม่ถูกต้อง');
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!readSettings_(ss).open) return fail_('ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน');
@@ -137,13 +128,13 @@ function authenticate_(className, studentId, secret) {
   if (!m.ok) {
     cache.put(key, String(fails + 1), LOCK_SECONDS);
     var left = MAX_FAILS - fails - 1;
-    return fail_('รหัสนักเรียนหรือรหัสผ่านไม่ถูกต้อง' + (left > 0 && left <= 2 ? ' (ลองได้อีก ' + left + ' ครั้ง)' : ''));
+    return fail_('รหัสนักเรียนหรือ PIN ไม่ถูกต้อง' + (left > 0 && left <= 2 ? ' (ลองได้อีก ' + left + ' ครั้ง)' : ''));
   }
   cache.remove(key);
-  return { ok: true, sheet: sheet, values: values, row: m.row, c: m.c, maxRow: m.maxRow, hasPassword: m.hasPassword };
+  return { ok: true, sheet: sheet, values: values, row: m.row, c: m.c, maxRow: m.maxRow };
 }
 
-// หาแถวของนักเรียน ถ้ามีรหัสผ่านที่ตั้งเองแล้ว ใช้รหัสผ่าน ถ้ายังไม่มี ใช้ PIN
+// หาแถวของนักเรียนที่รหัสและ PIN ตรงกัน
 function matchRow_(values, studentId, secret) {
   if (!values.length) return { ok: false };
   var c = columns_(values[0]);
@@ -156,32 +147,11 @@ function matchRow_(values, studentId, secret) {
   for (var r = start; r < values.length; r++) {
     var row = values[r];
     if (norm_(row[c.id]) !== sid) continue;
-    var stored = c.pw >= 0 ? String(row[c.pw] == null ? '' : row[c.pw]).trim() : '';
-    var ok;
-    if (stored) {
-      ok = checkPassword_(secret, stored);
-    } else {
-      var rowPin = norm_(row[c.pin]);
-      ok = rowPin !== '' && rowPin === norm_(secret);
-    }
-    return ok ? { ok: true, row: r, c: c, maxRow: maxRow, hasPassword: !!stored } : { ok: false };
+    var rowPin = norm_(row[c.pin]);
+    var ok = rowPin !== '' && rowPin === norm_(secret);
+    return ok ? { ok: true, row: r, c: c, maxRow: maxRow } : { ok: false };
   }
   return { ok: false };
-}
-
-/* ---------- รหัสผ่าน (เก็บแบบ salt + SHA-256) ---------- */
-
-function hashPassword_(pw, salt) {
-  salt = salt || Utilities.getUuid().replace(/-/g, '').slice(0, 16);
-  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + pw, Utilities.Charset.UTF_8);
-  var hex = bytes.map(function (b) { return ((b + 256) % 256).toString(16); })
-    .map(function (h) { return h.length < 2 ? '0' + h : h; }).join('');
-  return salt + '$' + hex;
-}
-
-function checkPassword_(pw, stored) {
-  var salt = stored.split('$')[0];
-  return !!salt && hashPassword_(pw, salt) === stored;
 }
 
 /* ---------- ส่วนประมวลผล (ไม่แตะ Google API เทสต์ได้) ---------- */
@@ -226,7 +196,6 @@ function columns_(header) {
     id: find(/รหัสนักเรียน|เลขประจำตัวนักเรียน|^รหัส$|^student ?id$/i),
     name: find(/ชื่อ/),
     pin: find(/^(pin|รหัสผ่าน)$/i),
-    pw: find(/^_รหัสผ่าน$/),
     total: find(/^(รวม|คะแนนรวม|total)$/i),
     grade: find(/^(เกรด|ผลการเรียน|grade)$/i),
     note: find(/^หมายเหตุ$/)
@@ -240,7 +209,7 @@ function cell_(v) {
 }
 
 function buildResult_(header, row, maxRow, c) {
-  var skip = [c.id, c.name, c.pin, c.pw, c.total, c.grade, c.note];
+  var skip = [c.id, c.name, c.pin, c.total, c.grade, c.note];
   var scores = [];
   header.forEach(function (raw, i) {
     var h = String(raw == null ? '' : raw).trim();
