@@ -151,7 +151,7 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
         <span class="mark">${total}${has(d.grade) ? `<span class="grade">เกรด ${esc(d.grade)}</span>` : ''}</span></div>
       ${has(d.note) ? `<p class="note">${esc(d.note)}</p>` : ''}
     </article>
-    <button class="out" id="out" type="button">ออก / ดูของคนอื่น</button>`;
+    <button class="out" id="out" type="button">ออก</button>`;
     $('login').hidden = true;
     $('result').hidden = false;
     $('out').addEventListener('click', logout);
