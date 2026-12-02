@@ -1,0 +1,5 @@
+build/
+ส่งมอบ/
+คู่มือติดตั้ง.md
+__pycache__/
+node_modules/

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ดูคะแนน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&family=Itim&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday school tool, calm and clear for students on phones
+   IDEA a graded exam slip: blue-ink school paper, teacher's red pen on the total
+   PICTURE the result slip itself, ruled rows with score bars and a red-circled total
+   COLOUR paper white, school blue #1f3fbf, red pen #d7263d; night paper #10162e
+   TYPE Sarabun (Thai school documents) + Itim for the handwritten red marks
+   LAYOUT one column up to 520px; blue band header, form card, then result slip */
+:root{color-scheme:light dark;--bg:light-dark(#eef1fb,#0b1024);--paper:light-dark(#fff,#141b36);--ink:light-dark(#141a33,#e9ecf8);--soft:light-dark(#5a6283,#a3aacb);--blue:light-dark(#1f3fbf,#7d96ff);--band:#1f3fbf;--red:light-dark(#d7263d,#ff6b7d);--rule:light-dark(#d9def0,#283157);--track:light-dark(#e6eaf7,#222a4c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+.demo{background:#ffe08a;color:#3a2c00;padding:8px 16px;font-size:14px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;justify-content:center}
+.demo button{font:inherit;font-weight:600;border:1px solid #3a2c00;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer}
+header{background:var(--band);color:#fff;padding:28px 16px 64px}
+.wrap{max-width:520px;margin:0 auto}
+header h1{font-size:clamp(30px,8vw,40px);line-height:1.05;letter-spacing:-.01em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+header p{margin:0;opacity:.85}
+main{padding:0 16px 40px;margin-top:-44px}
+.card{background:var(--paper);border-radius:14px;box-shadow:0 1px 0 var(--rule),0 8px 24px -16px rgba(20,30,80,.35);padding:22px 20px}
+.notice{margin:0 0 18px;padding:10px 12px;border-left:3px solid var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent);border-radius:0 8px 8px 0;font-size:15px}
+label{display:block;font-weight:600;margin:0 0 6px}
+.f{margin-bottom:16px}
+select,input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--paper);border:1.5px solid var(--rule);border-radius:10px;padding:11px 12px;min-height:48px}
+select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px;border-color:var(--blue)}
+.hint{font-size:13px;color:var(--soft);margin-top:4px}
+.go{width:100%;font:inherit;font-size:17px;font-weight:800;color:#fff;background:var(--blue);border:0;border-radius:10px;min-height:50px;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.err{color:var(--red);font-weight:600;margin:12px 0 0;min-height:1.5em}
+.closed{text-align:center;padding:12px 0;color:var(--soft)}
+.slip{position:relative;background:var(--paper);background-image:repeating-linear-gradient(transparent 0 43px,var(--rule) 43px 44px);border-radius:14px;padding:22px 20px 18px;box-shadow:0 8px 24px -16px rgba(20,30,80,.35)}
+.slip::before{content:"";position:absolute;inset:0 auto 0 34px;width:1.5px;background:color-mix(in srgb,var(--red) 35%,transparent)}
+.who{padding-left:28px;margin-bottom:14px}
+.who h2{font-size:24px;line-height:1.15;margin:0;font-weight:800}
+.who p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.rows{list-style:none;margin:0;padding:0 0 0 28px}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;min-height:44px;padding:4px 0}
+.rows .lab{font-weight:600}
+.rows .val{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800;font-size:18px}
+.rows .val small{font-weight:400;color:var(--soft);font-size:14px}
+.rows .none{font-weight:400;font-size:14px;color:var(--soft)}
+.bar{grid-column:1/-1;height:6px;background:var(--track);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:3px;transform-origin:left;animation:grow .7s ease-out both}
+@keyframes grow{from{transform:scaleX(0)}}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 0 28px;padding-top:14px;border-top:2px solid var(--ink)}
+.sum .t{font-weight:800;font-size:18px;white-space:nowrap}
+.sum .t small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.mark{display:flex;align-items:center;gap:14px;font-family:Itim,cursive;color:var(--red)}
+.circle{position:relative;font-size:clamp(40px,12vw,52px);line-height:1;padding:10px 16px;white-space:nowrap}
+.circle small{font-size:.45em}
+.circle svg{position:absolute;inset:-4px -8px;width:calc(100% + 16px);height:calc(100% + 8px);overflow:visible}
+.circle path{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:draw .9s .3s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.grade{font-size:22px;white-space:nowrap}
+.note{margin:14px 0 0 28px;font-family:Itim,cursive;color:var(--red);font-size:18px}
+.out{display:block;margin:18px auto 0;font:inherit;font-weight:600;color:var(--blue);background:none;border:1.5px solid var(--blue);border-radius:10px;min-height:46px;padding:0 22px;cursor:pointer}
+.foot{text-align:center;color:var(--soft);font-size:13px;margin-top:18px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i,.circle path{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>
+  <span>หน้าตัวอย่าง ข้อมูลทั้งหมดเป็นข้อมูลปลอม</span>
+  <button type="button" id="fillDemo">ลองกรอกให้: ม.4-1 · 10001 · PIN 1234</button>
+</div>
+<header>
+  <div class="wrap">
+    <h1>ดูคะแนน</h1>
+    <p id="subject">กำลังโหลด…</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" id="login">
+    <p class="notice" id="notice" hidden></p>
+    <div id="closed" class="closed" hidden>ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน</div>
+    <form id="form" novalidate>
+      <div class="f">
+        <label for="cls">ห้องเรียน</label>
+        <select id="cls" required><option value="">กำลังโหลด…</option></select>
+      </div>
+      <div class="f">
+        <label for="sid">รหัสนักเรียน</label>
+        <input id="sid" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="เช่น 10001">
+      </div>
+      <div class="f">
+        <label for="pin">PIN</label>
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="ตัวเลข 4 หลักที่อาจารย์ให้">
+        <div class="hint">ลืม PIN ให้ถามอาจารย์ประจำวิชา</div>
+      </div>
+      <button class="go" id="go" type="submit">ดูคะแนน</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+  <section id="result" hidden aria-live="polite"></section>
+  <p class="foot">เห็นได้เฉพาะคะแนนของตัวเองเท่านั้น</p>
+</main>
+<!--DEMO-->
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const has = v => v !== '' && v != null;
+  const call = (fn, ...args) => new Promise((ok, bad) =>
+    google.script.run.withSuccessHandler(ok).withFailureHandler(bad)[fn](...args));
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  let info = null;
+
+  function renderInfo(d) {
+    info = d;
+    $('subject').textContent = d.subject || 'ระบบดูคะแนนนักเรียน';
+    if (d.notice) { $('notice').textContent = d.notice; $('notice').hidden = false; }
+    const last = store.get('cls');
+    $('cls').innerHTML = '<option value="">เลือกห้อง</option>' +
+      d.classes.map(c => `<option${c === last ? ' selected' : ''}>${esc(c)}</option>`).join('');
+    if (!d.open) { $('form').hidden = true; $('closed').hidden = false; }
+  }
+
+  function bar(s) {
+    if (typeof s.value !== 'number' || typeof s.max !== 'number' || s.max <= 0) return '';
+    const p = Math.max(0, Math.min(100, s.value / s.max * 100));
+    return `<span class="bar"><i style="width:${p.toFixed(1)}%"></i></span>`;
+  }
+
+  function renderResult(d) {
+    const rows = d.scores.map(s => `<li><span class="lab">${esc(s.label)}</span>` +
+      (has(s.value)
+        ? `<span class="val">${esc(s.value)}${has(s.max) ? ` <small>/ ${esc(s.max)}</small>` : ''}</span>`
+        : `<span class="val none">ยังไม่มีคะแนน</span>`) + bar(s) + '</li>').join('');
+    const t = d.total;
+    const total = has(t.value)
+      ? `<span class="circle">${esc(t.value)}${has(t.max) ? `<small>/${esc(t.max)}</small>` : ''}<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M60 4C30 2 4 12 5 31s28 26 52 25 40-9 39-26S78 3 50 6"/></svg></span>`
+      : `<span class="grade">ยังไม่ครบ</span>`;
+    $('result').innerHTML = `<article class="slip">
+      <div class="who"><h2>${esc(d.name)}</h2><p>${esc(d.className)} · ${esc(info && info.subject)}</p></div>
+      <ul class="rows">${rows}</ul>
+      <div class="sum"><span class="t">คะแนนรวม${has(d.grade) ? '' : '<small>ยังไม่ตัดเกรด</small>'}</span>
+        <span class="mark">${total}${has(d.grade) ? `<span class="grade">เกรด ${esc(d.grade)}</span>` : ''}</span></div>
+      ${has(d.note) ? `<p class="note">${esc(d.note)}</p>` : ''}
+    </article>
+    <button class="out" id="out" type="button">ออก / ดูของคนอื่น</button>`;
+    $('login').hidden = true;
+    $('result').hidden = false;
+    $('out').addEventListener('click', logout);
+    window.scrollTo(0, 0);
+  }
+
+  function logout() {
+    $('result').hidden = true;
+    $('result').innerHTML = '';
+    $('pin').value = '';
+    $('sid').value = '';
+    $('err').textContent = '';
+    $('login').hidden = false;
+    $('sid').focus();
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const cls = $('cls').value, sid = $('sid').value.trim(), pin = $('pin').value.trim();
+    if (!cls) { $('err').textContent = 'เลือกห้องเรียนก่อน'; return; }
+    if (!sid || !pin) { $('err').textContent = 'กรอกรหัสนักเรียนและ PIN ให้ครบ'; return; }
+    $('err').textContent = '';
+    $('go').disabled = true;
+    $('go').textContent = 'กำลังค้นหา…';
+    try {
+      const r = await call('lookup', cls, sid, pin);
+      if (r.ok) { store.set('cls', cls); renderResult(r.data); }
+      else { $('err').textContent = r.msg; $('pin').value = ''; $('pin').focus(); }
+    } catch (err) {
+      $('err').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+    } finally {
+      $('go').disabled = false;
+      $('go').textContent = 'ดูคะแนน';
+    }
+  });
+
+  if (window.DEMO_HINT) {
+    $('demo').hidden = false;
+    $('fillDemo').addEventListener('click', () => {
+      $('cls').value = window.DEMO_HINT.cls;
+      $('sid').value = window.DEMO_HINT.sid;
+      $('pin').value = window.DEMO_HINT.pin;
+      $('go').focus();
+    });
+  }
+
+  call('getInfo').then(renderInfo).catch(() => {
+    $('subject').textContent = 'โหลดข้อมูลไม่ได้ ลองรีเฟรชหน้า';
+  });
+}
+</script>
+</body>
+</html>
