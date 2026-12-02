@@ -8,13 +8,14 @@ const { makeGasMock } = require('./mock_gas.js');
 const CODE = fs.readFileSync(path.join(__dirname, '../src/Code.gs'), 'utf8');
 const SAMPLE = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 
+const copy = o => JSON.parse(JSON.stringify(o));
 function load(data, opts) {
   const ctx = makeGasMock(data, opts);
   vm.createContext(ctx);
   vm.runInContext(CODE, ctx);
   // Apps Script ส่งค่ากลับหน้าเว็บแบบ JSON อยู่แล้ว
   const wrap = f => (...a) => JSON.parse(JSON.stringify(f(...a)));
-  return { getInfo: wrap(ctx.getInfo), lookup: wrap(ctx.lookup) };
+  return { getInfo: wrap(ctx.getInfo), lookup: wrap(ctx.lookup), setPassword: wrap(ctx.setPassword) };
 }
 let n = 0;
 function t(name, fn) { fn(); n++; console.log('  ok', name); }
@@ -137,6 +138,88 @@ t('ช่องว่าง / ข้อมูลยาวผิดปกติ',
   assert.strictEqual(g.lookup('ม.4-1', '', '1234').ok, false);
   assert.strictEqual(g.lookup('ม.4-1', '1'.repeat(40), '1234').ok, false);
   assert.strictEqual(g.lookup('ม.4-1', null, undefined).ok, false);
+});
+
+t('SHA-256 ตัวจำลองตรงกับของจริง', () => {
+  const { sha256Signed_ } = require('./mock_gas.js');
+  for (const s of ['', 'abc', 'salt:รหัสไทย123', 'x'.repeat(200)]) {
+    const want = [...require('crypto').createHash('sha256').update(s).digest()].map(b => b > 127 ? b - 256 : b);
+    assert.deepStrictEqual(sha256Signed_(s), want);
+  }
+});
+
+t('ตั้งรหัสผ่านเอง แล้ว PIN เดิมใช้ไม่ได้', () => {
+  const data = copy(SAMPLE);
+  const g = load(data);
+  assert.strictEqual(g.lookup('ม.4-1', '10001', '1234').data.hasPassword, false);
+  const r = g.setPassword('ม.4-1', '10001', '1234', 'ninja2026');
+  assert.strictEqual(r.ok, true, JSON.stringify(r));
+  const rows = data.classes['ม.4-1'];
+  assert.strictEqual(rows[0][9], '_รหัสผ่าน', 'สร้างหัวคอลัมน์ให้');
+  assert.match(rows[2][9], /^[0-9a-f]{16}\$[0-9a-f]{64}$/, 'เก็บแบบ hash');
+  assert.ok(!rows[2][9].includes('ninja2026'));
+  assert.strictEqual(g.lookup('ม.4-1', '10001', '1234').ok, false, 'PIN เดิมต้องใช้ไม่ได้');
+  const ok = g.lookup('ม.4-1', '10001', 'ninja2026');
+  assert.strictEqual(ok.ok, true);
+  assert.strictEqual(ok.data.hasPassword, true);
+  assert.ok(!JSON.stringify(ok).includes('$'), 'ห้ามส่ง hash กลับไป');
+  assert.ok(!ok.data.scores.some(s => s.label.startsWith('_')));
+  // คนอื่นยังใช้ PIN ได้ปกติ
+  assert.strictEqual(g.lookup('ม.4-1', '10002', '9674').ok, true);
+});
+
+t('เปลี่ยนรหัสผ่านซ้ำได้ รหัสเก่าใช้ไม่ได้', () => {
+  const data = copy(SAMPLE);
+  const g = load(data);
+  g.setPassword('ม.4-1', '10001', '1234', 'first-pass');
+  assert.strictEqual(g.setPassword('ม.4-1', '10001', 'first-pass', 'second-pass').ok, true);
+  assert.strictEqual(g.lookup('ม.4-1', '10001', 'first-pass').ok, false);
+  assert.strictEqual(g.lookup('ม.4-1', '10001', 'second-pass').ok, true);
+  // แถวเดิม คอลัมน์เดิม ไม่สร้างคอลัมน์ซ้ำ
+  assert.strictEqual(data.classes['ม.4-1'][0].filter(h => h === '_รหัสผ่าน').length, 1);
+});
+
+t('ตั้งรหัสผ่านไม่ได้ถ้ารหัสปัจจุบันผิด / สั้น / ซ้ำกับ PIN', () => {
+  const g = load(copy(SAMPLE));
+  assert.match(g.setPassword('ม.4-1', '10001', '0000', 'goodpass1').msg, /ไม่ถูกต้อง/);
+  assert.match(g.setPassword('ม.4-1', '10001', '1234', '12345').msg, /อย่างน้อย 6/);
+  assert.match(g.setPassword('ม.4-1', '10001', '1234', '001234').msg, /PIN เดิม/);
+  assert.match(g.setPassword('ม.4-1', '10001', '1234', ' spaced ').msg, /ช่องว่าง/);
+  assert.match(g.setPassword('ม.4-1', '10001', '1234', 'y'.repeat(31)).msg, /ยาวเกินไป/);
+});
+
+t('ตั้งรหัสผ่านด้วยรหัสผิดก็นับรวมในการล็อก', () => {
+  const g = load(copy(SAMPLE));
+  for (let i = 0; i < 5; i++) g.setPassword('ม.4-1', '10001', '0000', 'goodpass1');
+  assert.match(g.lookup('ม.4-1', '10001', '1234').msg, /รอ 10 นาที/);
+});
+
+t('อาจารย์ลบช่องรหัสผ่าน = รีเซ็ต กลับไปใช้ PIN ได้', () => {
+  const data = copy(SAMPLE);
+  const g = load(data);
+  g.setPassword('ม.4-1', '10001', '1234', 'forgotten1');
+  data.classes['ม.4-1'][2][9] = '';
+  assert.strictEqual(g.lookup('ม.4-1', '10001', '1234').ok, true);
+});
+
+t('คอลัมน์ที่หัวขึ้นต้นด้วย _ ไม่แสดง', () => {
+  const data = { classes: { X: [['รหัสนักเรียน', 'PIN', 'งาน 1', '_โน้ตครู', 'สอบย่อย ครั้งที่ 2'], ['1', '5555', 8, 'ขี้เกียจ', 7]] } };
+  const r = load(data).lookup('X', '1', '5555');
+  assert.deepStrictEqual(r.data.scores.map(s => s.label), ['งาน 1', 'สอบย่อย ครั้งที่ 2']);
+  assert.ok(!JSON.stringify(r).includes('ขี้เกียจ'));
+  assert.strictEqual(r.data.total.value, 15);
+});
+
+t('คอลัมน์คะแนนเพิ่ม/ลด ตามที่อาจารย์มี', () => {
+  const data = { classes: { X: [
+    ['เลขที่', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'PIN', 'เก็บ 1', 'สอบย่อย 1', 'สอบย่อย 2', 'จิตพิสัย', 'กลางภาค', 'ปลายภาค', 'รวม', 'เกรด'],
+    ['คะแนนเต็ม', '', '', '', 10, 10, 10, 10, 20, 40, 100, ''],
+    [1, '1', 'ก', '1111', 8, 9, '', 10, 15, 30, 72, '3']] } };
+  const r = load(data).lookup('X', '1', '1111');
+  assert.deepStrictEqual(r.data.scores.map(s => s.label), ['เก็บ 1', 'สอบย่อย 1', 'สอบย่อย 2', 'จิตพิสัย', 'กลางภาค', 'ปลายภาค']);
+  assert.strictEqual(r.data.scores[2].value, '');
+  assert.strictEqual(r.data.total.value, 72);
+  assert.strictEqual(r.data.grade, '3');
 });
 
 console.log(`ผ่าน ${n} เทสต์`);

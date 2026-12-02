@@ -63,7 +63,11 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
 @keyframes draw{to{stroke-dashoffset:0}}
 .grade{font-size:22px;white-space:nowrap}
 .note{margin:14px 0 0 28px;font-family:Itim,cursive;color:var(--red);font-size:18px}
-.out{display:block;margin:18px auto 0;font:inherit;font-weight:600;color:var(--blue);background:none;border:1.5px solid var(--blue);border-radius:10px;min-height:46px;padding:0 22px;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.out{display:block;margin:0;font:inherit;font-weight:600;color:var(--blue);background:none;border:1.5px solid var(--blue);border-radius:10px;min-height:46px;padding:0 22px;cursor:pointer}
+.pwbox{margin-top:14px}
+.pwbox p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.ok{color:light-dark(#0f7a3d,#5fd38d);font-weight:600;margin:12px 0 0}
 .foot{text-align:center;color:var(--soft);font-size:13px;margin-top:18px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.bar i,.circle path{animation:none;stroke-dashoffset:0}}
@@ -94,9 +98,9 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
         <input id="sid" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="เช่น 10001">
       </div>
       <div class="f">
-        <label for="pin">PIN</label>
-        <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="ตัวเลข 4 หลักที่อาจารย์ให้">
-        <div class="hint">ลืม PIN ให้ถามอาจารย์ประจำวิชา</div>
+        <label for="pin">PIN หรือรหัสผ่าน</label>
+        <input id="pin" type="password" autocomplete="off" maxlength="30" placeholder="PIN ที่อาจารย์ให้ หรือรหัสผ่านของตัวเอง">
+        <div class="hint">ลืมรหัสผ่าน ให้อาจารย์รีเซ็ต แล้วเข้าด้วย PIN เดิม</div>
       </div>
       <button class="go" id="go" type="submit">ดูคะแนน</button>
       <p class="err" id="err" role="alert"></p>
@@ -118,6 +122,7 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
   };
   let info = null;
+  let cred = null;
 
   function renderInfo(d) {
     info = d;
@@ -151,14 +156,57 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
         <span class="mark">${total}${has(d.grade) ? `<span class="grade">เกรด ${esc(d.grade)}</span>` : ''}</span></div>
       ${has(d.note) ? `<p class="note">${esc(d.note)}</p>` : ''}
     </article>
-    <button class="out" id="out" type="button">ออก</button>`;
+    <div class="acts">
+      <button class="out" id="pwBtn" type="button">${d.hasPassword ? 'เปลี่ยนรหัสผ่าน' : 'ตั้งรหัสผ่านของตัวเอง'}</button>
+      <button class="out" id="out" type="button">ออก</button>
+    </div>
+    <section class="card pwbox" id="pwBox" hidden>
+      <p>${d.hasPassword ? 'ตั้งรหัสผ่านใหม่แทนอันเดิม' : 'ตั้งแล้ว ครั้งหน้าให้ใช้รหัสผ่านนี้แทน PIN และ PIN เดิมจะใช้ไม่ได้อีก'}</p>
+      <form id="pwForm" novalidate>
+        <div class="f"><label for="pw1">รหัสผ่านใหม่</label>
+          <input id="pw1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 6 ตัว"></div>
+        <div class="f"><label for="pw2">พิมพ์อีกครั้ง</label>
+          <input id="pw2" type="password" autocomplete="new-password" maxlength="30"></div>
+        <button class="go" id="pwGo" type="submit">บันทึกรหัสผ่าน</button>
+        <p class="err" id="pwErr" role="alert"></p>
+      </form>
+      <p class="ok" id="pwOk" hidden></p>
+    </section>`;
     $('login').hidden = true;
     $('result').hidden = false;
     $('out').addEventListener('click', logout);
+    $('pwBtn').addEventListener('click', () => { $('pwBox').hidden = !$('pwBox').hidden; if (!$('pwBox').hidden) $('pw1').focus(); });
+    $('pwForm').addEventListener('submit', savePassword);
     window.scrollTo(0, 0);
   }
 
+  async function savePassword(e) {
+    e.preventDefault();
+    const a = $('pw1').value, b = $('pw2').value;
+    if (a.length < 6) { $('pwErr').textContent = 'รหัสผ่านต้องยาวอย่างน้อย 6 ตัว'; return; }
+    if (a !== b) { $('pwErr').textContent = 'รหัสผ่าน 2 ช่องไม่ตรงกัน'; return; }
+    $('pwErr').textContent = '';
+    $('pwGo').disabled = true;
+    $('pwGo').textContent = 'กำลังบันทึก…';
+    try {
+      const r = await call('setPassword', cred.cls, cred.sid, cred.secret, a);
+      if (r.ok) {
+        cred.secret = a;
+        $('pwForm').hidden = true;
+        $('pwOk').textContent = 'บันทึกแล้ว ครั้งหน้าเข้าด้วยรหัสผ่านนี้';
+        $('pwOk').hidden = false;
+        $('pwBtn').textContent = 'เปลี่ยนรหัสผ่าน';
+      } else { $('pwErr').textContent = r.msg; }
+    } catch (err) {
+      $('pwErr').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+    } finally {
+      $('pwGo').disabled = false;
+      $('pwGo').textContent = 'บันทึกรหัสผ่าน';
+    }
+  }
+
   function logout() {
+    cred = null;
     $('result').hidden = true;
     $('result').innerHTML = '';
     $('pin').value = '';
@@ -172,13 +220,13 @@ select:focus,input:focus,button:focus-visible{outline:3px solid color-mix(in srg
     e.preventDefault();
     const cls = $('cls').value, sid = $('sid').value.trim(), pin = $('pin').value.trim();
     if (!cls) { $('err').textContent = 'เลือกห้องเรียนก่อน'; return; }
-    if (!sid || !pin) { $('err').textContent = 'กรอกรหัสนักเรียนและ PIN ให้ครบ'; return; }
+    if (!sid || !pin) { $('err').textContent = 'กรอกรหัสนักเรียนและ PIN/รหัสผ่านให้ครบ'; return; }
     $('err').textContent = '';
     $('go').disabled = true;
     $('go').textContent = 'กำลังค้นหา…';
     try {
       const r = await call('lookup', cls, sid, pin);
-      if (r.ok) { store.set('cls', cls); renderResult(r.data); }
+      if (r.ok) { store.set('cls', cls); cred = { cls, sid, secret: pin }; renderResult(r.data); }
       else { $('err').textContent = r.msg; $('pin').value = ''; $('pin').focus(); }
     } catch (err) {
       $('err').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';

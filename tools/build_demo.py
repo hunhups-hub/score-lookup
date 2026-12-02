@@ -10,7 +10,7 @@ data = json.loads((ROOT / "build/sample.json").read_text(encoding="utf-8"))
 
 shim = """
 var __gas = makeGasMock(DEMO_DATA);
-var SpreadsheetApp = __gas.SpreadsheetApp, CacheService = __gas.CacheService;
+var SpreadsheetApp = __gas.SpreadsheetApp, CacheService = __gas.CacheService, LockService = __gas.LockService, Utilities = __gas.Utilities;
 window.DEMO_HINT = {cls: 'ม.4-1', sid: '10001', pin: '1234'};
 window.google = {script: {run: (function make(ok, bad) {
   return new Proxy({}, {get: function (_, k) {
