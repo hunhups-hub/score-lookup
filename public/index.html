@@ -61,6 +61,21 @@ footer .in{display:flex;align-items:center;gap:12px}footer .logo{width:32px;heig
 @media(max-width:640px){nav{gap:10px 22px}nav b{width:auto;flex:1 0 calc(100% - 130px);white-space:nowrap}nav .lang{order:1}nav a[href^="#"],nav a.ln{order:2}nav b a{order:0!important}.cta .btn,.add .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.btn,.menu a,.btn .i{transition:none}}
 .nw{white-space:nowrap}
+.cus{background:#ffcf33;color:#141a33}
+.cus .in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px 64px;align-items:center}
+.cus h2{font-size:clamp(34px,5.4vw,58px);line-height:1.2}
+.cus .lead{font-size:20px;margin:16px 0 26px;max-width:30em}.cus .btn{font-size:20px;min-height:62px;padding:12px 30px}
+.cus .deal{margin-top:20px;font-weight:600;max-width:30em}
+.talk{background:#fff;border-radius:22px;padding:24px;box-shadow:0 14px 0 -5px #e0a800}
+.pick{font-weight:600}.picks{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
+.picks button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #1f3fbf;background:#fff;color:#1f3fbf;cursor:pointer}
+.picks button:hover{background:#e9eeff}.picks button[aria-pressed=true]{background:#1f3fbf;color:#fff}
+.cus :focus-visible{outline-color:#141a33}
+.msgs{display:grid;gap:12px;min-height:184px;align-content:start}.msgs p{padding:12px 16px;border-radius:18px;max-width:88%}
+.msgs .me{background:#c9f2c0;justify-self:end;border-bottom-right-radius:5px}.msgs .we{background:#e9eeff;justify-self:start;border-bottom-left-radius:5px}
+.ex{font-size:14px;color:#4c5475;margin-top:14px}
+nav a[href="#custom"]{background:#ffcf33;color:#141a33;font-weight:600;padding:9px 14px;border-radius:12px}nav a[href="#custom"]:hover{background:#ffdc66;text-decoration:none}
+@media(max-width:860px){.cus .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.cus .btn{width:100%;padding:12px 16px;font-size:18px}.talk{padding:18px}.hero nav{row-gap:10px}}
 @media(min-width:641px) and (max-width:980px){.hero nav{column-gap:14px}}@media(min-width:641px) and (max-width:860px){nav a[href="#how"]{display:none}}
 /* hero */
 .hero{background:var(--blue);color:var(--on);padding-top:20px}
@@ -165,6 +180,17 @@ nav .lang{font:inherit;color:#fff;background:none;border:1.5px solid #fff;border
 <div class="sample"><span lang="th">ภาพจำลองด้วยข้อมูลตัวอย่าง</span><span lang="en">Illustration with sample data</span></div>
 </div></div></div></section>
 
+<section class="band cus" id="custom"><div class="in"><div>
+<h2><span lang="th"><span class="nw">อยากได้ระบบแบบไหน</span> <span class="nw">เราทำให้</span></span><span lang="en">Tell us what you need. We build it.</span></h2>
+<p class="lead"><span lang="th">อาจารย์แต่ละคนทำงานไม่เหมือนกัน เล่ามาว่าตอนนี้เสียเวลากับงานอะไร เราทำระบบให้ตรงกับงานของอาจารย์</span><span lang="en">Every teacher works differently. Tell us which task takes up your time, and we will build a system that fits how you work.</span></p>
+<a class="btn l" target="_blank" rel="noopener" href="https://line.me/R/oaMessage/%40722iomkm/?%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B9%84%E0%B8%94%E0%B9%89%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">เล่างานของอาจารย์ทาง LINE</span><span lang="en">Tell us on LINE</span></a>
+<p class="deal"><span lang="th">บอกราคาและเวลาก่อนทุกครั้ง ตกลงแล้วค่อยเริ่มทำ</span><span lang="en">You get the price and timing first. Work starts only after you agree.</span></p>
+</div><div class="talk">
+<p class="pick" id="pickl"><span lang="th">กดดูตัวอย่างงานที่บอกเราได้</span><span lang="en">Tap an example request</span></p>
+<div class="picks" role="group" aria-labelledby="pickl"><button type="button" aria-pressed="true"><span lang="th">เกียรติบัตร</span><span lang="en">Certificates</span></button><button type="button" aria-pressed="false"><span lang="th">เช็กชื่อ</span><span lang="en">Attendance</span></button><button type="button" aria-pressed="false"><span lang="th">คิดเกรด</span><span lang="en">Grades</span></button></div>
+<div class="msgs" aria-live="polite"><p class="me" id="m0"></p><p class="we" id="m1"></p></div>
+<p class="ex"><span lang="th">บทสนทนาตัวอย่าง</span><span lang="en">Sample conversation</span></p>
+</div></div></section>
 <section class="band"><div class="in"><h2><span lang="th">สิ่งที่อาจารย์และนักเรียนได้</span><span lang="en">What you and your students get</span></h2>
 <div class="feat">
 <div><h3><span lang="th">เห็นเฉพาะของตัวเอง</span><span lang="en">Only their own scores</span></h3><p><span lang="th">เข้าดูด้วยรหัสนักเรียนและ PIN ที่นักเรียนตั้งเองตอนเข้าครั้งแรก ใส่ PIN ผิด 5 ครั้งระบบจะล็อกชั่วคราว</span><span lang="en">Students sign in with their student ID and a PIN they set on first use. Five wrong PINs lock that student for a while.</span></p></div>
@@ -188,17 +214,7 @@ nav .lang{font:inherit;color:#fff;background:none;border:1.5px solid #fff;border
 <li><b class="n">4</b><div><h3><span lang="th">ส่งลิงก์ให้ห้อง</span><span lang="en">Share with your class</span></h3><p><span lang="th">ลิงก์ใช้ได้ทันที ส่งลิงก์หรือ QR ให้นักเรียนได้เลย</span><span lang="en">The link works right away. Send it or the QR code to your students.</span></p></div></li>
 </ol><p style="margin-top:28px"><a class="btn b" href="#guide"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span lang="th">อ่านคู่มือแบบละเอียด</span><span lang="en">Read the detailed guide</span></a></p></div></section>
 
-<section class="band tint" id="custom"><div class="in"><h2><span lang="th">อยากได้ระบบแบบไหน บอกเราได้</span><span lang="en">Need something else? Tell us</span></h2>
-<p class="say" style="margin-top:14px;max-width:44em"><span lang="th">อาจารย์แต่ละคนทำงานไม่เหมือนกัน เล่ามาว่าตอนนี้เสียเวลากับงานอะไร เราทำระบบให้ตรงกับงานของอาจารย์</span><span lang="en">Every teacher works differently. Tell us which task takes up your time, and we will build a system that fits how you work.</span></p>
-<div class="feat">
-<div><h3><span lang="th">ปรับระบบดูคะแนน</span><span lang="en">Changes to Score Lookup</span></h3><p><span lang="th">เช่น เพิ่มการคิดเกรด หรือแสดงผลแบบที่โรงเรียนใช้</span><span lang="en">For example, grade calculation or the layout your school uses.</span></p></div>
-<div><h3><span lang="th">งานในห้องเรียน</span><span lang="en">Classroom tasks</span></h3><p><span lang="th">เช่น เช็กชื่อ ตามงานค้าง หรือสรุปว่าใครขาดบ่อย</span><span lang="en">For example, attendance, missing work, or a summary of who is often absent.</span></p></div>
-<div><h3><span lang="th">เอกสารที่ทำซ้ำ</span><span lang="en">Repeated paperwork</span></h3><p><span lang="th">เช่น เกียรติบัตรหรือรายงานที่ดึงชื่อจากชีตมาใส่ให้</span><span lang="en">For example, certificates or reports filled in from a list of names.</span></p></div>
-</div>
-<p class="same" style="margin-bottom:24px"><span lang="th">ทักมาทาง LINE แล้วเราจะตอบว่าทำได้ไหม ใช้เวลาเท่าไหร่ และราคาเท่าไหร่ ตกลงกันก่อนแล้วค่อยเริ่มทำ</span><span lang="en">Message us on LINE. We will tell you whether we can do it, how long it takes and the price. Work starts only after you agree.</span></p>
-<a class="btn l" target="_blank" rel="noopener" href="https://line.me/R/oaMessage/%40722iomkm/?%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B9%84%E0%B8%94%E0%B9%89%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">บอกสิ่งที่อยากได้ทาง LINE</span><span lang="en">Tell us on LINE</span></a>
-</div></section>
-<section class="band" id="price"><div class="in"><h2><span lang="th">ลองฟรี 2 สัปดาห์ก่อน แล้วค่อยเลือก</span><span lang="en">Try it free for 2 weeks, then choose</span></h2>
+<section class="band" id="price" style="padding-top:0"><div class="in"><h2><span lang="th">ลองฟรี 2 สัปดาห์ก่อน แล้วค่อยเลือก</span><span lang="en">Try it free for 2 weeks, then choose</span></h2>
 <div class="price">
 <div class="yr"><h3><span lang="th">รายปี</span><span lang="en">Yearly</span></h3><div class="big">990 <small><span lang="th">บาท ปีแรก</span><span lang="en">baht, first year</span></small></div><p><span lang="th">ใช้ได้ 12 เดือนนับจากวันที่จ่าย ปีต่อไปปีละ 650 บาท</span><span lang="en">Lasts 12 months from the day you pay. After that, 650 baht per year.</span></p><p style="margin-top:16px"><span lang="th">ถ้าใช้ตั้งแต่ 4 เดือนขึ้นไป รายปีถูกกว่ารายเดือน</span><span lang="en">Cheaper than monthly if you use it for 4 months or more</span></p></div>
 <div class="mo"><h3><span lang="th">รายเดือน</span><span lang="en">Monthly</span></h3><div class="big">300 <small><span lang="th">บาทต่อเดือน</span><span lang="en">baht per month</span></small></div><p><span lang="th">เหมาะกับใช้ช่วงสั้น ๆ เช่น ช่วงประกาศคะแนนสอบ</span><span lang="en">Good for short periods, such as when exam scores come out</span></p></div>
@@ -264,11 +280,15 @@ const draw=()=>{const t=T[L];$('rows').innerHTML=sc.map((s,i)=>`<tr><td><button 
 $('rows').addEventListener('click',e=>{const b=e.target.closest('.who');if(b){cur=+b.dataset.i;show()}});
 $('rows').addEventListener('focusin',e=>{const m=/^s(\d)-/.exec(e.target.id);if(m){cur=+m[1];show()}});
 $('rows').addEventListener('input',e=>{const m=/^s(\d)-(\d)$/.exec(e.target.id);if(!m)return;const j=+m[2];let v=e.target.value;if(v!==''){v=Math.min(max[j],Math.max(0,Number(v)));if(String(v)!==e.target.value)e.target.value=v}sc[+m[1]][j]=v;show()});
-const setLang=l=>{L=l;root.lang=l;document.title=T[l].title;try{localStorage.setItem('lang',l)}catch(e){}draw()};
+const chat={th:[['จบกิจกรรมทีไรต้องพิมพ์เกียรติบัตรทีละใบ 40 กว่าคน','ถ้ามีรายชื่อในชีตอยู่แล้ว ให้ระบบใส่ชื่อแล้วสร้างไฟล์ออกมาทั้งชุดได้ ขอดูแบบเกียรติบัตรเปล่าหนึ่งใบ แล้วจะบอกเวลาและราคาให้'],['เช็กชื่อในกระดาษ สิ้นเดือนต้องมานั่งนับว่าใครขาดกี่ครั้ง','ให้กดเช็กชื่อในมือถือ แล้วสรุปวันขาดของแต่ละคนให้ได้ อาจารย์สอนกี่ห้อง จะได้บอกเวลาและราคาให้'],['โรงเรียนคิดเกรดไม่เหมือนที่อื่น ต้องกดเครื่องคิดเลขเอง','ใส่เกณฑ์ของโรงเรียนไว้ในชีต แล้วให้คิดเกรดเองได้ ส่งเกณฑ์มาให้ดูก่อน แล้วจะบอกเวลาและราคาให้']],
+en:[['After every event I type more than 40 certificates one by one.','If the names are in a sheet, the system can fill them in and make the whole set. Send us one blank certificate and we will tell you the time and price.'],['I take attendance on paper, then count absences at the end of the month.','You could tap names on your phone and get a summary for each student. How many classes do you teach? We will then tell you the time and price.'],['My school grades differently, so I work out every grade by hand.','We can put your school’s rules in the sheet so it works out the grades. Send us the rules and we will tell you the time and price.']]};let cx=0;
+const talk=()=>{const c=chat[L][cx];$('m0').textContent=c[0];$('m1').textContent=c[1];document.querySelectorAll('.picks button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cx))};
+document.querySelectorAll('.picks button').forEach((b,i)=>b.addEventListener('click',()=>{cx=i;talk()}));
+const setLang=l=>{L=l;root.lang=l;document.title=T[l].title;try{localStorage.setItem('lang',l)}catch(e){}draw();talk()};
 // ลิงก์ที่ส่งต่อได้: #en หน้าแรกอังกฤษ, #guide คู่มือ, #guide-en คู่มืออังกฤษ
 const route=()=>{const h=location.hash.slice(1);if(h==='en'||h==='guide-en')setLang('en');else if(h==='th')setLang('th');
 const g=/^guide|^g-/.test(h);if(h==='contact'){$('guide').hidden=true;$('home').hidden=$('contact').hidden=false}else if(h!=='join'){$('guide').hidden=!g;$('home').hidden=$('contact').hidden=g}
-const el=/^(g-|how$|price$|qa$|live$|pay$|join$|contact$)/.test(h)&&$(h);if(el)el.scrollIntoView();else scrollTo(0,0)};
+const el=/^(g-|how$|price$|qa$|live$|pay$|join$|contact$|custom$)/.test(h)&&$(h);if(el)el.scrollIntoView();else scrollTo(0,0)};
 document.querySelectorAll('.lang').forEach(b=>b.addEventListener('click',()=>{setLang(L==='th'?'en':'th');if(/en$|^#th$/.test(location.hash)){const g=!$('guide').hidden;history.replaceState(null,'',g?'#guide':'#home')}}));
 $('payf').addEventListener('submit',e=>{e.preventDefault();const v=$('payl').value.trim(),m=/[?&]t=([\w-]+)/.exec(v)||/^([\w-]{3,40})$/.exec(v);
 if(!m){$('paye').textContent=L==='th'?'ไม่พบรหัสอาจารย์ในลิงก์ คัดลอกลิงก์ที่ให้นักเรียนมาทั้งบรรทัด':'No teacher code in this link. Copy the whole student link.';$('payl').focus();return}
