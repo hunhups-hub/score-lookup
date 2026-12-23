@@ -13,26 +13,26 @@
 <meta property="og:title" content="อยากได้ระบบแบบไหน เราทำให้">
 <meta property="og:description" content="ร้านค้า ทีมงาน กิจกรรม หรือโรงเรียน เล่างานที่เสียเวลามา เราทำระบบให้ และมีระบบดูคะแนนสำหรับอาจารย์ให้ลองฟรี">
 <meta property="og:url" content="https://baoraeng.onrender.com/">
-<meta property="og:image" content="https://baoraeng.onrender.com/og.png">
+<meta property="og:image" content="https://baoraeng.onrender.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@300;400&display=swap">
 <style>
-:root{color-scheme:light;--blue:#182a86;--deep:#0f1a52;--gold:#f6c033;--dark:#11162b;--bg:light-dark(#fff,#0c1020);--ink:light-dark(#11162b,#eef0f8);--mute:light-dark(#535a73,#a9b0c9);--line:light-dark(#d9dce6,#2b3150);--tint:light-dark(#f5f6fa,#12172c);--red:light-dark(#c4212f,#ff7d88);--link:light-dark(#182a86,#a8b6ff);--sh:light-dark(#eceef4,#070a16);--serif:"Noto Serif Thai","Noto Serif",Georgia,serif}
+:root{color-scheme:light;--blue:#17234f;--deep:#0d1226;--gold:#d8a94f;--dark:#10131f;--bg:#fff;--ink:#10131f;--mute:#555a69;--line:#dddfe5;--tint:#f4f4f5;--red:#b1303b;--link:#22336f;--sh:#eceef4;--serif:"Noto Serif Thai","Noto Serif",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
-.band{padding:clamp(56px,8vw,116px) max(5vw,18px)}
+.band{padding:clamp(64px,9.5vw,144px) max(5vw,18px)}
 .in{max-width:1200px;margin:auto}
 h1,h2,h3,p{margin:0}
-h1,h2,.prod h3{font-family:var(--serif);font-weight:500;text-wrap:balance}
-h1{font-size:clamp(36px,4.9vw,64px);line-height:1.32}
-h2{font-size:clamp(29px,3.5vw,44px);line-height:1.36}
+h1,h2,.prod h3{font-family:var(--serif);font-weight:300;text-wrap:balance}
+h1{font-size:clamp(36px,4.15vw,72px);line-height:1.36}
+h2{font-size:clamp(30px,3.7vw,50px);line-height:1.4}
 h3{font-size:19px;line-height:1.45;font-weight:600}
 a{color:var(--link);text-underline-offset:4px}
-:focus-visible{outline:3px solid #ee8d2d;outline-offset:3px}
+:focus-visible{outline:3px solid #b9852c;outline-offset:3px}
 .nw{white-space:nowrap}
 [hidden]{display:none!important}
 :root[lang=en] body [lang=th],:root[lang=th] body [lang=en]{display:none}
@@ -40,13 +40,14 @@ a{color:var(--link);text-underline-offset:4px}
 .same{margin-top:24px;color:var(--mute);max-width:46em}
 .tint{background:var(--tint)}
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:56px;padding:13px 28px;border:1px solid transparent;border-radius:6px;background:#fff;color:var(--blue);font:600 17px/1.35 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;text-decoration:none;cursor:pointer;transition:background .18s,border-color .18s}
-.btn:hover{background:#e6e9f6}
-.btn.b{background:light-dark(#182a86,#3a50c4);color:#fff}.btn.b:hover{background:light-dark(#0f1a52,#4b62da)}
-.btn.y{background:var(--gold);color:var(--dark)}.btn.y:hover{background:#ffd462}
-.btn.l{background:#078a40;color:#fff}.btn.l:hover{background:#056d32}
-.btn.o{background:none;color:#fff;border-color:#8d9adb}.btn.o:hover{background:var(--deep);border-color:#fff}
-.wh .btn.o{color:var(--ink);border-color:light-dark(#a4aabf,#5b6386)}.wh .btn.o:hover{background:var(--tint);border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:58px;padding:13px 32px;border:1px solid transparent;border-radius:3px;background:#fff;color:var(--blue);font:500 17px/1.35 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;text-decoration:none;cursor:pointer;transition:background .18s,border-color .18s}
+.btn:hover{background:#eceded}
+.btn.b{background:var(--blue);color:#fff}.btn.b:hover{background:#0d1226}
+.btn.y{background:var(--gold);color:var(--dark)}.btn.y:hover{background:#e6bd6c}
+.btn.k{background:var(--dark);color:#fff}.btn.k:hover{background:#2b3045}
+.btn.l{background:#0b6b3a;color:#fff}.btn.l:hover{background:#07522b}
+.btn.o{background:none;color:#fff;border-color:#6f7a9f}.btn.o:hover{background:var(--deep);border-color:#fff}
+.wh .btn.o{color:var(--ink);border-color:#5d616d}.wh .btn.o:hover{background:#ffffff59;border-color:var(--ink)}
 .i{width:22px;height:22px;flex:none}.btn .i:last-child{transition:transform .18s}.btn:hover .i-r{transform:translateX(4px)}
 .cta{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:center}
 .logo{border-radius:50%;display:block;flex:none}
@@ -55,114 +56,112 @@ a{color:var(--link);text-underline-offset:4px}
 .wh{background:var(--bg);color:var(--ink)}
 nav{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:center;margin-bottom:clamp(34px,5vw,72px)}
 nav b,nav b a{display:flex;align-items:center;gap:12px}nav b{margin-right:auto}nav b .logo{width:42px;height:42px}
-.bn{line-height:1.25;font-size:20px;font-weight:600}.bn small{display:block;font-size:14px;font-weight:400;opacity:.85}
+.bn{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;font:400 27px/1.4 var(--serif)}.bn small{font:400 15px/1.4 Anuphan,"Noto Sans Thai",sans-serif;opacity:.8}
 nav a{color:inherit;text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
-nav a[href="#custom"]{background:var(--gold);color:var(--dark);font-weight:600;padding:9px 18px;border-radius:6px}nav a[href="#custom"]:hover{background:#ffd462;text-decoration:none}
+nav a[href="#custom"]{background:var(--dark);color:#fff;font-weight:500;padding:9px 20px;border-radius:3px}nav a[href="#custom"]:hover{background:#2b3045;text-decoration:none}
 nav a.ln{display:inline-flex;align-items:center;gap:8px;min-height:44px}.ln .i{width:21px;height:21px}
 nav .lang{font:inherit;color:inherit;background:none;border:0;border-left:1px solid;border-color:color-mix(in srgb,currentColor 35%,transparent);min-height:28px;padding:0 0 0 22px;cursor:pointer}nav .lang:hover{text-decoration:underline;text-underline-offset:4px}
 /* home */
-.wh{position:relative;overflow:clip;background:linear-gradient(105deg,#fff 34%,#e9ecf5)}.wh .in{position:relative}
-.sun{position:absolute;top:0;right:0;height:100%;width:min(62%,960px);pointer-events:none}
-.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:center}
-.wh nav{margin-bottom:clamp(20px,4vw,52px);position:relative}.wh.band{padding-bottom:clamp(40px,5vw,76px)}
-.intro .lead{font-size:19px;color:var(--mute);margin:24px 0 36px;max-width:30em}
-.mob{margin-top:-46px;display:block;width:calc(100% + 10px);max-width:740px;margin-right:calc(-1*min(52px,2.6vw));justify-self:end;height:auto;overflow:visible;font-family:Anuphan,"Noto Sans Thai",Tahoma,sans-serif}
-.mob text{fill:var(--ink);font-size:21px;font-weight:500;text-anchor:middle}.mob .w{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}.mob .s{stroke:var(--ink);stroke-width:1.2;fill:none}.mob circle:not([fill]){fill:var(--ink)}.mob .sh{fill:#24336f;opacity:.1}.mob .ws{fill:none;stroke:#24336f;stroke-width:3.4;opacity:.09}
-.mob .a1,.mob .a2,.mob .a3{animation:sway 9s ease-in-out infinite alternate}.mob .a1{transform-origin:271px 73px}.mob .a2{transform-origin:474px 116px;animation-duration:7s}.mob .a3{transform-origin:606px 214px;animation-duration:5.6s}
-@keyframes sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
-.cus{background:var(--gold);color:var(--dark)}
-.cus{overflow:clip}.cus h2{font-size:clamp(36px,6.1vw,80px);line-height:1.3}
-.cus .top2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px 64px;align-items:end;margin-top:20px}
-.cus .lead{font-size:20px;max-width:31em}
-.cus .btn{background:var(--dark);font-size:19px;min-height:64px;padding:14px 34px}.cus .btn:hover{background:#2a3154}
-.cus .go{justify-self:end}.cus .deal{margin-top:14px;font-weight:600}
-.cus :focus-visible{outline-color:var(--dark)}
-.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 64px;align-items:center;margin-top:clamp(36px,5vw,68px);padding-top:clamp(26px,3vw,38px);border-top:1px solid #a87c0c}
-.pick{font-weight:600}
-.picks{display:flex;gap:clamp(12px,2vw,30px);margin:8px 0 30px}
-.picks button{flex:none;font:inherit;font-size:19px;color:#5a4300;min-height:48px;padding:0;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;white-space:nowrap}
-.picks button:hover{color:var(--dark)}.picks button[aria-pressed=true]{color:var(--dark);font-weight:600;border-color:var(--dark)}
-.msgs{display:grid;gap:14px;min-height:218px;align-content:start}.msgs p{text-wrap:balance;padding:15px 20px;border-radius:16px;max-width:92%}
-.msgs .me{background:var(--dark);color:#fff;justify-self:end;border-bottom-right-radius:3px}.msgs .we{background:#fff;justify-self:start;border-bottom-left-radius:3px}
-.ex{font-size:15px;color:#5a4300;margin-top:22px}
+.wh{position:relative;overflow:clip;background:#d3d4d5}.wh .in{position:relative;width:100%;margin:0 auto}
+.hero.wh{display:flex;min-height:min(56.25vw,940px);padding-bottom:clamp(36px,4.5vw,72px)}.wh .in{display:flex;flex-direction:column}.wh nav{margin-bottom:auto}
+.wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 42%}
+.intro{width:min(46%,620px);margin:28px 0 auto}
+.intro .lead{font-size:18px;color:#30343f;margin:22px 0 34px;max-width:25em}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cus{background:var(--deep);color:#fff;overflow:clip}
+.cus h2{font-size:clamp(40px,7.1vw,100px);line-height:1.34;letter-spacing:-.005em}
+.cus .top2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 64px;align-items:end;margin-top:26px}
+.cus .lead{font-size:20px;max-width:30em;color:#c9cddb}
+.cus .btn{width:100%;background:var(--gold);color:var(--dark);font-size:19px;min-height:68px;padding:14px 38px}.cus .btn:hover{background:#e6bd6c}
+.cus .go{justify-self:end}.cus .deal{margin-top:16px;color:#c9cddb}
+.cus :focus-visible{outline-color:var(--gold)}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 64px;align-items:center;margin-top:clamp(44px,6.5vw,96px)}
+.pick{color:#c9cddb}
+.picks{display:flex;gap:clamp(14px,2.2vw,32px);margin:14px 0 38px;border-bottom:1px solid #8a6b35}
+.picks button{position:relative;flex:none;font:inherit;font-size:20px;color:#aab0c4;min-height:56px;padding:0;border:0;background:none;cursor:pointer;white-space:nowrap;transition:color .18s}
+.picks button::after{content:"";position:absolute;left:50%;bottom:-7px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe9bf,#d8a94f 45%,#7d5a1e);transform:scale(0);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.picks button:hover{color:#fff}.picks button[aria-pressed=true]{color:#fff}.picks button[aria-pressed=true]::after{transform:none}
+.msgs{display:grid;gap:14px;min-height:218px;align-content:start}.msgs p{text-wrap:pretty;padding:15px 20px;border-radius:16px;max-width:92%}
+.msgs .me{background:#262d47;color:#fff;justify-self:end;border-bottom-right-radius:3px}.msgs .we{background:#fff;color:var(--dark);justify-self:start;border-bottom-left-radius:3px}
+.ex{font-size:15px;color:#aab0c4;margin-top:22px}
 /* sample systems */
-.sys{background:#fff;color:var(--dark);border-radius:14px;overflow:hidden;min-height:514px;display:flex;flex-direction:column;box-shadow:0 0 0 1px #c9940f,0 46px 70px -34px #6b4a00}
-.sys header{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--dark);color:#fff;padding:15px clamp(18px,2.6vw,30px);font-size:15px}.sys header b{font-size:18px;font-weight:600}.sys header span{color:#c3c9de}
-.sys .fg{display:flex;gap:16px clamp(28px,5vw,60px);padding:20px clamp(18px,2.6vw,30px) 14px}.fg p{font-size:15px;color:#535a73;line-height:1.4}.fg b{display:block;font:500 clamp(34px,3.7vw,46px)/1.3 var(--serif);color:var(--dark)}.fg small{font:500 16px Anuphan,sans-serif}
+.sys{background:#fff;color:var(--dark);border-radius:6px;overflow:hidden;min-height:514px;display:flex;flex-direction:column;box-shadow:0 50px 90px -30px #000}
+.sys header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #e2e4ec;padding:17px clamp(18px,2.6vw,30px);font-size:15px}.sys header b{font:400 21px/1.4 var(--serif)}.sys header span{color:#535a73}
+.sys .fg{display:flex;gap:16px clamp(28px,5vw,60px);padding:20px clamp(18px,2.6vw,30px) 14px}.fg p{font-size:15px;color:#535a73;line-height:1.4}.fg b{display:block;font:300 clamp(34px,3.7vw,46px)/1.3 var(--serif);color:var(--dark)}.fg small{font:500 16px Anuphan,sans-serif}
 .sys .bd{padding:0 clamp(18px,2.6vw,30px) 24px;flex:1;display:flex;flex-direction:column;justify-content:center}
 .sys .bd>*{animation:rise .5s both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-.st{display:grid;grid-template-columns:minmax(0,6em) minmax(0,1fr) minmax(5.6em,auto);gap:18px;align-items:center;min-height:62px;border-top:1px solid #e2e4ec}.st i{display:block;height:14px;border-radius:3px;background:linear-gradient(90deg,#3450c6,#182a86)}.st b{text-align:right;font-weight:600}.st.lo i{background:#e2505c}.st.lo b{color:#b21d2a}
-.cal{display:grid;grid-template-columns:minmax(0,3.4em) repeat(5,minmax(0,1fr));font-size:15px}.cal>*{min-height:58px;display:flex;align-items:center;border-top:1px solid #e2e4ec}.cal .d{justify-content:center;min-height:44px;color:#535a73;border-top:0;text-align:center}.cal .c{border-left:1px solid #eef0f5}.cal .o{margin:8px 5px;min-height:42px;border:0;border-radius:6px;padding:0 10px;background:var(--gold);font-weight:600;line-height:1.25}.cal .o.r{background:#e2505c;color:#fff}.cal .o.p{background:#fff;box-shadow:inset 0 0 0 1.5px #182a86;color:#182a86}
-.pg{height:14px;border-radius:7px;background:#e6e9f4;overflow:hidden;margin-bottom:18px}.pg i{display:block;height:100%;width:69.4%;background:linear-gradient(90deg,#3450c6,#182a86)}
-.fnd{border:1.5px solid #182a86;border-radius:6px;padding:11px 16px;margin-bottom:8px}.fnd::after{content:"";display:inline-block;width:1.5px;height:1.1em;background:#182a86;margin-left:3px;vertical-align:-3px}
-.nm{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;border-top:1px solid #e2e4ec}.fnd+.nm{border-top:0}.nm small{display:block;color:#535a73;font-size:14px;line-height:1.3}.nm em{font-style:normal;color:#0b6b35;font-weight:600;font-size:15px}.nm u{text-decoration:none;background:#182a86;color:#fff;border-radius:6px;padding:8px 18px;font-weight:600;font-size:15px;flex:none}
-.crt{position:relative;width:min(100%,430px);margin:6px auto 4px;aspect-ratio:1.42;background:#fff;box-shadow:0 0 0 1px #d9dce6,0 14px 26px -14px #1c2550;display:grid;place-content:center;text-align:center;padding:16px}.crt::before{content:"";position:absolute;inset:11px;border:1.5px solid #c9940f;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #ead9a8}.crt b{font:500 clamp(27px,3.4vw,40px)/1.45 var(--serif);color:#182a86}.crt span{font-size:15px;color:#535a73;line-height:1.5}
+.st{display:grid;grid-template-columns:minmax(0,6em) minmax(0,1fr) minmax(5.6em,auto);gap:18px;align-items:center;min-height:62px;border-top:1px solid #e2e4ec}.st i{display:block;height:10px;border-radius:0;background:#22336f}.st b{text-align:right;font-weight:600}.st.lo i{background:var(--gold)}.st.lo b{color:#b21d2a}
+.cal{display:grid;grid-template-columns:minmax(0,3.4em) repeat(5,minmax(0,1fr));font-size:15px}.cal>*{min-height:58px;display:flex;align-items:center;border-top:1px solid #e2e4ec}.cal .d{justify-content:center;min-height:44px;color:#535a73;border-top:0;text-align:center}.cal .c{border-left:1px solid #eef0f5}.cal .o{margin:8px 5px;min-height:42px;border:0;border-radius:3px;padding:0 10px;background:var(--gold);font-weight:600;line-height:1.25}.cal .o.r{background:#22336f;color:#fff}.cal .o.p{background:#fff;box-shadow:inset 0 0 0 1.5px #17234f;color:#17234f}
+.pg{height:10px;border-radius:0;background:#e6e9f4;overflow:hidden;margin-bottom:18px}.pg i{display:block;height:100%;width:69.4%;background:#22336f}
+.fnd{border:1.5px solid #17234f;border-radius:3px;padding:11px 16px;margin-bottom:8px}.fnd::after{content:"";display:inline-block;width:1.5px;height:1.1em;background:#17234f;margin-left:3px;vertical-align:-3px}
+.nm{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;border-top:1px solid #e2e4ec}.fnd+.nm{border-top:0}.nm small{display:block;color:#535a73;font-size:14px;line-height:1.3}.nm em{font-style:normal;color:#0b6b35;font-weight:600;font-size:15px}.nm u{text-decoration:none;background:#17234f;color:#fff;border-radius:3px;padding:8px 18px;font-weight:600;font-size:15px;flex:none}
+.crt{position:relative;width:min(100%,430px);margin:6px auto 4px;aspect-ratio:1.42;background:#fff;box-shadow:0 0 0 1px #d9dce6,0 14px 26px -14px #1c2550;display:grid;place-content:center;text-align:center;padding:16px}.crt::before{content:"";position:absolute;inset:11px;border:1.5px solid #c9940f;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px #ead9a8}.crt b{font:300 clamp(27px,3.4vw,40px)/1.45 var(--serif);color:#17234f}.crt span{font-size:15px;color:#535a73;line-height:1.5}
 .pile{position:relative;width:min(100%,470px);margin:auto}.pile::before,.pile::after{content:"";position:absolute;left:50%;top:6px;width:min(100%,430px);aspect-ratio:1.42;background:#f7f8fc;box-shadow:0 0 0 1px #d9dce6;transform:translateX(-50%) rotate(3.2deg)}.pile::after{transform:translateX(-50%) rotate(-2.4deg)}.pile .crt{z-index:1}
-.prod{margin-top:36px;background:linear-gradient(120deg,#182a86 45%,#2440b4);color:#fff;border-radius:10px;padding:0 clamp(24px,5.5vw,84px);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:0 48px;align-items:end;overflow:hidden}
-.duo{position:relative;align-self:stretch;display:flex;align-items:flex-end;justify-content:flex-end}.duo table{position:absolute;left:-10px;top:clamp(48px,6vw,86px);width:min(108%,520px);background:#fff;color:var(--dark);border-collapse:collapse;border-radius:6px 0 0 0;overflow:hidden;font-size:15px;box-shadow:0 40px 60px -24px #060a28;white-space:nowrap}.duo td,.duo th{border:1px solid #dfe2ea;padding:0 14px;height:52px;text-align:left;font-weight:400}.duo th{background:#eff0f5;color:#535a73}.duo .on td{background:#fdf1cf;font-weight:600}.duo .mini{position:relative;flex:none;width:270px}
-.pt{padding:clamp(34px,5.5vw,80px) 0;align-self:center}.prod h3{font-size:clamp(34px,4.6vw,60px);line-height:1.3}.prod .for{color:var(--gold);font-weight:600;margin:2px 0 18px}.prod p{max-width:31em}.prod .pp{font-weight:600;margin:16px 0 32px}
-.prod .btn.b{background:#fff;color:var(--blue)}.prod .btn.b:hover{background:#e6e9f6}
-.mini{background:#fff;color:var(--dark);border:9px solid #080d29;border-bottom:0;border-radius:38px 38px 0 0;overflow:hidden;max-width:304px;width:100%;justify-self:end;margin-top:56px;box-shadow:0 0 70px -10px #070c2c}
-.mini .mh{background:#2f49b8;color:#fff;padding:30px 22px 20px;display:grid}.mini .mh b{font-size:21px;line-height:1.4}.mini dl{margin:0;padding:8px 22px 20px}.mini dl div{display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;border-top:1px solid #e2e4ec}.mini dl div:first-child{border:0}.mini dd{margin:0;font:500 27px/1.3 var(--serif)}.mini small{font:400 15px Anuphan,sans-serif;color:#535a73}
-.more{margin-top:28px;color:var(--mute)}
+#products{position:relative;padding-block:0;background:#cfd0d3;overflow:clip}
+#products .in{position:relative;display:flex;align-items:center;min-height:min(50vw,860px);padding:48px 0}
+.desk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 40%}
+.prod{width:min(36%,410px)}.prod p{text-wrap:pretty}
+.prod h2{font:500 18px/1.5 Anuphan,"Noto Sans Thai",sans-serif;color:#30343f}
+.prod h3{font-size:clamp(38px,4.4vw,60px);line-height:1.34;margin-top:10px;white-space:nowrap}.prod p{color:#262a35}.prod .for{font-size:20px;color:var(--ink);margin:0 0 22px}.prod .pp{font-weight:600;color:var(--ink);margin:16px 0 34px}
+.prod .more{margin-top:26px;font-size:16px}.more a{color:var(--ink)}
 /* LINE */
 .con{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:44px 72px;align-items:center}
 #contact{border-top:1px solid var(--line)}
 .con .say{margin:16px 0 32px;max-width:34em;color:var(--mute)}
 .add{display:flex;flex-wrap:wrap;gap:24px 30px;align-items:center}.add p{color:var(--mute);font-size:16px;margin-top:14px;max-width:19em}
-.qr{background:#fff;border:1px solid #d9dce6;border-radius:6px;padding:10px;width:148px}.qr svg{display:block;width:100%;height:auto}
-.oa{border-radius:10px;overflow:hidden;background:light-dark(#fff,#151a31);box-shadow:0 0 0 1px var(--line),0 40px 70px -45px light-dark(#1c2550,#000);max-width:440px;width:100%;justify-self:end}
-.oa .cov{height:92px;background:linear-gradient(112deg,transparent 30%,#ffffff1f 30% 44%,transparent 44% 49%,#ffffff1f 49% 63%,transparent 63%),linear-gradient(120deg,#182a86,#2f49b8)}
-.oa .who2{display:flex;gap:16px;align-items:flex-end;padding:0 24px 22px;margin-top:-40px}.oa .logo{width:92px;height:92px;box-shadow:0 0 0 5px light-dark(#fff,#151a31)}
+.qr{background:#fff;border:1px solid #d9dce6;border-radius:3px;padding:10px;width:148px}.qr svg{display:block;width:100%;height:auto}
+.oa{border-radius:3px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line),0 40px 70px -45px #1c2550;max-width:440px;width:100%;justify-self:end}
+.oa .cov{height:92px;background:var(--blue)}
+.oa .who2{display:flex;gap:16px;align-items:flex-end;padding:0 24px 22px;margin-top:-32px}.oa .logo{width:92px;height:92px;box-shadow:0 0 0 5px #fff}
 .oa .who2 b{display:block;font-size:20px;line-height:1.35}.oa .who2 small{color:var(--mute);font-size:15px}
 .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
-.menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:112px;padding:10px 4px;background:light-dark(#fff,#151a31);color:var(--ink);text-align:center;text-decoration:none;font-weight:500;font-size:15px;line-height:1.35;transition:background .18s}
+.menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:112px;padding:10px 4px;background:#fff;color:var(--ink);text-align:center;text-decoration:none;font-weight:500;font-size:15px;line-height:1.35;transition:background .18s}
 .menu a .i{width:27px;height:27px;color:var(--link)}.menu a:hover{background:var(--tint)}.menu a:focus-visible{outline-offset:-4px}
-.menu a.f{background:var(--blue);color:#fff}.menu a.g{background:#078a40;color:#fff}.menu a.y{background:var(--gold);color:var(--dark)}.menu a.f .i,.menu a.g .i,.menu a.y .i{color:inherit}.menu a.f:hover{background:var(--deep)}.menu a.g:hover{background:#056d32}.menu a.y:hover{background:#ffd462}
+.menu a.f{background:var(--blue);color:#fff}.menu a.g{background:#0b6b3a;color:#fff}.menu a.y{background:var(--gold);color:var(--dark)}.menu a.f .i,.menu a.g .i,.menu a.y .i{color:inherit}.menu a.f:hover{background:var(--deep)}.menu a.g:hover{background:#07522b}.menu a.y:hover{background:#e6bd6c}
 /* score page */
 .top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:center}
 .top h1{font-size:clamp(34px,4.1vw,54px)}
-.top>div:first-child p:not(.tag,.sub){font-size:18px;color:#d5dbf5;margin:20px 0 32px;max-width:32em}
+.top>div:first-child p:not(.tag,.sub){font-size:18px;color:#c9cddb;margin:20px 0 32px;max-width:32em}
 .top .btn{padding-inline:21px}
-.sub{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:24px}.sub a{color:#fff;padding:9px 0;text-decoration-color:#8d9adb}
+.sub{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:24px}.sub a{color:#fff;padding:9px 0;text-decoration-color:#6f7a9f}
 .demo{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 222px;align-items:start}
-.sheet{background:#fff;color:var(--dark);border-radius:6px;overflow:hidden;box-shadow:0 36px 60px -28px #060a28;margin-right:-34px;margin-top:34px}
+.sheet{background:#fff;color:var(--dark);border-radius:3px;overflow:hidden;box-shadow:0 36px 60px -28px #060a28;margin-right:-34px;margin-top:34px}
 .sheet .bar{background:#eff0f5;padding:11px 16px;font-weight:600;font-size:15px}
 .sheet table{width:100%;border-collapse:collapse;font-size:15px}
 .sheet th,.sheet td{border:1px solid #dfe2ea;padding:0 10px;height:48px;text-align:left;font-weight:400}.sheet tr>:first-child{border-left:0}.sheet tr>:last-child{border-right:0}
 .sheet th{color:#535a73}
 .sheet td:last-child,.sheet th:last-child{padding-right:42px}
 .sheet .who{all:unset;box-sizing:border-box;cursor:pointer;width:100%;line-height:48px;white-space:nowrap;text-decoration:underline;text-decoration-color:#a4aabf;text-underline-offset:5px}
-.sheet .who:focus-visible{outline:3px solid #ee8d2d}
-.sheet tr.on td{background:#fdf1cf}.sheet tr.on .who{font-weight:600}
+.sheet .who:focus-visible{outline:3px solid #b9852c}
+.sheet tr.on td{background:#f7ecd3}.sheet tr.on .who{font-weight:600}
 .sheet input{width:100%;min-width:34px;height:46px;border:0;background:none;font:16px Anuphan,Tahoma,sans-serif;color:var(--dark);padding:0;-moz-appearance:textfield}
 .sheet input::-webkit-inner-spin-button{-webkit-appearance:none}
 .sheet .tip{padding:13px 46px 15px 16px;font-size:14px;color:#535a73}
-.phone{position:relative;background:#080d29;border-radius:36px;padding:9px;box-shadow:0 40px 70px -26px #050822,0 0 0 1px #3b4a99}
+.phone{position:relative;background:#10131f;border-radius:36px;padding:9px;box-shadow:0 40px 70px -26px #050822,0 0 0 1px #39415e}
 .scr{background:#fff;color:var(--dark);border-radius:28px;overflow:hidden;min-height:412px}
-.scr header{background:#2f49b8;color:#fff;padding:28px 18px 16px}
+.scr header{background:#22336f;color:#fff;padding:28px 18px 16px}
 .scr header b{display:block;font-size:19px;line-height:1.4;font-weight:600}.scr header span{font-size:14px}
 .scr dl{margin:0;padding:6px 18px}
 .scr dl div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #e2e4ec;padding:10px 0}
-.scr dt{font-size:14px}.scr dd{margin:0;font:500 25px/1.3 var(--serif)}.scr dd small{font:400 13px Anuphan,sans-serif;color:#535a73}
+.scr dt{font-size:14px}.scr dd{margin:0;font:400 25px/1.3 var(--serif)}.scr dd small{font:400 13px Anuphan,sans-serif;color:#535a73}
 .note{margin:12px 18px 18px;color:#b21d2a;font-size:15px;line-height:1.55}
-.sample{grid-column:1/-1;font-size:14px;color:#c3cbee;margin-top:26px}
+.sample{grid-column:1/-1;font-size:14px;color:#aab0c4;margin-top:26px}
 .feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 56px;margin-top:44px}
 .feat p,.steps p{color:var(--mute);margin-top:8px}
 .feat>div{border-top:1px solid var(--ink);padding-top:20px}
 .steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
-.steps b.n{display:block;font:500 54px/1.2 var(--serif);color:var(--link);margin-bottom:14px}
+.steps b.n{display:block;font:300 54px/1.2 var(--serif);color:var(--link);margin-bottom:14px}
 .steps p.ink{color:var(--ink);margin-top:0}
-.price{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:44px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.price{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:44px;border-radius:3px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
 .price>div{padding:clamp(28px,4.4vw,60px);display:flex;flex-direction:column;align-items:flex-start}
 .yr{background:var(--blue);color:#fff}
-.big{font:500 clamp(64px,8.4vw,112px)/1.2 var(--serif);margin:4px 0 10px}
+.big{font:300 clamp(64px,8.4vw,112px)/1.2 var(--serif);margin:4px 0 10px}
 .big small{font:500 20px Anuphan,"Noto Sans Thai",sans-serif}
-.yr p{color:#d5dbf5}.yr p+p{margin-top:4px}.price>div>p:last-of-type{margin-bottom:34px}
+.yr p{color:#c9cddb}.yr p+p{margin-top:4px}.price>div>p:last-of-type{margin-bottom:34px}
 .price .inc{grid-column:1/-1;border-top:1px solid var(--line)}.inc h3{font-size:23px}.got{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;list-style:none;margin:22px 0 0;padding:0;width:100%}.got li{position:relative;padding:12px 0 12px 36px;border-top:1px solid var(--line)}.got li::before{content:"";position:absolute;left:4px;top:19px;width:17px;height:8px;border:solid var(--link);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}.price .pb{margin-top:auto;min-width:170px}
 .payb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 72px;align-items:center}.payb .say{margin-top:14px;color:var(--mute)}
 .paygo{justify-self:end;text-align:center}.paygo p{margin-top:12px;color:var(--mute)}.paygo .btn{font-size:19px;min-height:64px;padding:14px 34px}
-.payb label{display:block;font-weight:600;margin-bottom:8px}.payb input{width:100%;min-height:58px;font:inherit;padding:10px 18px;border:1px solid light-dark(#7d849c,#6b7396);border-radius:6px;background:light-dark(#fff,#151a31);color:var(--ink)}
+.payb label{display:block;font-weight:600;margin-bottom:8px}.payb input{width:100%;min-height:58px;font:inherit;padding:10px 18px;border:1px solid #7d849c;border-radius:3px;background:#fff;color:var(--ink)}
 .payb form .btn{margin-top:18px}.payb .err{color:var(--red);margin-top:10px;min-height:1.65em}
 .nx{margin:26px 0 0;padding-left:1.4em;display:grid;gap:12px;font-size:19px}
 .qa{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px 64px}
@@ -172,64 +171,52 @@ summary::after{content:"";flex:none;width:10px;height:10px;margin:-5px 5px 0 0;b
 details p{padding:0 40px 24px 0;color:var(--mute);max-width:46em}
 .end{background:var(--blue);color:#fff}
 .end .row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px 72px;align-items:center}
-.end p{color:#d5dbf5;margin-top:16px;max-width:38em}
+.end p{color:#c9cddb;margin-top:16px;max-width:38em}
 .end .act{justify-self:end;text-align:center;display:grid;gap:12px}.end .act .btn{width:100%}.end .act p{font-size:15px;margin:0 0 8px}
-.end .btn.l{background:none;border-color:#8d9adb}.end .btn.l:hover{background:var(--deep);border-color:#fff}
-footer{background:var(--deep);color:#d5dbf5;padding:clamp(40px,5vw,72px) max(5vw,18px) 30px;font-size:16px}
-footer .in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,3fr);gap:32px clamp(24px,5vw,64px)}footer .logo{width:46px;height:46px}
-footer .fb{display:flex;gap:16px;align-items:center;font:500 clamp(26px,2.8vw,34px)/1.4 var(--serif);color:#fff}footer p{margin-top:12px;max-width:28em}
-footer ul{list-style:none;margin:0;padding:0;border-top:1px solid #4456ae}footer li a{display:block;color:#fff;text-decoration:none;padding:11px 0}footer li a:hover{text-decoration:underline}
+.end .btn.l{background:none;border-color:#6f7a9f}.end .btn.l:hover{background:var(--deep);border-color:#fff}
+footer{background:var(--deep);color:#aab0c4;padding:clamp(40px,5vw,72px) max(5vw,18px) 30px;font-size:16px}
+footer .in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,3fr);gap:32px clamp(24px,5vw,64px)}
+footer .fb{display:flex;gap:16px;align-items:center;font:300 clamp(34px,4vw,56px)/1.4 var(--serif);color:#fff}footer p{margin-top:12px;max-width:28em}
+footer ul{list-style:none;margin:0;padding:0;border-top:1px solid #39415e}footer li a{display:block;color:#fff;text-decoration:none;padding:11px 0}footer li a:hover{text-decoration:underline}
 .try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 72px;align-items:center}.try .say{margin:16px 0 30px;color:var(--mute);max-width:34em}
-.key{margin:0;border-top:1px solid var(--ink)}.key div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}.key dd{margin:0;font:500 clamp(32px,4vw,46px)/1.3 var(--serif)}
+.key{margin:0;border-top:1px solid var(--ink)}.key div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}.key dd{margin:0;font:300 clamp(32px,4vw,46px)/1.3 var(--serif)}
 /* guide */
-.gh{padding-bottom:36px}.gh .lead{font-size:19px;color:#d5dbf5;margin:18px 0 32px;max-width:40em}
-.scroll{overflow-x:auto}.toc{display:flex;gap:30px;border-top:1px solid #4456ae}.toc a{flex:none;color:#fff;padding:16px 0;text-decoration:none}.toc a:hover{text-decoration:underline}
+.gh{padding-bottom:36px}.gh .lead{font-size:19px;color:#c9cddb;margin:18px 0 32px;max-width:40em}
+.scroll{overflow-x:auto}.toc{display:flex;gap:30px;border-top:1px solid #39415e}.toc a{flex:none;color:#fff;padding:16px 0;text-decoration:none}.toc a:hover{text-decoration:underline}
 .split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 64px}
 .prep{margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}.prep li{padding:16px 0;border-bottom:1px solid var(--line)}
 .only-en{margin-top:12px;color:var(--mute)}
 .inst{list-style:none;margin:44px 0 0;padding:0;max-width:880px}
 .inst>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:26px;padding-bottom:44px;position:relative}
-.inst>li:not(:last-child)::before{content:"";position:absolute;left:25.5px;top:52px;bottom:0;width:1px;background:light-dark(#b9bfd2,#3a4268)}
-.inst .n{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:1px solid var(--link);color:var(--link);font:500 24px/1 var(--serif);position:relative}
+.inst>li:not(:last-child)::before{content:"";position:absolute;left:25.5px;top:52px;bottom:0;width:1px;background:#b9bfd2}
+.inst .n{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:1px solid var(--link);color:var(--link);font:400 24px/1 var(--serif);position:relative}
 .inst h3{font-size:22px;padding-top:9px}.inst p{margin-top:8px}.inst ul{margin:12px 0 0;padding-left:1.2em}.inst .why{font-size:15px;color:var(--mute);margin-top:14px}
 .path{margin-top:6px}.path span span{display:inline-block;margin:4px 0;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 12px;font-weight:600;font-size:16px}
 .path span span:not(:last-child){margin-right:26px;position:relative}.path span span:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:7px;height:7px;border:solid var(--mute);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
 .lay{border-collapse:collapse;margin-top:16px;font-size:15px;background:#fff;color:var(--dark);white-space:nowrap}.lay td,.lay th{border:1px solid #d3d7e3;padding:9px 13px;text-align:left}.lay th{background:var(--blue);color:#fff;font-weight:600}.lay td:first-child{background:#f5f6fa;color:#535a73}.lay .emp{color:#b21d2a}
-.warn{margin-top:34px;padding:18px 24px;border-radius:6px;background:light-dark(#fdf1cf,#33290d);max-width:54em}
+.warn{margin-top:34px;padding:18px 24px;border-radius:3px;background:#f7ecd3;max-width:54em}
 .pairs{margin:32px 0 0;border-top:1px solid var(--ink)}.pairs div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:4px 64px;padding:18px 0;border-bottom:1px solid var(--line)}.pairs dt{font-weight:600}.pairs dd{margin:0;color:var(--mute)}
-.dont{margin-top:44px;background:light-dark(#fceced,#3a1620);border-radius:6px;padding:26px 30px}.dont h3{color:var(--red)}.dont ul{margin:10px 0 0;padding-left:1.2em}
+.dont{margin-top:44px;background:#f8eeee;border-radius:3px;padding:26px 30px}.dont h3{color:var(--red)}.dont ul{margin:10px 0 0;padding-left:1.2em}
 /* smaller screens */
 @media(max-width:980px){.top,.qa{grid-template-columns:minmax(0,1fr)}.demo{max-width:660px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}nav{column-gap:22px}}
-@media(max-width:1100px){.mob text{font-size:24px}}
-@media(max-width:860px){.intro,.con,.cus .top2,.stage{grid-template-columns:minmax(0,1fr)}.sun{top:auto;bottom:0;width:100%;height:62%;-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}.wh{background:linear-gradient(180deg,#fff 34%,#e9ecf5)}.mob{margin:0;width:100%;justify-self:center;max-width:600px;padding-right:20px}.mob text{font-size:24px}.oa{justify-self:start}.cus .go{justify-self:start}.msgs{min-height:0}.sys{min-height:500px}}
-@media(max-width:760px){.try{grid-template-columns:minmax(0,1fr)}.payb{grid-template-columns:minmax(0,1fr)}.paygo{justify-self:stretch}.paygo .btn,.payb form .btn,.price .pb{width:100%}.prod{grid-template-columns:minmax(0,1fr)}.pt{padding-bottom:0}.duo{min-height:330px}.duo table{left:0;top:40px}.mini{margin-top:84px}footer .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .in>div:first-child{grid-column:1/-1}}
+@media(max-width:980px){.hero.wh{min-height:0;padding-bottom:min(101vw,850px)}.wall img{top:auto;height:min(110vw,910px);object-position:50% 100%;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}.intro{width:auto;margin:0}.wh nav{margin-bottom:clamp(26px,5vw,52px)}}
+@media(min-width:641px) and (max-width:900px){nav .bn small{display:none}}
+@media(max-width:900px){#products .in{min-height:0;padding:64px 0 min(94vw,740px)}.desk img{top:auto;height:min(100vw,780px);-webkit-mask:linear-gradient(transparent,#000 18%);mask:linear-gradient(transparent,#000 18%)}.prod{width:auto}}
+@media(max-width:860px){.con,.cus .top2,.stage{grid-template-columns:minmax(0,1fr)}.oa{justify-self:start}.cus .go{justify-self:start}.msgs{min-height:0}.sys{min-height:500px}}
+@media(max-width:760px){.try{grid-template-columns:minmax(0,1fr)}.payb{grid-template-columns:minmax(0,1fr)}.paygo{justify-self:stretch}.paygo .btn,.payb form .btn,.price .pb{width:100%}footer .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}footer .in>div:first-child{grid-column:1/-1}}
 @media(max-width:700px){.got{grid-template-columns:minmax(0,1fr)}.split,.pairs div{grid-template-columns:minmax(0,1fr)}.inst>li{gap:18px}}
 @media(max-width:640px){.feat,.price,.end .row{grid-template-columns:minmax(0,1fr)}.feat{gap:32px}.end .act{justify-self:stretch}
-h1,.top h1{font-size:min(40px,9.2vw)}.cus h2{font-size:min(48px,9.3vw)}nav{gap:8px 14px;font-size:16px}nav a[href="#custom"]{padding:8px 12px}nav a.ln{gap:6px}.ln .i{width:19px;height:19px}nav b{flex:1 0 calc(100% - 130px);white-space:nowrap}nav .lang{order:1}nav a[href^="#"],nav a.ln{order:2}nav b a{order:0!important}
-.cta .btn,.add .btn,.cus .go,.cus .btn{width:100%}.cus .btn{padding:12px 16px;font-size:18px}.cal{font-size:13px}.cal .o{margin:8px 2px;padding:0 5px;font-size:13px}.st{gap:12px;grid-template-columns:4.7em minmax(0,1fr) 4.8em}.sys{min-height:468px}.duo .mini{width:228px}.add>div:last-child{flex:1 1 200px}.picks{gap:clamp(12px,5vw,24px)}.picks button{font-size:17px}.mob text{font-size:29px}
+h1,.top h1{font-size:min(42px,9.6vw)}.cus h2{font-size:min(50px,9.6vw)}nav{gap:8px 14px;font-size:16px}nav a[href="#custom"]{padding:8px 14px}nav a.ln{gap:6px}.ln .i{width:19px;height:19px}nav b{flex:1 0 calc(100% - 130px);white-space:nowrap}nav .lang{order:1}nav a[href^="#"],nav a.ln{order:2}nav b a{order:0!important}
+.cta .btn,.add .btn,.cus .go,.cus .btn{width:100%}.cus .btn{padding:12px 16px;font-size:18px}.cal{font-size:13px}.cal .o{margin:8px 2px;padding:0 5px;font-size:13px}.st{gap:12px;grid-template-columns:4.7em minmax(0,1fr) 4.8em}.sys{min-height:468px}.add>div:last-child{flex:1 1 200px}.picks{gap:clamp(12px,5vw,24px)}.picks button{font-size:18px}
 .demo{grid-template-columns:minmax(0,1fr)}.sheet{margin:0}.sheet td:last-child,.sheet th:last-child{padding-right:8px}.sheet th,.sheet td{padding:0 8px}.sheet .tip{padding-right:16px;padding-bottom:44px}.phone{width:240px;margin:-26px auto 0}.scr{min-height:0}}
 @media(max-width:440px){.steps{grid-template-columns:minmax(0,1fr);gap:28px}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px}.steps b.n{font-size:46px;line-height:1;margin:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.menu a,.btn .i{transition:none}.mob g,.sys .bd>*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.menu a,.btn .i{transition:none}.sys .bd>*{animation:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d63f2"/><stop offset="1" stop-color="#1b36a6"/></linearGradient></defs><symbol id="logo" viewBox="0 0 640 640"><rect width="640" height="640" fill="url(#lg)"/><g transform="translate(25 22) scale(.9)"><path d="M198 128h196l62 62v290a28 28 0 0 1-28 28H198a28 28 0 0 1-28-28V156a28 28 0 0 1 28-28z" transform="translate(14 16)" fill="#152c8c"/><path d="M198 128h196l62 62v290a28 28 0 0 1-28 28H198a28 28 0 0 1-28-28V156a28 28 0 0 1 28-28z" fill="#fff"/><path d="M394 128v34a28 28 0 0 0 28 28h34z" fill="#b9c8ff"/><g fill="#c3cffa"><rect x="208" y="180" width="140" height="24" rx="12"/><rect x="208" y="236" width="200" height="24" rx="12"/><rect x="208" y="292" width="70" height="24" rx="12"/><rect x="208" y="348" width="50" height="24" rx="12"/><rect x="208" y="404" width="60" height="24" rx="12"/></g><path d="M440 452l78 78" stroke="#152c8c" stroke-width="58" stroke-linecap="round"/><path d="M440 452l78 78" stroke="#ff5a67" stroke-width="42" stroke-linecap="round"/><circle cx="376" cy="376" r="106" fill="#fff" stroke="#152c8c" stroke-width="34"/><path d="M328 380l34 34 66-72" fill="none" stroke="#ff5a67" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></g></symbol><symbol id="i-go" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></g></symbol><symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"/></g></symbol><symbol id="i-form" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4V20.5H6zM9.5 12h6M9.5 16h4"/></g></symbol><symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4v7.5l9 9 8-8-9-9H4z"/><circle cx="8" cy="8" r="1.3"/></g></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20l1.2-4.6L16 4.6l3.4 3.4L8.6 18.8zM13.5 7l3.5 3.5M14 20h6"/></symbol><symbol id="i-fix" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 7a4.5 4.5 0 0 1 5.6-3L17 7l.5 2.5L20 10l1-1.5a4.5 4.5 0 0 1-6.2 4.2L8 20a2.5 2.5 0 0 1-4-3.5l7-7A4.5 4.5 0 0 1 14.5 7z"/></g></symbol><symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-.8 0-1.6-.1-2.3-.2L5.5 20.5l.6-3.9C4.2 15.3 3 13.3 3 11c0-3.9 4-7 9-7z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></g></symbol></svg>
 <div id="home">
-<section class="hero band wh"><svg class="sun" viewBox="0 0 1000 800" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><defs><linearGradient id="sg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9ad"/><stop offset="1" stop-color="#fffaf0" stop-opacity=".5"/></linearGradient></defs><g fill="url(#sg)" transform="matrix(1 .2 -.34 1 330 -170)"><path d="M0 0h250v230H0zM280 0h250v230H280zM560 0h250v230H560zM0 260h250v230H0zM280 260h250v230H280zM560 260h250v230H560zM0 520h250v230H0zM280 520h250v230H280zM560 520h250v230H560z"/></g></svg><div class="in">
-<nav><b><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="bn">BaoRaeng<small><span lang="th">รับทำระบบช่วยงาน</span><span lang="en">Systems made for you</span></small></span></b><a href="#custom"><span lang="th">สั่งทำระบบ</span><span lang="en">Custom work</span></a><a href="#products"><span lang="th">ระบบที่มีให้ใช้</span><span lang="en">Ready systems</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
-<div class="intro"><div><h1><span lang="th"><span class="nw">BaoRaeng</span> <span class="nw">ทำระบบให้งานของคุณ</span><span class="nw">เบาแรงลง</span></span><span lang="en">BaoRaeng builds systems that lighten your work</span></h1><p class="lead"><span lang="th">ชื่อเรามาจากคำว่า “เบาแรง” งานที่ต้องจด นับ พิมพ์ หรือตอบซ้ำทุกวัน เราทำระบบมาช่วยทำแทน ใช้ได้ทั้งร้านค้า ทีมงาน กิจกรรม และโรงเรียน</span><span lang="en">Our name comes from “bao raeng”, Thai for lighter work. When you write, count, type or answer the same things every day, we build a system to do it for you. For shops, teams, events and schools.</span></p><div class="cta"><a class="btn y" href="#custom"><span lang="th">สั่งทำระบบ</span><span lang="en">Order custom work</span></a><a class="btn o" href="#products"><span lang="th">ดูระบบที่มีให้ใช้</span><span lang="en">See ready systems</span></a></div></div><svg class="mob" viewBox="0 0 780 640" role="img" aria-labelledby="mobt"><title id="mobt">งานสี่อย่างแขวนอยู่บนโมบายที่สมดุล: นับของ รวมวันลา หาชื่อผู้สมัคร และตอบคะแนน</title>
-<defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdb6e"/><stop offset="1" stop-color="#f2b41a"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3450c6"/><stop offset="1" stop-color="#1a2d90"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7f88"/><stop offset="1" stop-color="#dd4552"/></linearGradient><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9ecf5"/></linearGradient><radialGradient id="g5" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".5" stop-color="#f6c033"/><stop offset="1" stop-color="#b57d08"/></radialGradient></defs>
-<circle cx="277" cy="22" r="6" fill="#24336f" opacity=".14"/><path class="s" d="M271 16V73"/><circle cx="271" cy="16" r="6" fill="url(#g5)"/>
-<g class="a1"><path class="ws" d="M86 138Q262 18 474 116" transform="translate(66 58)"/><path class="w" d="M86 138Q262 18 474 116"/><path class="s" d="M86 138V192"/><circle cx="86" cy="138" r="5"/><circle cx="474" cy="116" r="5"/><circle cx="271" cy="73" r="9" fill="url(#g5)"/>
-<path class="sh" transform="translate(60 52)" d="M14 190h144v186l-14.4-11-14.4 11-14.4-11-14.4 11-14.4-11-14.4 11-14.4-11-14.4 11-14.4-11-14.4 11z"/><path d="M14 190h144v186l-14.4-11-14.4 11-14.4-11-14.4 11-14.4-11-14.4 11-14.4-11-14.4 11-14.4-11-14.4 11z" fill="url(#g1)"/><path d="M132 190h26v186l-14.4-11-11.6 9z" fill="#d99a08" opacity=".5"/><path d="M14 190h144v5H14z" fill="#fff" opacity=".5"/><circle cx="86" cy="204" r="5" fill="#11162b"/><g stroke="#11162b" stroke-width="5" stroke-linecap="round"><path d="M34 232h34M34 258h52M34 284h42"/><path d="M112 232h8M112 258h8M112 284h8"/><path d="M34 310h86" stroke-width="2" stroke-dasharray="1 8"/><path d="M34 336h28M98 336h22" stroke-width="8"/></g>
-<text y="418"><tspan lang="th"><tspan x="86">นับของในร้าน</tspan><tspan x="86" dy="1.4em">ทุกเย็น</tspan></tspan><tspan lang="en"><tspan x="86">Counting stock</tspan><tspan x="86" dy="1.4em">every evening</tspan></tspan></text>
-<g class="a2"><path class="s" d="M474 116V181"/><path class="ws" d="M318 232Q486 138 606 214" transform="translate(62 54)"/><path class="w" d="M318 232Q486 138 606 214"/><path class="s" d="M318 232V284"/><circle cx="318" cy="232" r="5"/><circle cx="606" cy="214" r="5"/><circle cx="474" cy="181" r="8" fill="url(#g5)"/>
-<rect class="sh" x="298" y="334" width="160" height="160" rx="10"/><rect x="238" y="284" width="160" height="160" rx="10" fill="url(#g2)"/><path d="M248 284h140a10 10 0 0 1 10 10v30H238v-30a10 10 0 0 1 10-10z" fill="#101c5e"/><path d="M398 412v22a10 10 0 0 1-10 10h-24z" fill="#fff"/><path d="M364 444l4-26a6 6 0 0 1 6-6h24z" fill="#8fa3f2"/><g fill="none" stroke="#dfe4f7" stroke-width="5" stroke-linecap="round"><path d="M280 276v20M356 276v20"/></g><g fill="#93a4ef"><circle cx="266" cy="350" r="7"/><circle cx="301" cy="350" r="7"/><circle cx="371" cy="350" r="7"/><circle cx="266" cy="383" r="7"/><circle cx="336" cy="383" r="7"/><circle cx="371" cy="383" r="7"/><circle cx="301" cy="416" r="7"/><circle cx="336" cy="416" r="7"/></g><circle cx="336" cy="350" r="13" fill="#f6c033"/><circle cx="301" cy="383" r="13" fill="#f6c033"/><circle cx="266" cy="416" r="13" fill="#ff7480"/>
-<text y="484"><tspan lang="th"><tspan x="318">รวมวันลา</tspan><tspan x="318" dy="1.4em">จากหลายแชท</tspan></tspan><tspan lang="en"><tspan x="318">Leave dates</tspan><tspan x="318" dy="1.4em">from chats</tspan></tspan></text>
-<g class="a3"><path class="s" d="M606 214V297"/><path class="ws" d="M506 348Q612 258 704 324" transform="translate(58 50)"/><path class="w" d="M506 348Q612 258 704 324"/><path class="s" d="M506 348V404M704 324V356"/><circle cx="506" cy="348" r="5"/><circle cx="704" cy="324" r="5"/><circle cx="607" cy="297" r="8" fill="url(#g5)"/>
-<path class="sh" transform="translate(56 48)" d="M440 394h132a9 9 0 0 1 9 9v32a12 12 0 0 0 0 24v52a9 9 0 0 1-9 9H440a9 9 0 0 1-9-9v-52a12 12 0 0 0 0-24v-32a9 9 0 0 1 9-9z"/><path d="M440 394h132a9 9 0 0 1 9 9v32a12 12 0 0 0 0 24v52a9 9 0 0 1-9 9H440a9 9 0 0 1-9-9v-52a12 12 0 0 0 0-24v-32a9 9 0 0 1 9-9z" fill="url(#g3)"/><path d="M440 394h132a9 9 0 0 1 9 9v2H431v-2a9 9 0 0 1 9-9z" fill="#fff" opacity=".35"/><path d="M447 447h118" stroke="#fff" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" opacity=".8"/><circle cx="506" cy="408" r="5" fill="#8d1f2a"/><path d="M452 427h52" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M484 484l16 15 32-34" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-<text y="558"><tspan lang="th"><tspan x="506">หาชื่อผู้สมัคร</tspan><tspan x="506" dy="1.4em">ในกระดาษ</tspan></tspan><tspan lang="en"><tspan x="506">Sign-ups</tspan><tspan x="506" dy="1.4em">on paper</tspan></tspan></text>
-<rect class="sh" x="696" y="402" width="130" height="156" rx="6"/><rect x="640" y="356" width="130" height="156" rx="6" fill="url(#g4)"/><path d="M640.5 506V362a6 6 0 0 1 6-5.500h117a6 6 0 0 1 6 5.500v144a6 6 0 0 1-6 5.500h-117a6 6 0 0 1-6-5.500z" fill="none" stroke="#cfd4e3"/><g stroke="#bcc3d8" stroke-width="5" stroke-linecap="round"><path d="M660 382h52M660 402h34"/></g><text x="705" y="478" style="font:500 58px var(--serif);fill:#182a86">22</text><path d="M746 440c-16-20-72-19-82 10-8 27 26 41 58 35 27-5 38-29 21-46-7-7-17-10-28-11" fill="none" stroke="#e2505c" stroke-width="4" stroke-linecap="round"/>
-<text y="550"><tspan lang="th"><tspan x="705">ตอบคะแนน</tspan><tspan x="705" dy="1.4em">ทีละคน</tspan></tspan><tspan lang="en"><tspan x="705">Scores sent</tspan><tspan x="705" dy="1.4em">one by one</tspan></tspan></text>
-</g></g></g></svg></div>
+<section class="hero band wh"><picture class="wall"><source media="(max-width:980px)" srcset="img/hero-m.webp"><img src="img/hero.webp" srcset="img/hero-1600.webp 1600w,img/hero.webp 2560w" sizes="100vw" width="2560" height="1440" alt="" fetchpriority="high"></picture><div class="in">
+<nav><b><span class="bn">BaoRaeng<small><span lang="th">รับทำระบบช่วยงาน</span><span lang="en">Systems made for you</span></small></span></b><a href="#custom"><span lang="th">สั่งทำระบบ</span><span lang="en">Custom work</span></a><a href="#products"><span lang="th">ระบบที่มีให้ใช้</span><span lang="en">Ready systems</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
+<div class="intro"><div><h1><span lang="th"><span class="nw">BaoRaeng</span> <span class="nw">ทำระบบให้งานของคุณ</span><span class="nw">เบาแรงลง</span></span><span lang="en">BaoRaeng builds systems that lighten your work</span></h1><p class="lead"><span lang="th">ชื่อเรามาจากคำว่า “เบาแรง” งานที่ต้องจด นับ พิมพ์ หรือตอบซ้ำทุกวัน เราทำระบบมาช่วยทำแทน ใช้ได้ทั้งร้านค้า ทีมงาน กิจกรรม และโรงเรียน</span><span lang="en">Our name comes from “bao raeng”, Thai for lighter work. When you write, count, type or answer the same things every day, we build a system to do it for you. For shops, teams, events and schools.</span></p><div class="cta"><a class="btn k" href="#custom"><span lang="th">สั่งทำระบบ</span><span lang="en">Order custom work</span></a><a class="btn o" href="#products"><span lang="th">ดูระบบที่มีให้ใช้</span><span lang="en">See ready systems</span></a></div></div><p class="vh"><span lang="th">ภาพโมบายทองเหลืองแขวนใบเสร็จของร้าน ปฏิทินวันลา บัตรเข้างาน และกระดาษคะแนน ถ่วงกันพอดีบนผนังที่มีแสงแดด</span><span lang="en">A brass mobile on a sunlit wall balances a shop receipt, a leave calendar, an event ticket and a scored paper</span></p></div>
 </div></section>
 <section class="band cus" id="custom"><div class="in">
 <h2><span lang="th"><span class="nw">อยากได้ระบบแบบไหน</span> <span class="nw">เราทำให้</span></span><span lang="en">Tell us what you need. We build it.</span></h2>
@@ -240,13 +227,11 @@ h1,.top h1{font-size:min(40px,9.2vw)}.cus h2{font-size:min(48px,9.3vw)}nav{gap:8
 <div class="msgs" aria-live="polite"><p class="me" id="m0"></p><p class="we" id="m1"></p></div>
 <p class="ex"><span lang="th">บทสนทนาและหน้าจอเป็นตัวอย่าง ระบบจริงทำตามงานของคุณ</span><span lang="en">The chat and screens are samples. Yours is built around your work.</span></p>
 </div><div class="sys" id="sys"></div></div></div></section>
-<section class="band" id="products"><div class="in"><h2><span lang="th">ระบบที่มีให้ใช้แล้ว</span><span lang="en">Ready to use now</span></h2>
-<div class="prod"><div class="pt"><h3><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></h3><p class="for"><span lang="th">สำหรับอาจารย์</span><span lang="en">For teachers</span></p><p><span lang="th">กรอกคะแนนใน Google Sheets แล้วนักเรียนเปิดดูเฉพาะคะแนนของตัวเองได้จากมือถือ</span><span lang="en">Enter scores in Google Sheets, and each student sees only their own scores on their phone.</span></p><p class="pp"><span lang="th">ลองฟรี 2 สัปดาห์ จากนั้นรายเดือน 300 บาท หรือรายปี 990 บาท</span><span lang="en">Free for 2 weeks, then 300 baht a month or 990 baht a year</span></p><div class="cta"><a class="btn b" href="#score"><span lang="th">ดูระบบดูคะแนน</span><span lang="en">See Score Lookup</span><svg class="i i-r" aria-hidden="true"><use href="#i-go"/></svg></a></div></div>
-<div class="duo" aria-hidden="true"><table><tr><th><span lang="th">นักเรียน</span><span lang="en">Student</span></th><th><span lang="th">งาน 1</span><span lang="en">Task 1</span></th><th><span lang="th">สอบย่อย</span><span lang="en">Quiz</span></th><th><span lang="th">กลางภาค</span><span lang="en">Midterm</span></th></tr><tr class=on><td><span lang="th">ตัวอย่าง หนึ่ง</span><span lang="en">Sample One</span></td><td>8</td><td>7</td><td>22</td></tr><tr><td><span lang="th">ตัวอย่าง สอง</span><span lang="en">Sample Two</span></td><td>9</td><td>6</td><td>25</td></tr><tr><td><span lang="th">ตัวอย่าง สาม</span><span lang="en">Sample Three</span></td><td>7</td><td>8</td><td>19</td></tr><tr><td><span lang="th">ตัวอย่าง สี่</span><span lang="en">Sample Four</span></td><td>10</td><td>9</td><td>28</td></tr></table><div class="mini"><div class="mh"><b><span lang="th">ตัวอย่าง หนึ่ง</span><span lang="en">Sample One</span></b><span><span lang="th">คณิตศาสตร์ ม.4</span><span lang="en">Mathematics, Grade 10</span></span></div><dl><div><dt><span lang="th">งาน 1</span><span lang="en">Task 1</span></dt><dd>8 <small>/ 10</small></dd></div><div><dt><span lang="th">สอบย่อย</span><span lang="en">Quiz</span></dt><dd>7 <small>/ 10</small></dd></div><div><dt><span lang="th">กลางภาค</span><span lang="en">Midterm</span></dt><dd>22 <small>/ 30</small></dd></div></dl></div></div></div>
-<p class="more"><span lang="th">ไม่มีระบบที่ตรงกับงานของคุณ <a href="#custom">สั่งทำได้เลย</a></span><span lang="en">Nothing here fits your work? <a href="#custom">Ask us to build it.</a></span></p></div></section>
+<section class="band" id="products"><picture class="desk" lang="th"><source media="(max-width:900px)" srcset="img/desk-m-th.webp"><img src="img/desk-th.webp" width="2400" height="1200" alt="" loading="lazy"></picture><picture class="desk" lang="en"><source media="(max-width:900px)" srcset="img/desk-m-en.webp"><img src="img/desk-en.webp" width="2400" height="1200" alt="" loading="lazy"></picture><div class="in"><div class="prod"><h2><span lang="th">ระบบที่มีให้ใช้แล้ว</span><span lang="en">Ready to use now</span></h2>
+<h3><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></h3><p class="for"><span lang="th">สำหรับอาจารย์</span><span lang="en">For teachers</span></p><p><span lang="th">กรอกคะแนนใน Google Sheets แล้วนักเรียนเปิดดูเฉพาะคะแนนของตัวเองได้จากมือถือ</span><span lang="en">Enter scores in Google Sheets, and each student sees only their own scores on their phone.</span></p><p class="pp"><span lang="th">ลองฟรี 2 สัปดาห์ <span class="nw">จากนั้นรายเดือน 300 บาท</span> <span class="nw">หรือรายปี 990 บาท</span></span><span lang="en">Free for 2 weeks, then 300 baht a month or 990 baht a year</span></p><div class="cta"><a class="btn b" href="#score"><span lang="th">ดูระบบดูคะแนน</span><span lang="en">See Score Lookup</span><svg class="i i-r" aria-hidden="true"><use href="#i-go"/></svg></a></div><p class="more"><span lang="th">ไม่มีระบบที่ตรงกับงานของคุณ <a href="#custom">สั่งทำได้เลย</a></span><span lang="en">Nothing here fits your work? <a href="#custom">Ask us to build it.</a></span></p></div></div></section>
 </div>
 <div id="scorepage" hidden>
-<section class="hero band" id="score"><div class="in"><nav><b><a href="#home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="bn">BaoRaeng<small><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></small></span></a></b><a href="#home"><span lang="th">กลับหน้าแรก</span><span lang="en">Back to home</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
+<section class="hero band" id="score"><div class="in"><nav><b><a href="#home"><span class="bn">BaoRaeng<small><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></small></span></a></b><a href="#home"><span lang="th">กลับหน้าแรก</span><span lang="en">Back to home</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
 <div class="top"><div>
 <p class="tag"><span lang="th">ระบบดูคะแนน สำหรับอาจารย์</span><span lang="en">Score Lookup, for teachers</span></p><h1><span lang="th"><span class="nw">กรอกคะแนนในชีต</span> <span class="nw">นักเรียนเปิดดู</span><wbr><span class="nw">ของตัวเองได้เลย</span></span><span lang="en">Enter scores in a sheet. Each student sees their own.</span></h1>
 <p><span lang="th">อาจารย์ใช้ Google Sheets เหมือนเดิม นักเรียนใส่รหัสกับ PIN แล้วเห็นเฉพาะคะแนนของตัวเอง ไม่ต้องติดประกาศ ไม่ต้องตอบทีละคน</span><span lang="en">Keep using Google Sheets as you do now. Students enter their ID and PIN and see only their own scores, so there is no list to post and no one-by-one messages to answer.</span></p>
@@ -307,7 +292,7 @@ h1,.top h1{font-size:min(40px,9.2vw)}.cus h2{font-size:min(48px,9.3vw)}nav{gap:8
 
 </div>
 <div id="paypage" hidden>
-<section class="hero band gh"><div class="in"><nav><b><a href="#home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="bn">BaoRaeng<small><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></small></span></a></b><a href="#home"><span lang="th">กลับหน้าแรก</span><span lang="en">Back to home</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
+<section class="hero band gh"><div class="in"><nav><b><a href="#home"><span class="bn">BaoRaeng<small><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></small></span></a></b><a href="#home"><span lang="th">กลับหน้าแรก</span><span lang="en">Back to home</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
 <p class="tag"><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></p><h1><span lang="th">จ่ายเงินหรือต่ออายุ</span><span lang="en">Pay or renew</span></h1>
 <p class="lead"><span lang="th">หน้านี้ใช้จ่ายค่าระบบดูคะแนนเท่านั้น งานสั่งทำระบบ ตกลงราคากันทาง LINE</span><span lang="en">This page is only for Score Lookup. Custom work is priced with us on LINE.</span></p></div></section>
 <section class="band"><div class="in payb"><div><h2><span lang="th">ใส่ลิงก์เว็บนักเรียน</span><span lang="en">Enter your student page link</span></h2><p class="say"><span lang="th">ใช้ลิงก์เดียวกับที่ส่งให้นักเรียนเปิดดูคะแนน ระบบจะรู้ว่าต้องต่ออายุให้อาจารย์คนไหน</span><span lang="en">Use the link you send to students to view their scores. It tells the system whose access to extend.</span></p><p class="say"><span lang="th">หาลิงก์ไม่เจอ เปิดชีตคะแนน แล้วไปที่เมนู ระบบดูคะแนน &gt; ลิงก์และ QR สำหรับนักเรียน</span><span lang="en">Can’t find it? Open your score sheet and choose ระบบดูคะแนน &gt; ลิงก์และ QR สำหรับนักเรียน.</span></p></div>
@@ -315,7 +300,7 @@ h1,.top h1{font-size:min(40px,9.2vw)}.cus h2{font-size:min(48px,9.3vw)}nav{gap:8
 <section class="band tint"><div class="in"><h2><span lang="th">หน้าถัดไปทำอะไรบ้าง</span><span lang="en">What happens next</span></h2><ol class="nx"><li><span lang="th">เลือกรายปีหรือรายเดือน</span><span lang="en">Choose yearly or monthly.</span></li><li><span lang="th">สแกน QR พร้อมเพย์ด้วยแอปธนาคาร</span><span lang="en">Scan the PromptPay QR with your bank app.</span></li><li><span lang="th">แนบสลิปในหน้านั้น ตรวจผ่านแล้วใช้ต่อได้ทันที</span><span lang="en">Upload the slip there. Once it passes, you can carry on right away. That page is in Thai.</span></li></ol></div></section>
 </div>
 <div id="guide" hidden>
-<section class="hero band gh"><div class="in"><nav><b><a href="#home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="bn">BaoRaeng<small><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></small></span></a></b><a href="#home"><span lang="th">กลับหน้าแรก</span><span lang="en">Back to home</span></a><a href="#join"><span lang="th">สมัครทดลอง</span><span lang="en">Sign up</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
+<section class="hero band gh"><div class="in"><nav><b><a href="#home"><span class="bn">BaoRaeng<small><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></small></span></a></b><a href="#home"><span lang="th">กลับหน้าแรก</span><span lang="en">Back to home</span></a><a href="#join"><span lang="th">สมัครทดลอง</span><span lang="en">Sign up</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
 <h1><span lang="th">คู่มือใช้งานสำหรับอาจารย์</span><span lang="en">Teacher’s guide</span></h1>
 <p class="lead"><span lang="th">ติดตั้งครั้งเดียว ใช้เวลาราว 15 นาที หลังจากนั้นแค่กรอกคะแนนในชีตตามปกติ</span><span lang="en">Set it up once, in about 15 minutes. After that, you just enter scores in the sheet as usual.</span></p>
 <div class="toc scroll"><a href="#g-prep"><span lang="th">เตรียมตัว</span><span lang="en">Before you start</span></a><a href="#g-install"><span lang="th">ติดตั้ง</span><span lang="en">Set up</span></a><a href="#g-student"><span lang="th">นักเรียนเข้าครั้งแรก</span><span lang="en">First sign-in</span></a><a href="#g-excel"><span lang="th">นำเข้าจาก Excel</span><span lang="en">Excel import</span></a><a href="#g-daily"><span lang="th">ใช้งานประจำ</span><span lang="en">Everyday use</span></a><a href="#g-fix"><span lang="th">แก้ปัญหา</span><span lang="en">Fix a problem</span></a><a href="#g-line"><span lang="th">ถามทาง LINE</span><span lang="en">Ask on LINE</span></a></div></div></section>
@@ -347,7 +332,7 @@ h1,.top h1{font-size:min(40px,9.2vw)}.cus h2{font-size:min(48px,9.3vw)}nav{gap:8
 <div class="oa"><div class="cov"></div><div class="who2"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span><b>BaoRaeng</b><small>@722iomkm</small></span></div><div class="menu"><a class="f" href="#join"><svg class="i" aria-hidden="true"><use href="#i-form"/></svg><span lang="th">สมัครทดลอง</span><span lang="en">Free trial</span></a><a class="" href="#price"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg><span lang="th">ราคา/จ่ายเงิน</span><span lang="en">Price/pay</span></a><a class="" href="#live"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span lang="th">ดูตัวอย่าง</span><span lang="en">See a demo</span></a><a class="" href="#guide"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span lang="th">คู่มือ</span><span lang="en">Guide</span></a><a class="y" href="#custom"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg><span lang="th">สั่งทำระบบ</span><span lang="en">Custom work</span></a><a class="g" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยกับเรา</span><span lang="en">Talk to us</span></a></div></div></div></section>
 <section class="band end" id="join" hidden><div class="in row"><div><h2><span lang="th">สมัครทดลอง <span class="nw">ระบบดูคะแนน</span>ฟรี</span><span lang="en">Try Score Lookup for free</span></h2><p><span lang="th">ฟอร์มใช้แค่ชื่ออาจารย์ ไม่ต้องให้เบอร์โทร ส่งแล้วได้ลิงก์ชีตแม่แบบทันที ตอนเปิดใช้งานจะขออีเมลไว้เตือนวันครบกำหนดเท่านั้น มีอะไรทักเราได้ทาง LINE @722iomkm และขอให้ลบข้อมูลได้ทุกเมื่อ</span><span lang="en">The form only needs your name, no phone number. You get the template sheet link as soon as you submit. Activation asks for an email, used only for due-date reminders. Reach us on LINE at @722iomkm, and ask us to delete your details any time.</span></p></div>
 <div class="act"><a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSeG6FpPa6mY8s5rsg4ksPi3KM_hvu4VBa5xWIm-E5T7C7kZSQ/viewform"><svg class="i" aria-hidden="true"><use href="#i-form"/></svg><span lang="th">กรอกฟอร์มสมัคร</span><span lang="en">Open the sign-up form</span></a><p><span lang="th">เปิดใน Google Forms ไม่ถึง 1 นาที</span><span lang="en">Opens in Google Forms, in Thai. Under a minute.</span></p><a class="btn l" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">ถามก่อนทาง LINE</span><span lang="en">Ask on LINE first</span></a></div></div></section>
-<footer><div class="in"><div><div class="fb"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>BaoRaeng</div><p><span lang="th">รับทำระบบช่วยงานให้ร้านค้า ทีมงาน กิจกรรม และโรงเรียน</span><span lang="en">Systems made for shops, teams, events and schools.</span></p></div>
+<footer><div class="in"><div><div class="fb">BaoRaeng</div><p><span lang="th">รับทำระบบช่วยงานให้ร้านค้า ทีมงาน กิจกรรม และโรงเรียน</span><span lang="en">Systems made for shops, teams, events and schools.</span></p></div>
 <ul><li><a href="#custom"><span lang="th">สั่งทำระบบ</span><span lang="en">Custom work</span></a></li><li><a href="#score"><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></a></li><li><a target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm">LINE @722iomkm</a></li></ul>
 <ul><li><a href="#price"><span lang="th">ราคาระบบดูคะแนน</span><span lang="en">Score Lookup pricing</span></a></li><li><a href="#guide"><span lang="th">คู่มือระบบดูคะแนน</span><span lang="en">Score Lookup guide</span></a></li><li><a href="#paynow"><span lang="th">จ่ายเงินระบบดูคะแนน</span><span lang="en">Pay for Score Lookup</span></a></li></ul></div></footer>
 <script>{
