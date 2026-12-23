@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-tBDrKGTW++l0YaK/gc3m0yjkbnIHqS3tFKLcnJ9suqA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -15,7 +16,7 @@
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@300;400&display=swap" rel="stylesheet" media="print" id="fonts">
 <style>
 /* ไฟล์นี้ใช้ 2 ที่: หน้า exec?t= ของ Apps Script และ baoraeng.onrender.com/s/ (web.py สร้างให้) แก้ที่นี่ที่เดียว
    หน้าตาชุดเดียวกับเว็บ BaoRaeng: ผนังกรมท่ามีแดดส่อง ตัวเลขใหญ่ คอมเมนต์สีแดง */
@@ -110,8 +111,9 @@ select:focus,input:focus,button:focus-visible{outline:3px solid #b9852c;outline-
   <section id="result" hidden aria-live="polite"></section>
   <p class="foot">เห็นได้เฉพาะคะแนนของตัวเองเท่านั้น</p>
 </main>
-<script>window.TEACHER = (/^[\w-]{1,40}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0];
-var MSG = {"off":"ลิงก์นี้ปิดใช้งานอยู่ ติดต่ออาจารย์ประจำวิชา","down":"เชื่อมต่อชีตของอาจารย์ไม่ได้ ลองใหม่อีกครั้ง","config":"ระบบยังตั้งค่าไม่เสร็จ แจ้งอาจารย์ด้วยนะ","closed":"ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน","noclass":"ไม่พบห้องเรียนนี้ ลองโหลดหน้าใหม่","setup":"แท็บของห้องนี้ตั้งหัวตารางไม่ครบ (ต้องมี \"รหัสนักเรียน\" และ \"PIN\") แจ้งอาจารย์ด้วยนะ","bad":"รหัสนักเรียนหรือ PIN ไม่ถูกต้อง","locked":"ใส่ผิดหลายครั้งเกินไป รอ 10 นาทีแล้วลองใหม่","busy":"ตอนนี้ระบบตอบช้า ลองใหม่อีกครั้ง","empty":"กรอกรหัสนักเรียนและ PIN ให้ครบ","badpin":"PIN ใหม่ใช้ไม่ได้ (4–30 ตัว ห้ามมีช่องว่างหัวท้าย)","samepin":"PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม","defaultpin":"ใช้ PIN ที่อาจารย์ให้ตอนแรกไม่ได้ ตั้งใหม่ที่คนอื่นเดาไม่ได้","mustchange":"เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน"};
+<script>{const f=document.getElementById('fonts'),on=()=>{f.media='all'};if(f.sheet)on();else f.addEventListener('load',on)}
+window.TEACHER = (/^[\w-]{1,40}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0];
+var MSG = {"off":"ลิงก์นี้ปิดใช้งานอยู่ ติดต่ออาจารย์ประจำวิชา","down":"เชื่อมต่อชีตของอาจารย์ไม่ได้ ลองใหม่อีกครั้ง","config":"ระบบยังตั้งค่าไม่เสร็จ แจ้งอาจารย์ด้วยนะ","closed":"ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน","noclass":"ไม่พบห้องเรียนนี้ ลองโหลดหน้าใหม่","setup":"แท็บของห้องนี้ตั้งหัวตารางไม่ครบ (ต้องมี \"รหัสนักเรียน\" และ \"PIN\") แจ้งอาจารย์ด้วยนะ","bad":"รหัสนักเรียนหรือ PIN ไม่ถูกต้อง","locked":"ใส่ผิดหลายครั้งเกินไป รอ 10 นาทีแล้วลองใหม่ ถ้ายังเข้าไม่ได้ ให้อาจารย์ล้าง PIN ให้","many":"ตอนนี้มีคนสมัครพร้อมกันเยอะ รอ 1 ชั่วโมงแล้วลองใหม่ หรือทัก LINE @722iomkm","busy":"ตอนนี้ระบบตอบช้า ลองใหม่อีกครั้ง","empty":"กรอกรหัสนักเรียนและ PIN ให้ครบ","badpin":"PIN ใหม่ใช้ไม่ได้ ใช้ได้ 4–30 ตัว ห้ามขึ้นต้นด้วยเครื่องหมาย และห้ามมีช่องว่างหัวท้าย","samepin":"PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม","defaultpin":"ใช้ PIN ที่อาจารย์ให้ตอนแรกไม่ได้ ตั้งใหม่ที่คนอื่นเดาไม่ได้","mustchange":"เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน"};
 function norm_(v) {
   return String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, '');
 }
