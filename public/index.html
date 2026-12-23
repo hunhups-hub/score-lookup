@@ -18,166 +18,198 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@500&display=swap">
 <style>
-:root{color-scheme:light dark;--blue:#1f3fbf;--deep:#152c8c;--on:#fff;--soft:#cfd9ff;--bg:light-dark(#fff,#0b1024);--ink:light-dark(#141a33,#eef1ff);--mute:light-dark(#4c5475,#aab3d6);--line:light-dark(#cfd5ea,#2c3560);--tint:light-dark(#e9eeff,#151d42);--red:light-dark(#d3202f,#ff7480);--link:light-dark(#1f3fbf,#9db1ff)}
+:root{color-scheme:light dark;--blue:#182a86;--deep:#0f1a52;--gold:#f6c033;--dark:#11162b;--bg:light-dark(#fff,#0c1020);--ink:light-dark(#11162b,#eef0f8);--mute:light-dark(#535a73,#a9b0c9);--line:light-dark(#d9dce6,#2b3150);--tint:light-dark(#f5f6fa,#12172c);--red:light-dark(#c4212f,#ff7d88);--link:light-dark(#182a86,#a8b6ff);--sh:light-dark(#eceef4,#070a16);--serif:"Noto Serif Thai","Noto Serif",Georgia,serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
-.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
-.in{max-width:1160px;margin:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(56px,8vw,116px) max(5vw,18px)}
+.in{max-width:1200px;margin:auto}
 h1,h2,h3,p{margin:0}
-h1,.h1{font-size:clamp(34px,5vw,52px);line-height:1.2;font-weight:700}
-h2{font-size:clamp(27px,3.4vw,38px);line-height:1.3;font-weight:700}
-h3{font-size:20px;line-height:1.4;font-weight:600}
-a{color:var(--link)}
-:focus-visible{outline:3px solid #ff9aa3;outline-offset:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 26px;border-radius:14px;background:#fff;color:#152c8c;font-weight:600;line-height:1.35;text-decoration:none;font-size:18px;box-shadow:0 4px 0 #b9c6f5;transition:transform .12s,box-shadow .12s,background .12s}
-.btn:hover{background:#eef2ff;transform:translateY(-2px);box-shadow:0 6px 0 #b9c6f5}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9c6f5}
-.btn.b{background:linear-gradient(#3558e6,#1f3fbf);color:#fff;box-shadow:0 4px 0 #132879}.btn.b:hover{background:linear-gradient(#4166f3,#2446cb);box-shadow:0 6px 0 #132879}.btn.b:active{box-shadow:0 1px 0 #132879}
-.btn.l{background:#078a40;color:#fff;box-shadow:0 4px 0 #04592a}.btn.l:hover{background:#08994a;box-shadow:0 6px 0 #04592a}.btn.l:active{box-shadow:0 1px 0 #04592a}
-.btn.o{background:none;color:#fff;border:2px solid #9db1ff;box-shadow:none}.btn.o:hover{background:var(--deep);box-shadow:none}
-.i{width:23px;height:23px;flex:none}.btn .i:last-child{transition:transform .12s}.btn:hover .i-r{transform:translateX(3px)}
-.logo{border-radius:50%;display:block;flex:none}
-nav b,nav b a{display:flex;align-items:center;gap:11px}nav b .logo{width:42px;height:42px;box-shadow:0 0 0 2px #fff}
-nav a.ln{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:12px;background:#078a40;font-weight:600}nav a.ln:hover{background:#08994a;text-decoration:none}.ln .i{width:20px;height:20px}
-.con{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px 64px;align-items:center}
-.con .say{margin:14px 0 26px;max-width:36em}
-.add{display:flex;flex-wrap:wrap;gap:22px 26px;align-items:center}.add p{color:var(--mute);font-size:16px;margin-top:14px;max-width:19em}
-.qr{background:#fff;border:1px solid #cfd5ea;border-radius:14px;padding:10px;width:142px}.qr svg{display:block;width:100%;height:auto}
-.oa{border-radius:22px;overflow:hidden;background:light-dark(#fff,#151d42);box-shadow:0 0 0 1px var(--line),0 14px 0 -5px var(--soft);max-width:440px;width:100%;justify-self:end}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .oa{box-shadow:0 0 0 1px var(--line)}}:root[data-theme=dark] .oa{box-shadow:0 0 0 1px var(--line)}
-.oa .cov{height:84px;background:linear-gradient(120deg,#3d63f2,#1b36a6)}
-.oa .who2{display:flex;gap:16px;align-items:flex-end;padding:0 20px;margin-top:-42px}.oa .logo{width:96px;height:96px;box-shadow:0 0 0 5px light-dark(#fff,#151d42)}
-.oa .who2 b{display:block;font-size:20px;line-height:1.3}.oa .who2 small{color:var(--mute);font-size:15px}
-.oa .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:20px}
-.menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:92px;padding:10px 4px;border-radius:14px;background:light-dark(#e9eeff,#26315f);color:var(--ink);text-align:center;text-decoration:none;font-weight:600;font-size:15px;line-height:1.3;transition:transform .12s}
-.menu a .i{width:28px;height:28px;color:var(--link)}.menu a:hover{transform:translateY(-2px);outline:2px solid var(--link)}
-.menu a.f{background:var(--blue);color:#fff}.menu a.f .i{color:#fff}.menu a.g{background:#078a40;color:#fff}.menu a.g .i{color:#fff}
-.end .act .btn{width:100%}.end .act{display:grid;gap:12px}
-footer .in{display:flex;align-items:center;gap:12px}footer .logo{width:32px;height:32px}
-@media(max-width:860px){.con{grid-template-columns:minmax(0,1fr)}.oa{justify-self:start}}
-@media(max-width:640px){nav{gap:10px 22px}nav b{width:auto;flex:1 0 calc(100% - 130px);white-space:nowrap}nav .lang{order:1}nav a[href^="#"],nav a.ln{order:2}nav b a{order:0!important}.cta .btn,.add .btn{width:100%}}
-@media(prefers-reduced-motion:reduce){.btn,.menu a,.btn .i{transition:none}}
+h1,h2,.prod h3{font-family:var(--serif);font-weight:500;text-wrap:balance}
+h1{font-size:clamp(36px,4.9vw,64px);line-height:1.32}
+h2{font-size:clamp(29px,3.5vw,44px);line-height:1.36}
+h3{font-size:19px;line-height:1.45;font-weight:600}
+a{color:var(--link);text-underline-offset:4px}
+:focus-visible{outline:3px solid #ee8d2d;outline-offset:3px}
 .nw{white-space:nowrap}
-.tag{display:inline-block;background:var(--tint);color:var(--link);font-weight:600;font-size:16px;line-height:1.4;padding:5px 14px;border-radius:9px;margin-bottom:10px}.tint .tag{background:var(--bg)}.top>div:first-child .tag{background:#fff;color:#1f3fbf;font-size:17px;margin:0 0 14px}
-.menu a.y{background:#ffcf33;color:#141a33}.menu a.y .i{color:#141a33}
-.cus{background:#ffcf33;color:#141a33}
-.cus .in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px 64px;align-items:center}
-.cus h2{font-size:clamp(34px,5.4vw,58px);line-height:1.2}
-.cus .lead{font-size:20px;margin:16px 0 26px;max-width:30em}.cus .btn{font-size:20px;min-height:62px;padding:12px 30px}
-.cus .deal{margin-top:20px;font-weight:600;max-width:30em}
-.talk{background:#fff;border-radius:22px;padding:24px;box-shadow:0 14px 0 -5px #e0a800}
-.pick{font-weight:600}.picks{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 20px}
-.picks button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #1f3fbf;background:#fff;color:#1f3fbf;cursor:pointer}
-.picks button:hover{background:#e9eeff}.picks button[aria-pressed=true]{background:#1f3fbf;color:#fff}
-.cus :focus-visible{outline-color:#141a33}
-.msgs{display:grid;gap:12px;min-height:184px;align-content:start}.msgs p{padding:12px 16px;border-radius:18px;max-width:88%}
-.msgs .me{background:#c9f2c0;justify-self:end;border-bottom-right-radius:5px}.msgs .we{background:#e9eeff;justify-self:start;border-bottom-left-radius:5px}
-.ex{font-size:14px;color:#4c5475;margin-top:14px}
-nav a[href="#custom"]{background:#ffcf33;color:#141a33;font-weight:600;padding:9px 14px;border-radius:12px}nav a[href="#custom"]:hover{background:#ffdc66;text-decoration:none}
-@media(max-width:860px){.cus .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:640px){.cus .btn{width:100%;padding:12px 16px;font-size:18px}.talk{padding:18px}.hero nav{row-gap:10px}}
-@media(min-width:641px) and (max-width:980px){.hero nav{column-gap:14px}}
-.sub{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:20px}.sub a{color:#fff;padding:9px 0}
-.wt{background:#fff;color:#1f3fbf;margin:0 0 14px}.paygo{justify-self:end;text-align:center}.paygo p{margin-top:12px;color:var(--mute)}.payb .paygo .btn{margin-top:0;font-size:20px;min-height:62px;padding:12px 30px}.price>div{display:flex;flex-direction:column;align-items:flex-start}.price .pb{margin-top:auto;min-width:150px}.price .pb::before{content:none}.price>div>p:last-of-type{margin-bottom:24px}.nx{margin:18px 0 0;padding-left:1.4em;display:grid;gap:10px;font-size:19px}@media(max-width:760px){.paygo{justify-self:stretch}.paygo .btn,.payb form .btn,.price .pb{width:100%}}
-.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px 64px;align-items:center;padding-bottom:clamp(12px,3vw,40px)}.intro .lead{font-size:20px;color:#e6ebff;margin:18px 0 28px;max-width:32em}.btn.y{background:#ffcf33;color:#141a33;box-shadow:0 4px 0 #c79200}.btn.y:hover{background:#ffdc66;box-shadow:0 6px 0 #c79200}.btn.y:active{box-shadow:0 1px 0 #c79200}
-.jobs{background:#fff;color:#141a33;border-radius:18px;padding:26px 30px 30px;box-shadow:0 14px 0 -4px #152c8c}.jobs p{font-weight:600;color:#4c5475}.jobs ul{list-style:none;margin:10px 0 0;padding:0}.jobs li{padding:13px 0;border-top:1px solid #cfd5ea;font-size:21px;line-height:1.4}.jobs li:first-child{border:0}.jobs li{position:relative;padding-left:40px}.jobs li::before{content:'';position:absolute;left:4px;top:16px;width:20px;height:10px;border:solid #e8394a;border-width:0 0 4px 4px;transform:rotate(-45deg);border-radius:2px}
-.prod{margin-top:26px;background:var(--tint);border-radius:18px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:32px 64px;align-items:center}.prod h3{font-size:clamp(28px,3.6vw,38px);line-height:1.25}.prod .for{color:var(--link);font-weight:600;margin:4px 0 14px}.prod p{max-width:34em}.prod .pp{font-weight:600;margin:14px 0 24px}.mini{background:#fff;color:#141a33;border-radius:16px;overflow:hidden;max-width:300px;width:100%;justify-self:center;box-shadow:0 12px 0 -4px light-dark(#c3cffa,#0b1024)}.mini .mh{background:#3155e0;color:#fff;padding:16px 18px;display:grid}.mini dl{margin:0;padding:6px 18px 12px}.mini dl div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid #dfe4f5}.mini dl div:first-child{border:0}.mini dd{margin:0;font-weight:700;font-size:22px}.mini small{font-weight:400;font-size:15px;color:#4c5475}.more{margin-top:24px}
-@media(max-width:860px){.intro,.prod{grid-template-columns:minmax(0,1fr)}.mini{justify-self:start}}
-/* hero */
-.hero{background:var(--blue);color:var(--on);padding-top:20px}
-nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-bottom:clamp(28px,4vw,56px)}
-nav b{margin-right:auto;font-size:19px}
-nav a{color:#fff;text-decoration:none;padding:9px 0}nav a:hover{text-decoration:underline}
-.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,56px);align-items:center}
-.top>div:first-child p{font-size:19px;color:#e6ebff;margin:18px 0 26px;max-width:34em}
-.cta{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
-.cta a:not(.btn){color:#fff}
-.demo{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 216px;align-items:start}
-.sheet{background:#fff;color:#141a33;border-radius:10px;overflow:hidden;box-shadow:0 14px 0 -4px #152c8c;margin-right:-34px;margin-top:26px}
-.sheet .bar{background:#e4e9f7;padding:9px 14px;font-weight:600;font-size:15px}
-.sheet table{width:100%;border-collapse:collapse;font-size:15px}
-.sheet th,.sheet td{border:1px solid #d5dbec;padding:0 8px;height:46px;text-align:left;font-weight:400}
-.sheet th{font-weight:600;background:#f5f7fd}
-.sheet td:last-child,.sheet th:last-child{padding-right:42px}
-.sheet .who{all:unset;box-sizing:border-box;cursor:pointer;width:100%;line-height:46px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
-.sheet .who:focus-visible{outline:3px solid #d3202f}
-.sheet tr.on td{background:#e9eeff}.sheet tr.on .who{font-weight:600}
-.sheet input{width:100%;min-width:34px;height:44px;border:0;background:none;font:16px Anuphan,Tahoma,sans-serif;color:#141a33;padding:0;-moz-appearance:textfield}
-.sheet input::-webkit-inner-spin-button{-webkit-appearance:none}
-.sheet .tip{padding:11px 46px 13px 14px;font-size:14px;color:#434b6b}
-.phone{position:relative;background:#0d1433;border-radius:30px;padding:9px;box-shadow:0 18px 0 -6px #152c8c}
-.scr{background:#fff;color:#141a33;border-radius:22px;overflow:hidden;min-height:398px}
-.scr header{background:#2c50e0;color:#fff;padding:22px 16px 14px}
-.scr header b{display:block;font-size:19px;line-height:1.35}.scr header span{font-size:14px}
-.scr dl{margin:0;padding:6px 16px}
-.scr dl div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #dde2f1;padding:8px 0}
-.scr dt{font-size:14px}.scr dd{margin:0;font-weight:700;font-size:21px}.scr dd small{font-weight:400;font-size:13px;color:#59617f}
-.note{margin:8px 16px 16px;color:#c21a29;font-size:15px;line-height:1.5}
-.sample{grid-column:1/-1;font-size:14px;color:#dfe6ff;margin-top:22px}
-/* sections */
-.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 40px;margin-top:34px}
-.feat p,.steps p{color:var(--mute);margin-top:6px}
-.feat>div{border-top:3px solid var(--blue);padding-top:14px}
-.tint{background:var(--tint)}
-.steps{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
-.steps b.n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;font-size:21px;margin-bottom:12px}
-.price{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:34px;border-radius:14px;overflow:hidden}
-.price>div{padding:clamp(24px,3.4vw,42px)}
-.yr{background:var(--blue);color:#fff}.mo{background:var(--tint)}
-.big{font-size:clamp(46px,6.4vw,74px);font-weight:700;line-height:1.15;margin:6px 0 2px}
-.big small{font-size:21px;font-weight:500}
-.yr p{color:#e6ebff}.mo p{color:var(--mute)}
-.same{margin-top:22px;color:var(--mute);max-width:46em}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;padding:15px 0;font-weight:600;font-size:18px}
-details p{padding:0 0 18px;color:var(--mute);max-width:44em}
-.qa{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 48px}
-.end{background:var(--blue);color:#fff}
-.end .row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px 56px;align-items:center}
-.end p{color:#e6ebff;margin-top:12px;max-width:38em}
-.end .act{justify-self:end;text-align:center}.end .act p{font-size:15px}
-footer{background:var(--deep);color:#dfe6ff;padding:20px max(5vw,16px);font-size:15px}
-@media(max-width:980px){.top,.qa{grid-template-columns:minmax(0,1fr)}.demo{max-width:640px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.feat,.price,.end .row{grid-template-columns:minmax(0,1fr)}.end .act{justify-self:start;text-align:left}
-nav b{width:100%}nav{gap:0 22px}
-.demo{grid-template-columns:minmax(0,1fr)}.sheet{margin:0}.sheet td:last-child,.sheet th:last-child{padding-right:8px}.sheet .tip{padding-right:14px;padding-bottom:40px}.phone{width:236px;margin:-26px auto 0}.scr{min-height:0}}
-@media(max-width:440px){.steps{grid-template-columns:minmax(0,1fr)}.steps li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px}}
-:root[lang=en] body [lang=th],:root[lang=th] body [lang=en]{display:none}
-nav .lang{font:inherit;color:#fff;background:none;border:1.5px solid #fff;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}nav .lang:hover{background:var(--deep)}
-.gh{padding-bottom:28px}.gh .lead{font-size:19px;color:#e6ebff;margin:14px 0 26px;max-width:40em}.gh nav b a{font-weight:700}
-.scroll{overflow-x:auto}.toc{display:flex;gap:8px}.toc a{flex:none;color:#fff;border-radius:8px;background:var(--deep);padding:9px 16px;text-decoration:none}.toc a:hover{text-decoration:underline}
-.split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:20px 48px}
-.prep{margin:0;padding:0;list-style:none}.prep li{padding:12px 0;border-bottom:1px solid var(--line)}.prep li:first-child{padding-top:4px}
-.only-en{margin-top:10px;color:var(--mute)}
-.inst{list-style:none;margin:32px 0 0;padding:0;max-width:860px}
-.inst>li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:20px;padding-bottom:36px;position:relative}
-.inst>li:not(:last-child)::before{content:"";position:absolute;left:22px;top:46px;bottom:0;width:2px;background:var(--line)}
-.inst .n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;font-size:21px;position:relative}
-.inst h3{font-size:22px;padding-top:7px}.inst p{margin-top:8px}.inst ul{margin:12px 0 0;padding-left:1.2em}.inst .why{font-size:15px;color:var(--mute);margin-top:14px}
-.path{margin-top:6px}.path span span{display:inline-block;margin:4px 0;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 11px;font-weight:600;font-size:16px}
-.path span span:not(:last-child){margin-right:26px;position:relative}.path span span:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:7px;height:7px;border:solid var(--mute);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
-.lay{border-collapse:collapse;margin-top:14px;font-size:15px;background:#fff;color:#141a33;white-space:nowrap}.lay td,.lay th{border:1px solid #cbd3ea;padding:8px 12px;text-align:left}.lay th{background:#1f3fbf;color:#fff;font-weight:600}.lay td:first-child{background:#f1f4fc;color:#434b6b}.lay .emp{color:#c21a29}
-.steps p.ink{color:var(--ink);margin-top:0}
-.warn{margin-top:30px;padding:16px 20px;border-radius:10px;background:light-dark(#fdeaec,#3a1620);max-width:52em}
-.pairs{margin:26px 0 0}.pairs div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:4px 48px;padding:15px 0;border-bottom:1px solid var(--line)}.pairs dt{font-weight:600}.pairs dd{margin:0;color:var(--mute)}
-.dont{margin-top:36px;background:light-dark(#fdeaec,#3a1620);border-radius:12px;padding:22px 26px}.dont h3{color:var(--red)}.dont ul{margin:8px 0 0;padding-left:1.2em}
-.bn{line-height:1.2;font-size:21px}.bn small{display:block;font-size:14.5px;font-weight:500;color:#e6ebff}
-.payb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 64px;align-items:center}.payb .say{margin-top:12px;color:var(--mute)}
-.payb label{display:block;font-weight:600;margin-bottom:8px}.payb input{width:100%;min-height:54px;font:inherit;padding:10px 16px;border:1.5px solid #7f8bb5;border-radius:12px;background:light-dark(#fff,#151d42);color:var(--ink)}
-.payb .btn{border:0;font-family:inherit;cursor:pointer;margin-top:16px}.payb .err{color:var(--red);margin-top:10px;min-height:1.65em}
-@media(max-width:760px){.payb{grid-template-columns:minmax(0,1fr)}}
 [hidden]{display:none!important}
-@media(max-width:700px){.split,.pairs div{grid-template-columns:minmax(0,1fr)}.inst>li{gap:14px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root[lang=en] body [lang=th],:root[lang=th] body [lang=en]{display:none}
+.tag{color:var(--link);font-weight:600;font-size:16px;line-height:1.5;margin-bottom:10px}.hero .tag{color:var(--gold);font-size:17px;margin-bottom:14px}
+.same{margin-top:24px;color:var(--mute);max-width:46em}
+.tint{background:var(--tint)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:56px;padding:13px 28px;border:1px solid transparent;border-radius:6px;background:#fff;color:var(--blue);font:600 17px/1.35 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;text-decoration:none;cursor:pointer;transition:background .18s,border-color .18s}
+.btn:hover{background:#e6e9f6}
+.btn.b{background:light-dark(#182a86,#3a50c4);color:#fff}.btn.b:hover{background:light-dark(#0f1a52,#4b62da)}
+.btn.y{background:var(--gold);color:var(--dark)}.btn.y:hover{background:#ffd462}
+.btn.l{background:#078a40;color:#fff}.btn.l:hover{background:#056d32}
+.btn.o{background:none;color:#fff;border-color:#8d9adb}.btn.o:hover{background:var(--deep);border-color:#fff}
+.wh .btn.o{color:var(--ink);border-color:light-dark(#a4aabf,#5b6386)}.wh .btn.o:hover{background:var(--tint);border-color:var(--ink)}
+.i{width:22px;height:22px;flex:none}.btn .i:last-child{transition:transform .18s}.btn:hover .i-r{transform:translateX(4px)}
+.cta{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:center}
+.logo{border-radius:50%;display:block;flex:none}
+/* top bar */
+.hero{background:var(--blue);color:#fff;padding-top:22px}
+.wh{background:var(--bg);color:var(--ink)}
+nav{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:center;margin-bottom:clamp(34px,5vw,72px)}
+nav b,nav b a{display:flex;align-items:center;gap:12px}nav b{margin-right:auto}nav b .logo{width:42px;height:42px}
+.bn{line-height:1.25;font-size:20px;font-weight:600}.bn small{display:block;font-size:14px;font-weight:400;opacity:.85}
+nav a{color:inherit;text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+nav a[href="#custom"]{background:var(--gold);color:var(--dark);font-weight:600;padding:9px 18px;border-radius:6px}nav a[href="#custom"]:hover{background:#ffd462;text-decoration:none}
+nav a.ln{display:inline-flex;align-items:center;gap:8px;min-height:44px}.ln .i{width:21px;height:21px}
+nav .lang{font:inherit;color:inherit;background:none;border:0;border-left:1px solid;border-color:color-mix(in srgb,currentColor 35%,transparent);min-height:28px;padding:0 0 0 22px;cursor:pointer}nav .lang:hover{text-decoration:underline;text-underline-offset:4px}
+/* home */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:center}
+.wh nav{margin-bottom:clamp(20px,4vw,52px);position:relative}.wh.band{padding-bottom:clamp(36px,5vw,72px)}
+.intro .lead{font-size:19px;color:var(--mute);margin:24px 0 36px;max-width:30em}
+.mob{margin-top:-58px;display:block;width:100%;max-width:640px;justify-self:end;height:auto;overflow:visible;font-family:Anuphan,"Noto Sans Thai",Tahoma,sans-serif}
+.mob text{fill:var(--ink);font-size:21px;font-weight:500;text-anchor:middle}.mob .w{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}.mob .s{stroke:var(--ink);stroke-width:1.1}.mob .sh{fill:var(--sh)}
+.mob .a1,.mob .a2,.mob .a3{animation:sway 9s ease-in-out infinite alternate}.mob .a1{transform-origin:250px 80px}.mob .a2{transform-origin:452px 118px;animation-duration:7s}.mob .a3{transform-origin:568px 212px;animation-duration:5.6s}
+@keyframes sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+.cus{background:var(--gold);color:var(--dark)}
+.cus .in{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px 64px;align-items:center}
+.cus h2{font-size:clamp(34px,5vw,64px);line-height:1.32}
+.cus .lead{font-size:20px;margin:22px 0 34px;max-width:27em}
+.cus .btn{background:var(--dark);font-size:19px;min-height:64px;padding:14px 34px}.cus .btn:hover{background:#2a3154}
+.cus .deal{margin-top:22px;font-weight:600;max-width:30em}
+.cus :focus-visible{outline-color:var(--dark)}
+.talk{background:#fff;color:var(--dark);border-radius:10px;padding:clamp(22px,3vw,38px);box-shadow:0 34px 60px -30px #7a5600}
+.pick{font-weight:600}
+.picks{display:flex;gap:clamp(12px,1.9vw,26px);margin:10px 0 26px;border-bottom:1px solid #d9dce6}
+.picks button{flex:none;font:inherit;color:#535a73;min-height:48px;padding:0;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;cursor:pointer;white-space:nowrap}
+.picks button:hover{color:var(--dark)}.picks button[aria-pressed=true]{color:var(--dark);font-weight:600;border-color:var(--dark)}
+.msgs{display:grid;gap:14px;min-height:196px;align-content:start}.msgs p{padding:14px 18px;border-radius:14px;max-width:90%}
+.msgs .me{background:var(--dark);color:#fff;justify-self:end;border-bottom-right-radius:3px}.msgs .we{background:#eff0f5;justify-self:start;border-bottom-left-radius:3px}
+.ex{font-size:14px;color:#535a73;margin-top:18px}
+.prod{margin-top:36px;background:var(--blue);color:#fff;border-radius:10px;padding:0 clamp(24px,5.5vw,84px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:0 64px;align-items:end;overflow:hidden}
+.pt{padding:clamp(34px,5.5vw,80px) 0;align-self:center}.prod h3{font-size:clamp(34px,4.6vw,60px);line-height:1.3}.prod .for{color:var(--gold);font-weight:600;margin:2px 0 18px}.prod p{max-width:31em}.prod .pp{font-weight:600;margin:16px 0 32px}
+.prod .btn.b{background:#fff;color:var(--blue)}.prod .btn.b:hover{background:#e6e9f6}
+.mini{background:#fff;color:var(--dark);border:9px solid #080d29;border-bottom:0;border-radius:38px 38px 0 0;overflow:hidden;max-width:304px;width:100%;justify-self:end;margin-top:56px;box-shadow:0 0 70px -10px #070c2c}
+.mini .mh{background:#2f49b8;color:#fff;padding:30px 22px 20px;display:grid}.mini .mh b{font-size:21px;line-height:1.4}.mini dl{margin:0;padding:8px 22px 20px}.mini dl div{display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;border-top:1px solid #e2e4ec}.mini dl div:first-child{border:0}.mini dd{margin:0;font:500 27px/1.3 var(--serif)}.mini small{font:400 15px Anuphan,sans-serif;color:#535a73}
+.more{margin-top:28px;color:var(--mute)}
+/* LINE */
+.con{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:44px 72px;align-items:center}
+#contact{border-top:1px solid var(--line)}
+.con .say{margin:16px 0 32px;max-width:34em;color:var(--mute)}
+.add{display:flex;flex-wrap:wrap;gap:24px 30px;align-items:center}.add p{color:var(--mute);font-size:16px;margin-top:14px;max-width:19em}
+.qr{background:#fff;border:1px solid #d9dce6;border-radius:6px;padding:10px;width:148px}.qr svg{display:block;width:100%;height:auto}
+.oa{border-radius:10px;overflow:hidden;background:light-dark(#fff,#151a31);box-shadow:0 0 0 1px var(--line),0 40px 70px -45px light-dark(#1c2550,#000);max-width:440px;width:100%;justify-self:end}
+.oa .cov{height:92px;background:var(--blue)}
+.oa .who2{display:flex;gap:16px;align-items:flex-end;padding:0 24px 22px;margin-top:-40px}.oa .logo{width:92px;height:92px;box-shadow:0 0 0 5px light-dark(#fff,#151a31)}
+.oa .who2 b{display:block;font-size:20px;line-height:1.35}.oa .who2 small{color:var(--mute);font-size:15px}
+.menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.menu a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:112px;padding:10px 4px;background:light-dark(#fff,#151a31);color:var(--ink);text-align:center;text-decoration:none;font-weight:500;font-size:15px;line-height:1.35;transition:background .18s}
+.menu a .i{width:27px;height:27px;color:var(--link)}.menu a:hover{background:var(--tint)}.menu a:focus-visible{outline-offset:-4px}
+.menu a.f{background:var(--blue);color:#fff}.menu a.g{background:#078a40;color:#fff}.menu a.y{background:var(--gold);color:var(--dark)}.menu a.f .i,.menu a.g .i,.menu a.y .i{color:inherit}.menu a.f:hover{background:var(--deep)}.menu a.g:hover{background:#056d32}.menu a.y:hover{background:#ffd462}
+/* score page */
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:center}
+.top h1{font-size:clamp(34px,4.1vw,54px)}
+.top>div:first-child p:not(.tag,.sub){font-size:18px;color:#d5dbf5;margin:20px 0 32px;max-width:32em}
+.top .btn{padding-inline:21px}
+.sub{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:24px}.sub a{color:#fff;padding:9px 0;text-decoration-color:#8d9adb}
+.demo{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 222px;align-items:start}
+.sheet{background:#fff;color:var(--dark);border-radius:6px;overflow:hidden;box-shadow:0 36px 60px -28px #060a28;margin-right:-34px;margin-top:34px}
+.sheet .bar{background:#eff0f5;padding:11px 16px;font-weight:600;font-size:15px}
+.sheet table{width:100%;border-collapse:collapse;font-size:15px}
+.sheet th,.sheet td{border:1px solid #dfe2ea;padding:0 10px;height:48px;text-align:left;font-weight:400}.sheet tr>:first-child{border-left:0}.sheet tr>:last-child{border-right:0}
+.sheet th{color:#535a73}
+.sheet td:last-child,.sheet th:last-child{padding-right:42px}
+.sheet .who{all:unset;box-sizing:border-box;cursor:pointer;width:100%;line-height:48px;white-space:nowrap;text-decoration:underline;text-decoration-color:#a4aabf;text-underline-offset:5px}
+.sheet .who:focus-visible{outline:3px solid #ee8d2d}
+.sheet tr.on td{background:#fdf1cf}.sheet tr.on .who{font-weight:600}
+.sheet input{width:100%;min-width:34px;height:46px;border:0;background:none;font:16px Anuphan,Tahoma,sans-serif;color:var(--dark);padding:0;-moz-appearance:textfield}
+.sheet input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sheet .tip{padding:13px 46px 15px 16px;font-size:14px;color:#535a73}
+.phone{position:relative;background:#080d29;border-radius:36px;padding:9px;box-shadow:0 40px 70px -26px #050822,0 0 0 1px #3b4a99}
+.scr{background:#fff;color:var(--dark);border-radius:28px;overflow:hidden;min-height:412px}
+.scr header{background:#2f49b8;color:#fff;padding:28px 18px 16px}
+.scr header b{display:block;font-size:19px;line-height:1.4;font-weight:600}.scr header span{font-size:14px}
+.scr dl{margin:0;padding:6px 18px}
+.scr dl div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #e2e4ec;padding:10px 0}
+.scr dt{font-size:14px}.scr dd{margin:0;font:500 25px/1.3 var(--serif)}.scr dd small{font:400 13px Anuphan,sans-serif;color:#535a73}
+.note{margin:12px 18px 18px;color:#b21d2a;font-size:15px;line-height:1.55}
+.sample{grid-column:1/-1;font-size:14px;color:#c3cbee;margin-top:26px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 56px;margin-top:44px}
+.feat p,.steps p{color:var(--mute);margin-top:8px}
+.feat>div{border-top:1px solid var(--ink);padding-top:20px}
+.steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.steps b.n{display:block;font:500 54px/1.2 var(--serif);color:var(--link);margin-bottom:14px}
+.steps p.ink{color:var(--ink);margin-top:0}
+.price{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:44px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.price>div{padding:clamp(28px,4.4vw,60px);display:flex;flex-direction:column;align-items:flex-start}
+.yr{background:var(--blue);color:#fff}
+.big{font:500 clamp(64px,8.4vw,112px)/1.2 var(--serif);margin:4px 0 10px}
+.big small{font:500 20px Anuphan,"Noto Sans Thai",sans-serif}
+.yr p{color:#d5dbf5}.mo p{color:var(--mute)}.price>div>p:last-of-type{margin-bottom:34px}.price .pb{margin-top:auto;min-width:170px}
+.payb{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 72px;align-items:center}.payb .say{margin-top:14px;color:var(--mute)}
+.paygo{justify-self:end;text-align:center}.paygo p{margin-top:12px;color:var(--mute)}.paygo .btn{font-size:19px;min-height:64px;padding:14px 34px}
+.payb label{display:block;font-weight:600;margin-bottom:8px}.payb input{width:100%;min-height:58px;font:inherit;padding:10px 18px;border:1px solid light-dark(#7d849c,#6b7396);border-radius:6px;background:light-dark(#fff,#151a31);color:var(--ink)}
+.payb form .btn{margin-top:18px}.payb .err{color:var(--red);margin-top:10px;min-height:1.65em}
+.nx{margin:26px 0 0;padding-left:1.4em;display:grid;gap:12px;font-size:19px}
+.qa{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px 64px}
+details{border-bottom:1px solid var(--line)}details:first-child{border-top:1px solid var(--ink)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:19px 0;font-weight:600;font-size:18px;line-height:1.5}summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:10px;height:10px;margin:-5px 5px 0 0;border:solid var(--link);border-width:0 2px 2px 0;transform:rotate(45deg)}[open]>summary::after{transform:rotate(225deg);margin-top:5px}
+details p{padding:0 40px 24px 0;color:var(--mute);max-width:46em}
+.end{background:var(--blue);color:#fff}
+.end .row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px 72px;align-items:center}
+.end p{color:#d5dbf5;margin-top:16px;max-width:38em}
+.end .act{justify-self:end;text-align:center;display:grid;gap:12px}.end .act .btn{width:100%}.end .act p{font-size:15px;margin:0 0 8px}
+.end .btn.l{background:none;border-color:#8d9adb}.end .btn.l:hover{background:var(--deep);border-color:#fff}
+footer{background:var(--deep);color:#d5dbf5;padding:30px max(5vw,18px);font-size:15px}
+footer .in{display:flex;align-items:center;gap:13px}footer .logo{width:32px;height:32px}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 72px;align-items:center}.try .say{margin:16px 0 30px;color:var(--mute);max-width:34em}
+.key{margin:0;border-top:1px solid var(--ink)}.key div{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}.key dd{margin:0;font:500 clamp(32px,4vw,46px)/1.3 var(--serif)}
+/* guide */
+.gh{padding-bottom:36px}.gh .lead{font-size:19px;color:#d5dbf5;margin:18px 0 32px;max-width:40em}
+.scroll{overflow-x:auto}.toc{display:flex;gap:30px;border-top:1px solid #4456ae}.toc a{flex:none;color:#fff;padding:16px 0;text-decoration:none}.toc a:hover{text-decoration:underline}
+.split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 64px}
+.prep{margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}.prep li{padding:16px 0;border-bottom:1px solid var(--line)}
+.only-en{margin-top:12px;color:var(--mute)}
+.inst{list-style:none;margin:44px 0 0;padding:0;max-width:880px}
+.inst>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:26px;padding-bottom:44px;position:relative}
+.inst>li:not(:last-child)::before{content:"";position:absolute;left:25.5px;top:52px;bottom:0;width:1px;background:light-dark(#b9bfd2,#3a4268)}
+.inst .n{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:1px solid var(--link);color:var(--link);font:500 24px/1 var(--serif);position:relative}
+.inst h3{font-size:22px;padding-top:9px}.inst p{margin-top:8px}.inst ul{margin:12px 0 0;padding-left:1.2em}.inst .why{font-size:15px;color:var(--mute);margin-top:14px}
+.path{margin-top:6px}.path span span{display:inline-block;margin:4px 0;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 12px;font-weight:600;font-size:16px}
+.path span span:not(:last-child){margin-right:26px;position:relative}.path span span:not(:last-child)::after{content:"";position:absolute;right:-17px;top:50%;width:7px;height:7px;border:solid var(--mute);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.lay{border-collapse:collapse;margin-top:16px;font-size:15px;background:#fff;color:var(--dark);white-space:nowrap}.lay td,.lay th{border:1px solid #d3d7e3;padding:9px 13px;text-align:left}.lay th{background:var(--blue);color:#fff;font-weight:600}.lay td:first-child{background:#f5f6fa;color:#535a73}.lay .emp{color:#b21d2a}
+.warn{margin-top:34px;padding:18px 24px;border-radius:6px;background:light-dark(#fdf1cf,#33290d);max-width:54em}
+.pairs{margin:32px 0 0;border-top:1px solid var(--ink)}.pairs div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:4px 64px;padding:18px 0;border-bottom:1px solid var(--line)}.pairs dt{font-weight:600}.pairs dd{margin:0;color:var(--mute)}
+.dont{margin-top:44px;background:light-dark(#fceced,#3a1620);border-radius:6px;padding:26px 30px}.dont h3{color:var(--red)}.dont ul{margin:10px 0 0;padding-left:1.2em}
+/* smaller screens */
+@media(max-width:980px){.top,.qa{grid-template-columns:minmax(0,1fr)}.demo{max-width:660px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}nav{column-gap:22px}}
+@media(max-width:860px){.intro,.con,.cus .in{grid-template-columns:minmax(0,1fr)}.mob{margin-top:0;justify-self:center;max-width:560px}.mob text{font-size:25px}.oa{justify-self:start}}
+@media(max-width:760px){.try{grid-template-columns:minmax(0,1fr)}.payb{grid-template-columns:minmax(0,1fr)}.paygo{justify-self:stretch}.paygo .btn,.payb form .btn,.price .pb{width:100%}.prod{grid-template-columns:minmax(0,1fr)}.pt{padding-bottom:0}.mini{justify-self:center;margin-top:40px}}
+@media(max-width:700px){.split,.pairs div{grid-template-columns:minmax(0,1fr)}.inst>li{gap:18px}}
+@media(max-width:640px){.feat,.price,.end .row{grid-template-columns:minmax(0,1fr)}.feat{gap:32px}.end .act{justify-self:stretch}
+h1,.top h1{font-size:min(40px,9.2vw)}.cus h2{font-size:min(44px,9.4vw)}nav{gap:8px 14px;font-size:16px}nav a[href="#custom"]{padding:8px 12px}nav a.ln{gap:6px}.ln .i{width:19px;height:19px}nav b{flex:1 0 calc(100% - 130px);white-space:nowrap}nav .lang{order:1}nav a[href^="#"],nav a.ln{order:2}nav b a{order:0!important}
+.cta .btn,.add .btn,.cus .btn{width:100%}.cus .btn{padding:12px 16px;font-size:18px}.add>div:last-child{flex:1 1 200px}.picks{gap:clamp(12px,5vw,24px)}.mob text{font-size:29px}
+.demo{grid-template-columns:minmax(0,1fr)}.sheet{margin:0}.sheet td:last-child,.sheet th:last-child{padding-right:8px}.sheet th,.sheet td{padding:0 8px}.sheet .tip{padding-right:16px;padding-bottom:44px}.phone{width:240px;margin:-26px auto 0}.scr{min-height:0}}
+@media(max-width:440px){.steps{grid-template-columns:minmax(0,1fr);gap:28px}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px}.steps b.n{font-size:46px;line-height:1;margin:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.menu a,.btn .i{transition:none}.mob g{animation:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d63f2"/><stop offset="1" stop-color="#1b36a6"/></linearGradient></defs><symbol id="logo" viewBox="0 0 640 640"><rect width="640" height="640" fill="url(#lg)"/><g transform="translate(25 22) scale(.9)"><path d="M198 128h196l62 62v290a28 28 0 0 1-28 28H198a28 28 0 0 1-28-28V156a28 28 0 0 1 28-28z" transform="translate(14 16)" fill="#152c8c"/><path d="M198 128h196l62 62v290a28 28 0 0 1-28 28H198a28 28 0 0 1-28-28V156a28 28 0 0 1 28-28z" fill="#fff"/><path d="M394 128v34a28 28 0 0 0 28 28h34z" fill="#b9c8ff"/><g fill="#c3cffa"><rect x="208" y="180" width="140" height="24" rx="12"/><rect x="208" y="236" width="200" height="24" rx="12"/><rect x="208" y="292" width="70" height="24" rx="12"/><rect x="208" y="348" width="50" height="24" rx="12"/><rect x="208" y="404" width="60" height="24" rx="12"/></g><path d="M440 452l78 78" stroke="#152c8c" stroke-width="58" stroke-linecap="round"/><path d="M440 452l78 78" stroke="#ff5a67" stroke-width="42" stroke-linecap="round"/><circle cx="376" cy="376" r="106" fill="#fff" stroke="#152c8c" stroke-width="34"/><path d="M328 380l34 34 66-72" fill="none" stroke="#ff5a67" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></g></symbol><symbol id="i-go" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></g></symbol><symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></g></symbol><symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"/></g></symbol><symbol id="i-form" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4V20.5H6zM9.5 12h6M9.5 16h4"/></g></symbol><symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4v7.5l9 9 8-8-9-9H4z"/><circle cx="8" cy="8" r="1.3"/></g></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20l1.2-4.6L16 4.6l3.4 3.4L8.6 18.8zM13.5 7l3.5 3.5M14 20h6"/></symbol><symbol id="i-fix" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 7a4.5 4.5 0 0 1 5.6-3L17 7l.5 2.5L20 10l1-1.5a4.5 4.5 0 0 1-6.2 4.2L8 20a2.5 2.5 0 0 1-4-3.5l7-7A4.5 4.5 0 0 1 14.5 7z"/></g></symbol><symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c5 0 9 3.1 9 7s-4 7-9 7c-.8 0-1.6-.1-2.3-.2L5.5 20.5l.6-3.9C4.2 15.3 3 13.3 3 11c0-3.9 4-7 9-7z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></g></symbol></svg>
 <div id="home">
-<section class="hero band"><div class="in">
+<section class="hero band wh"><div class="in">
 <nav><b><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="bn">BaoRaeng<small><span lang="th">รับทำระบบช่วยงาน</span><span lang="en">Systems made for you</span></small></span></b><a href="#custom"><span lang="th">สั่งทำระบบ</span><span lang="en">Custom work</span></a><a href="#products"><span lang="th">ระบบที่มีให้ใช้</span><span lang="en">Ready systems</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
-<div class="intro"><div><h1><span lang="th"><span class="nw">BaoRaeng</span> <span class="nw">ทำระบบให้งานของคุณ</span><span class="nw">เบาแรงลง</span></span><span lang="en">BaoRaeng builds systems that lighten your work</span></h1><p class="lead"><span lang="th">ชื่อเรามาจากคำว่า “เบาแรง” งานที่ต้องจด นับ พิมพ์ หรือตอบซ้ำทุกวัน เราทำระบบมาช่วยทำแทน ใช้ได้ทั้งร้านค้า ทีมงาน กิจกรรม และโรงเรียน</span><span lang="en">Our name comes from “bao raeng”, Thai for lighter work. When you write, count, type or answer the same things every day, we build a system to do it for you. For shops, teams, events and schools.</span></p><div class="cta"><a class="btn y" href="#custom"><span lang="th">สั่งทำระบบ</span><span lang="en">Order custom work</span></a><a class="btn o" href="#products"><span lang="th">ดูระบบที่มีให้ใช้</span><span lang="en">See ready systems</span></a></div></div><div class="jobs"><p><span lang="th">งานที่ให้ระบบทำแทนได้</span><span lang="en">Work a system can take over</span></p><ul><li><span lang="th">นับของในร้านทุกเย็น</span><span lang="en">Counting stock every evening</span></li><li><span lang="th">รวมวันลาจากหลายแชท</span><span lang="en">Collecting leave dates from chats</span></li><li><span lang="th">หาชื่อผู้สมัครในกระดาษ</span><span lang="en">Finding sign-ups on paper</span></li><li><span lang="th">ตอบคะแนนนักเรียนทีละคน</span><span lang="en">Sending scores one by one</span></li></ul></div></div>
+<div class="intro"><div><h1><span lang="th"><span class="nw">BaoRaeng</span> <span class="nw">ทำระบบให้งานของคุณ</span><span class="nw">เบาแรงลง</span></span><span lang="en">BaoRaeng builds systems that lighten your work</span></h1><p class="lead"><span lang="th">ชื่อเรามาจากคำว่า “เบาแรง” งานที่ต้องจด นับ พิมพ์ หรือตอบซ้ำทุกวัน เราทำระบบมาช่วยทำแทน ใช้ได้ทั้งร้านค้า ทีมงาน กิจกรรม และโรงเรียน</span><span lang="en">Our name comes from “bao raeng”, Thai for lighter work. When you write, count, type or answer the same things every day, we build a system to do it for you. For shops, teams, events and schools.</span></p><div class="cta"><a class="btn y" href="#custom"><span lang="th">สั่งทำระบบ</span><span lang="en">Order custom work</span></a><a class="btn o" href="#products"><span lang="th">ดูระบบที่มีให้ใช้</span><span lang="en">See ready systems</span></a></div></div><svg class="mob" viewBox="0 0 724 612" role="img" aria-labelledby="mobt"><title id="mobt">งานสี่อย่างแขวนอยู่บนโมบายที่สมดุล: นับของ รวมวันลา หาชื่อผู้สมัคร และตอบคะแนน</title>
+<path class="s" d="M250 0V80"/>
+<g class="a1"><path class="w" d="M92 140Q250 30 452 118"/><path class="s" d="M92 140V196"/>
+<path class="sh" d="M50 224h120v150l-12-9-12 9-12-9-12 9-12-9-12 9-12-9-12 9-12-9-12 9z"/><path d="M32 196h120v150l-12-9-12 9-12-9-12 9-12-9-12 9-12-9-12 9-12-9-12 9z" fill="#f6c033"/><path d="M132 196h20v150l-12-9-8 6z" fill="#e3a714"/><g stroke="#11162b" stroke-width="5" stroke-linecap="round"><path d="M50 224h30M50 248h46M50 272h38M50 306h46"/><path d="M114 224h6M114 248h6M114 272h6M110 306h10" /></g>
+<text y="408"><tspan lang="th"><tspan x="92">นับของในร้าน</tspan><tspan x="92" dy="1.35em">ทุกเย็น</tspan></tspan><tspan lang="en"><tspan x="92">Counting stock</tspan><tspan x="92" dy="1.35em">every evening</tspan></tspan></text>
+<g class="a2"><path class="s" d="M452 118V180"/><path class="w" d="M300 226Q440 140 568 212"/><path class="s" d="M300 226V272"/>
+<rect class="sh" x="250" y="300" width="136" height="136" rx="8"/><rect x="232" y="272" width="136" height="136" rx="8" fill="#22389f"/><path d="M240 272h120a8 8 0 0 1 8 8v24H232v-24a8 8 0 0 1 8-8z" fill="#142270"/><g fill="#8fa0ea"><circle cx="256" cy="326" r="6"/><circle cx="285" cy="326" r="6"/><circle cx="344" cy="326" r="6"/><circle cx="256" cy="354" r="6"/><circle cx="315" cy="354" r="6"/><circle cx="344" cy="354" r="6"/><circle cx="256" cy="382" r="6"/><circle cx="285" cy="382" r="6"/><circle cx="315" cy="382" r="6"/></g><circle cx="315" cy="326" r="11" fill="#f6c033"/><circle cx="285" cy="354" r="11" fill="#f6c033"/><circle cx="344" cy="382" r="11" fill="#ff6b77"/>
+<text y="470"><tspan lang="th"><tspan x="300">รวมวันลา</tspan><tspan x="300" dy="1.35em">จากหลายแชท</tspan></tspan><tspan lang="en"><tspan x="300">Leave dates</tspan><tspan x="300" dy="1.35em">from chats</tspan></tspan></text>
+<g class="a3"><path class="s" d="M568 212V300"/><path class="w" d="M474 348Q570 262 658 324"/><path class="s" d="M474 348V398"/><path class="s" d="M658 324V348"/>
+<path class="sh" d="M437 418h110a8 8 0 0 1 8 8v28a10 10 0 0 0 0 20v44a8 8 0 0 1-8 8H437a8 8 0 0 1-8-8v-44a10 10 0 0 0 0-20v-28a8 8 0 0 1 8-8z"/><path d="M419 390h110a8 8 0 0 1 8 8v28a10 10 0 0 0 0 20v44a8 8 0 0 1-8 8H419a8 8 0 0 1-8-8v-44a10 10 0 0 0 0-20v-28a8 8 0 0 1 8-8z" fill="#f05c69"/><path d="M411 446v44a8 8 0 0 0 8 8h110a8 8 0 0 0 8-8v-44a10 10 0 0 1-9-10H420a10 10 0 0 1-9 10z" fill="#d94552"/><circle cx="474" cy="402" r="4" fill="var(--bg)"/><path d="M432 418h52" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M452 468l15 14 30-32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text y="560"><tspan lang="th"><tspan x="474">หาชื่อผู้สมัคร</tspan><tspan x="474" dy="1.35em">ในกระดาษ</tspan></tspan><tspan lang="en"><tspan x="474">Sign-ups</tspan><tspan x="474" dy="1.35em">on paper</tspan></tspan></text>
+<rect class="sh" x="614" y="370" width="112" height="132" rx="6"/><rect x="602" y="348" width="112" height="132" rx="6" fill="#fff" stroke="#c9cedc"/><g stroke="#c9cedc" stroke-width="5" stroke-linecap="round"><path d="M618 370h42M618 390h28"/></g><text x="658" y="452" style="font:500 50px var(--serif);fill:#182a86">22</text>
+<text y="544"><tspan lang="th"><tspan x="650">ตอบคะแนน</tspan><tspan x="650" dy="1.35em">ทีละคน</tspan></tspan><tspan lang="en"><tspan x="650">Scores sent</tspan><tspan x="650" dy="1.35em">one by one</tspan></tspan></text>
+</g></g></g></svg></div>
 </div></section>
 <section class="band cus" id="custom"><div class="in"><div>
 <h2><span lang="th"><span class="nw">อยากได้ระบบแบบไหน</span> <span class="nw">เราทำให้</span></span><span lang="en">Tell us what you need. We build it.</span></h2>
@@ -220,10 +252,10 @@ nav .lang{font:inherit;color:#fff;background:none;border:1.5px solid #fff;border
 <div><h3><span lang="th">ไม่ต้องลงแอป</span><span lang="en">No app to install</span></h3><p><span lang="th">นักเรียนเปิดลิงก์หรือสแกน QR บนมือถือได้เลย ไม่ต้องสมัครบัญชีใหม่</span><span lang="en">Students open a link or scan a QR code on their phone. No new account needed.</span></p></div>
 </div></div></section>
 
-<section class="band tint" id="live"><div class="in end-live"><p class="tag"><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></p><h2><span lang="th">ลองเข้าแบบนักเรียน</span><span lang="en">Sign in as a student</span></h2>
-<p style="margin:12px 0 22px;max-width:44em"><span lang="th">เปิดหน้าเว็บตัวจริง เลือกห้อง <b class="nw">ม.4-1</b> ใส่รหัส <b>10001</b> และ PIN <b>1234</b> แล้วกดดูคะแนน รอผลราว 3 ถึง 7 วินาที ข้อมูลข้างในเป็นตัวอย่างทั้งหมด</span><span lang="en">Open the live page, choose class <b class="nw">ม.4-1</b>, enter ID <b>10001</b> and PIN <b>1234</b>, then press the blue button. Results take about 3 to 7 seconds. All data is sample data, and the page itself is in Thai.</span></p>
-<a class="btn b" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzxnl1oKWQaAu2I0sXpSl0ldWbvndXlJnNcmoyVdc5qgnX_VNiyrHi9030l70emcfhI/exec?t=k42be50"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span lang="th">เปิดหน้านักเรียน</span><span lang="en">Open the student page</span></a>
-</div></section>
+<section class="band tint" id="live"><div class="in try"><div><p class="tag"><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></p><h2><span lang="th">ลองเข้าแบบนักเรียน</span><span lang="en">Sign in as a student</span></h2>
+<p class="say"><span lang="th">เปิดหน้าเว็บตัวจริง ใส่ข้อมูลชุดนี้ แล้วกดดูคะแนน รอผลราว 3 ถึง 7 วินาที ข้อมูลข้างในเป็นตัวอย่างทั้งหมด</span><span lang="en">Open the live page, enter these details, then press the blue button. Results take about 3 to 7 seconds. All data is sample data, and the page itself is in Thai.</span></p>
+<a class="btn b" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzxnl1oKWQaAu2I0sXpSl0ldWbvndXlJnNcmoyVdc5qgnX_VNiyrHi9030l70emcfhI/exec?t=k42be50"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg><span lang="th">เปิดหน้านักเรียน</span><span lang="en">Open the student page</span></a></div>
+<dl class="key"><div><dt><span lang="th">ห้อง</span><span lang="en">Class</span></dt><dd>ม.4-1</dd></div><div><dt><span lang="th">รหัสนักเรียน</span><span lang="en">Student ID</span></dt><dd>10001</dd></div><div><dt>PIN</dt><dd>1234</dd></div></dl></div></section>
 
 <section class="band" id="how"><div class="in"><p class="tag"><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></p><h2><span lang="th">เริ่มใช้ใน 4 ขั้น</span><span lang="en">Start in four steps</span></h2>
 <ol class="steps">
@@ -248,7 +280,7 @@ nav .lang{font:inherit;color:#fff;background:none;border:1.5px solid #fff;border
 <details><summary><span lang="th">คะแนนอยู่ใน Excel อยู่แล้ว ต้องพิมพ์ใหม่ไหม</span><span lang="en">My scores are already in Excel. Do I retype them?</span></summary><p><span lang="th">ไม่ต้อง เลือกไฟล์จากเมนูในชีต ระบบจับคู่ตามรหัสนักเรียนและให้ตรวจก่อนนำเข้า คะแนนเปลี่ยนเมื่อไหร่ก็นำเข้าไฟล์ซ้ำได้</span><span lang="en">No. Choose the file from the menu in the sheet. It matches students by ID and lets you check before importing. When scores change, import the file again.</span></p></details>
 <details><summary><span lang="th">ใช้บัญชี Google ของโรงเรียนได้ไหม</span><span lang="en">Can I use my school Google account?</span></summary><p><span lang="th">บางโรงเรียนปิดการแชร์ออกนอกองค์กร ทำให้เปิดใช้งานไม่ได้ แนะนำให้ใช้ Gmail ส่วนตัว</span><span lang="en">Some schools block sharing outside the organization, which stops activation. We recommend a personal Gmail account.</span></p></details>
 <details><summary><span lang="th">นักเรียนลืม PIN ทำอย่างไร</span><span lang="en">What if a student forgets their PIN?</span></summary><p><span lang="th">ลบช่อง PIN ของนักเรียนคนนั้นในชีต แล้วให้เข้าใหม่ด้วย 0000 เพื่อตั้ง PIN ใหม่ แนะนำให้ทั้งห้องตั้ง PIN พร้อมกันในคาบแรก</span><span lang="en">Clear that student’s PIN cell in the sheet. They sign in with 0000 and set a new one. We suggest the whole class sets PINs together in the first lesson.</span></p></details>
-<details><summary><span lang="th">ถ้าลืมวันจ่ายเงินทำอย่างไร</span><span lang="en">What if I forget the payment date?</span></summary><p><span lang="th">ระบบเตือนล่วงหน้า 7 วันและ 1 วันทางอีเมลและในชีต พร้อมลิงก์จ่ายเงิน ถ้าไม่ต่อหลังช่วงทดลอง ระบบปิดเองและไม่มีค่าใช้จ่าย</span><span lang="en">You are reminded 7 days and 1 day ahead by email and in your sheet, with a payment link. If you do not continue after the trial, it closes by itself and costs nothing.</span></p></details>
+<details><summary><span lang="th">ถ้าลืมวันจ่ายเงินทำอย่างไร</span><span lang="en">What if I forget the payment date?</span></summary><p><span lang="th">ระบบเตือนล่วงหน้า 7 วันและ 1 วันทางอีเมล LINE และในชีต พร้อมลิงก์จ่ายเงิน ถ้าไม่ต่อหลังช่วงทดลอง ระบบปิดเองและไม่มีค่าใช้จ่าย</span><span lang="en">You are reminded 7 days and 1 day ahead by email, LINE and in your sheet, with a payment link. If you do not continue after the trial, it closes by itself and costs nothing.</span></p></details>
 <details><summary><span lang="th">คนทำระบบเห็นคะแนนนักเรียนไหม</span><span lang="en">Can you see my students’ scores?</span></summary><p><span lang="th">เราเปิดชีตของอาจารย์ไม่ได้ ตอนนักเรียนกดดู ข้อมูลเฉพาะแถวของคนนั้นจะส่งผ่านระบบของเราไปที่หน้าเว็บ โดยเราไม่บันทึกคะแนนไว้</span><span lang="en">We cannot open your sheet. When a student looks up their scores, only that student’s row passes through our system to the page, and we do not store the scores.</span></p></details>
 <details><summary><span lang="th">ถ้าหยุดจ่าย คะแนนจะหายไหม</span><span lang="en">Do I lose scores if I stop paying?</span></summary><p><span lang="th">ไม่หาย ชีตเป็นของอาจารย์เสมอ ถ้าจ่ายแล้วเลยกำหนด เราผ่อนผันให้ 7 วัน จากนั้นหน้าเว็บของนักเรียนจะปิด ส่วนช่วงทดลองจะปิดเองเมื่อครบ 2 สัปดาห์</span><span lang="en">No. The sheet is always yours. Paid plans get 7 extra days after the due date, then the student page closes. The free trial closes by itself after 2 weeks.</span></p></details>
 <details><summary><span lang="th">ใช้เลขบัตรประชาชนเป็นรหัสได้ไหม</span><span lang="en">Can I use national ID numbers as student IDs?</span></summary><p><span lang="th">ไม่ได้ ให้ใช้รหัสนักเรียนแทน เพื่อปกป้องข้อมูลส่วนตัวของนักเรียน</span><span lang="en">No. Use school student IDs instead, to protect students’ personal data.</span></p></details>
@@ -257,7 +289,7 @@ nav .lang{font:inherit;color:#fff;background:none;border:1.5px solid #fff;border
 </div>
 <div id="paypage" hidden>
 <section class="hero band gh"><div class="in"><nav><b><a href="#home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="bn">BaoRaeng<small><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></small></span></a></b><a href="#home"><span lang="th">กลับหน้าแรก</span><span lang="en">Back to home</span></a><a class="ln" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@722iomkm"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span lang="th">คุยทาง LINE</span><span lang="en">Chat on LINE</span></a><button class="lang" type="button"><span lang="th">English</span><span lang="en">ภาษาไทย</span></button></nav>
-<p class="tag wt"><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></p><h1><span lang="th">จ่ายเงินหรือต่ออายุ</span><span lang="en">Pay or renew</span></h1>
+<p class="tag"><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></p><h1><span lang="th">จ่ายเงินหรือต่ออายุ</span><span lang="en">Pay or renew</span></h1>
 <p class="lead"><span lang="th">หน้านี้ใช้จ่ายค่าระบบดูคะแนนเท่านั้น งานสั่งทำระบบ ตกลงราคากันทาง LINE</span><span lang="en">This page is only for Score Lookup. Custom work is priced with us on LINE.</span></p></div></section>
 <section class="band"><div class="in payb"><div><h2><span lang="th">ใส่ลิงก์เว็บนักเรียน</span><span lang="en">Enter your student page link</span></h2><p class="say"><span lang="th">ใช้ลิงก์เดียวกับที่ส่งให้นักเรียนเปิดดูคะแนน ระบบจะรู้ว่าต้องต่ออายุให้อาจารย์คนไหน</span><span lang="en">Use the link you send to students to view their scores. It tells the system whose access to extend.</span></p><p class="say"><span lang="th">หาลิงก์ไม่เจอ เปิดชีตคะแนน แล้วไปที่เมนู ระบบดูคะแนน &gt; ลิงก์และ QR สำหรับนักเรียน</span><span lang="en">Can’t find it? Open your score sheet and choose ระบบดูคะแนน &gt; ลิงก์และ QR สำหรับนักเรียน.</span></p></div>
 <form id="payf" novalidate><label for="payl"><span lang="th">ลิงก์เว็บนักเรียนของอาจารย์</span><span lang="en">Your student page link</span></label><input id="payl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/…/exec?t=…" aria-describedby="paye"><button class="btn b" type="submit"><span lang="th">ไปหน้าจ่ายเงิน</span><span lang="en">Go to payment</span></button><p class="err" id="paye" role="alert"></p></form></div></section>
@@ -281,7 +313,7 @@ nav .lang{font:inherit;color:#fff;background:none;border:1.5px solid #fff;border
 <section class="band tint" id="g-excel"><div class="in"><h2><span lang="th">นำเข้าคะแนนจาก Excel</span><span lang="en">Import scores from Excel</span></h2><div class="path" style="margin-top:18px"><span lang="th"><span>เมนู ระบบดูคะแนน</span> <span>นำเข้าคะแนนจาก Excel</span></span><span lang="en"><span>ระบบดูคะแนน menu</span> <span>นำเข้าคะแนนจาก Excel (import)</span></span></div>
 <ol class="steps"><li><b class="n">1</b><div><h3><span lang="th">เลือกไฟล์</span><span lang="en">Choose the file</span></h3><p><span lang="th">ใช้ไฟล์ .xlsx หรือ .csv ที่มีคอลัมน์รหัสนักเรียน คอลัมน์อื่นชื่ออะไรก็ได้ 1 แท็บใน Excel คือ 1 ห้อง</span><span lang="en">Use an .xlsx or .csv file with a student ID column headed รหัสนักเรียน or Student ID. Other columns can have any name. Each Excel tab is one class.</span></p></div></li><li><b class="n">2</b><div><h3><span lang="th">เลือกห้องและคอลัมน์</span><span lang="en">Pick the class and columns</span></h3><p><span lang="th">ระบบหาหัวตารางให้เอง ตรวจว่าใส่ถูกห้อง แล้วเอาติ๊กออกจากคอลัมน์ที่ไม่อยากให้นักเรียนเห็น</span><span lang="en">The header row is found for you. Check the class, and untick any column students should not see.</span></p></div></li><li><b class="n">3</b><div><h3><span lang="th">ตรวจก่อนนำเข้า</span><span lang="en">Check first</span></h3><p><span lang="th">หน้าต่างจะบอกว่าจะเพิ่มใครและแก้คะแนนช่องไหน ยังไม่มีอะไรเปลี่ยนจนกว่าจะกด นำเข้า</span><span lang="en">You see who will be added and which scores will change. Nothing changes until you press นำเข้า (import).</span></p></div></li><li><b class="n">4</b><div><h3><span lang="th">นำเข้าซ้ำได้</span><span lang="en">Import again any time</span></h3><p><span lang="th">แก้คะแนนใน Excel แล้วนำเข้าไฟล์เดิมอีกครั้ง ช่องที่ว่างใน Excel ไม่ลบคะแนนเดิม และ PIN ของนักเรียนไม่หาย</span><span lang="en">Update your Excel file and import it again. Blank cells do not erase scores, and student PINs are kept.</span></p></div></li></ol><p class="same"><span lang="th">ไฟล์ .xls รุ่นเก่าหรือไฟล์ที่ใส่รหัสผ่าน ให้บันทึกเป็น .xlsx แบบไม่มีรหัสผ่านก่อน ถ้านำเข้าผิดไฟล์ ย้อนกลับได้ที่เมนู ไฟล์ แล้ว ประวัติเวอร์ชัน</span><span lang="en">Save old .xls files and password-protected files as a plain .xlsx first. If you import the wrong file, go back using File, then Version history.</span></p></div></section>
 <section class="band" id="g-daily"><div class="in"><h2><span lang="th">ใช้งานประจำ</span><span lang="en">Everyday use</span></h2>
-<dl class="pairs"><div><dt><span lang="th">ใส่หรือแก้คะแนน</span><span lang="en">Add or change scores</span></dt><dd><span lang="th">พิมพ์ในชีตตามปกติ นำเข้าจาก Excel หรือแก้ผ่านแอป Google ชีตในมือถือ นักเรียนเห็นค่าใหม่เมื่อกดดูครั้งถัดไป</span><span lang="en">Type in the sheet as usual, import from Excel, or use the Google Sheets app on your phone. Students see the new value the next time they look.</span></dd></div><div><dt><span lang="th">เพิ่มงานหรือสอบใหม่</span><span lang="en">Add a task or test</span></dt><dd><span lang="th">แทรกคอลัมน์ ใส่ชื่องานในแถว 1 และคะแนนเต็มในแถว 2 ถ้ามีช่องรวมที่เป็นสูตร ให้แก้สูตรให้รวมคอลัมน์ใหม่ด้วย</span><span lang="en">Insert a column, with its name in row 1 and full marks in row 2. If you have a total column with a formula, include the new column in it.</span></dd></div><div><dt><span lang="th">เขียนคอมเมนต์รายคน</span><span lang="en">Write a comment for one student</span></dt><dd><span lang="th">พิมพ์ในคอลัมน์ คอมเมนต์ ในแถวของนักเรียนคนนั้น ขึ้นบรรทัดใหม่ด้วย Alt+Enter</span><span lang="en">Type in the คอมเมนต์ (comment) column on that student’s row. Press Alt+Enter for a new line.</span></dd></div><div><dt><span lang="th">ซ่อนคอลัมน์หรือแท็บ</span><span lang="en">Hide a column or tab</span></dt><dd><span lang="th">ใส่ขีดล่างนำหน้าชื่อ เช่น _โน้ตครู ข้อมูลนั้นจะไม่ออกจากชีตเลย</span><span lang="en">Put an underscore in front of its name, such as _notes. That data never leaves the sheet.</span></dd></div><div><dt><span lang="th">นักเรียนลืม PIN</span><span lang="en">A student forgot their PIN</span></dt><dd><span lang="th">ลบช่อง PIN ของคนนั้นให้ว่าง แล้วให้เข้าใหม่ด้วย 0000 เพื่อตั้ง PIN ใหม่</span><span lang="en">Clear that student’s PIN cell. They sign in with 0000 and set a new PIN.</span></dd></div><div><dt><span lang="th">ปิดการดูคะแนนชั่วคราว</span><span lang="en">Close the page for a while</span></dt><dd><span lang="th">แท็บ ตั้งค่า แก้ เปิดให้ดูคะแนน เป็น FALSE และแก้กลับเป็น TRUE เมื่อพร้อม มีผลภายใน 1 นาที</span><span lang="en">In the ตั้งค่า tab, set เปิดให้ดูคะแนน (open to students) to FALSE, and back to TRUE when ready. It takes effect within 1 minute.</span></dd></div><div><dt><span lang="th">ขึ้นประกาศบนหน้าเว็บ</span><span lang="en">Show an announcement</span></dt><dd><span lang="th">แท็บ ตั้งค่า พิมพ์ข้อความในช่อง ประกาศ ลบข้อความออกเมื่อไม่ใช้แล้ว</span><span lang="en">In the ตั้งค่า tab, type a message in ประกาศ (announcement). Clear it when you no longer need it.</span></dd></div><div><dt><span lang="th">รับเตือนก่อนครบกำหนด</span><span lang="en">Get reminders before the due date</span></dt><dd><span lang="th">ระบบเตือนล่วงหน้า 7 วันและ 1 วันทางอีเมล และขึ้นเตือนตอนเปิดชีต เปลี่ยนอีเมลได้ที่เมนู ระบบดูคะแนน แล้วกด จ่ายเงินและแจ้งเตือน</span><span lang="en">You are reminded 7 days and 1 day ahead by email, and by a notice when you open the sheet. To change your email, open the ระบบดูคะแนน menu and press จ่ายเงินและแจ้งเตือน (payment and reminders).</span></dd></div><div><dt><span lang="th">เพิ่มวิชาอื่น</span><span lang="en">Add another subject</span></dt><dd><span lang="th">หนึ่งชีตใช้กับหนึ่งวิชา วิชาอื่นต้องใช้ชีตแยก ทักเรามาคุยก่อนได้</span><span lang="en">One sheet covers one subject. Another subject needs its own sheet, so message us first.</span></dd></div></dl>
+<dl class="pairs"><div><dt><span lang="th">ใส่หรือแก้คะแนน</span><span lang="en">Add or change scores</span></dt><dd><span lang="th">พิมพ์ในชีตตามปกติ นำเข้าจาก Excel หรือแก้ผ่านแอป Google ชีตในมือถือ นักเรียนเห็นค่าใหม่เมื่อกดดูครั้งถัดไป</span><span lang="en">Type in the sheet as usual, import from Excel, or use the Google Sheets app on your phone. Students see the new value the next time they look.</span></dd></div><div><dt><span lang="th">เพิ่มงานหรือสอบใหม่</span><span lang="en">Add a task or test</span></dt><dd><span lang="th">แทรกคอลัมน์ ใส่ชื่องานในแถว 1 และคะแนนเต็มในแถว 2 ถ้ามีช่องรวมที่เป็นสูตร ให้แก้สูตรให้รวมคอลัมน์ใหม่ด้วย</span><span lang="en">Insert a column, with its name in row 1 and full marks in row 2. If you have a total column with a formula, include the new column in it.</span></dd></div><div><dt><span lang="th">เขียนคอมเมนต์รายคน</span><span lang="en">Write a comment for one student</span></dt><dd><span lang="th">พิมพ์ในคอลัมน์ คอมเมนต์ ในแถวของนักเรียนคนนั้น ขึ้นบรรทัดใหม่ด้วย Alt+Enter</span><span lang="en">Type in the คอมเมนต์ (comment) column on that student’s row. Press Alt+Enter for a new line.</span></dd></div><div><dt><span lang="th">ซ่อนคอลัมน์หรือแท็บ</span><span lang="en">Hide a column or tab</span></dt><dd><span lang="th">ใส่ขีดล่างนำหน้าชื่อ เช่น _โน้ตครู ข้อมูลนั้นจะไม่ออกจากชีตเลย</span><span lang="en">Put an underscore in front of its name, such as _notes. That data never leaves the sheet.</span></dd></div><div><dt><span lang="th">นักเรียนลืม PIN</span><span lang="en">A student forgot their PIN</span></dt><dd><span lang="th">ลบช่อง PIN ของคนนั้นให้ว่าง แล้วให้เข้าใหม่ด้วย 0000 เพื่อตั้ง PIN ใหม่</span><span lang="en">Clear that student’s PIN cell. They sign in with 0000 and set a new PIN.</span></dd></div><div><dt><span lang="th">ปิดการดูคะแนนชั่วคราว</span><span lang="en">Close the page for a while</span></dt><dd><span lang="th">แท็บ ตั้งค่า แก้ เปิดให้ดูคะแนน เป็น FALSE และแก้กลับเป็น TRUE เมื่อพร้อม มีผลภายใน 1 นาที</span><span lang="en">In the ตั้งค่า tab, set เปิดให้ดูคะแนน (open to students) to FALSE, and back to TRUE when ready. It takes effect within 1 minute.</span></dd></div><div><dt><span lang="th">ขึ้นประกาศบนหน้าเว็บ</span><span lang="en">Show an announcement</span></dt><dd><span lang="th">แท็บ ตั้งค่า พิมพ์ข้อความในช่อง ประกาศ ลบข้อความออกเมื่อไม่ใช้แล้ว</span><span lang="en">In the ตั้งค่า tab, type a message in ประกาศ (announcement). Clear it when you no longer need it.</span></dd></div><div><dt><span lang="th">รับเตือนก่อนครบกำหนด</span><span lang="en">Get reminders before the due date</span></dt><dd><span lang="th">ระบบเตือนล่วงหน้า 7 วันและ 1 วันทางอีเมล และขึ้นเตือนตอนเปิดชีต อยากรับทาง LINE ด้วย เปิดเมนู ระบบดูคะแนน แล้วกด จ่ายเงินและแจ้งเตือน ใช้มือถือสแกน QR แล้วกดส่งข้อความที่ขึ้นมา เปลี่ยนอีเมลได้ที่หน้าต่างเดียวกัน</span><span lang="en">You are reminded 7 days and 1 day ahead by email, and by a notice when you open the sheet. For LINE too, open the ระบบดูคะแนน menu, press จ่ายเงินและแจ้งเตือน (payment and reminders), scan the QR code with your phone and send the message that appears. You can change your email in the same window.</span></dd></div><div><dt><span lang="th">เพิ่มวิชาอื่น</span><span lang="en">Add another subject</span></dt><dd><span lang="th">หนึ่งชีตใช้กับหนึ่งวิชา วิชาอื่นต้องใช้ชีตแยก ทักเรามาคุยก่อนได้</span><span lang="en">One sheet covers one subject. Another subject needs its own sheet, so message us first.</span></dd></div></dl>
 <div class="dont"><h3><span lang="th">สิ่งที่ห้ามทำ</span><span lang="en">Do not</span></h3><ul><li><span lang="th">ลบหรือเปลี่ยนชื่อคอลัมน์ รหัสนักเรียน กับ PIN และแท็บ ตั้งค่า</span><span lang="en">Delete or rename the รหัสนักเรียน and PIN columns or the ตั้งค่า tab</span></li><li><span lang="th">แชร์ชีตให้คนอื่นดูหรือแก้ไข เพราะจะเห็น PIN ของนักเรียนทุกคน</span><span lang="en">Share the sheet with others, because they would see every student’s PIN</span></li><li><span lang="th">ใช้เลขบัตรประชาชนเป็นรหัสหรือ PIN</span><span lang="en">Use national ID numbers as IDs or PINs</span></li><li><span lang="th">ลบหรือแก้โค้ดใน Apps Script</span><span lang="en">Delete or edit the code in Apps Script</span></li></ul></div></div></section>
 <section class="band tint" id="g-fix"><div class="in"><h2><span lang="th">แก้ปัญหาที่เจอบ่อย</span><span lang="en">Fix common problems</span></h2>
 <dl class="pairs"><div><dt><span lang="th">หมดช่วงทดลอง หรืออยากต่ออายุ</span><span lang="en">The trial ended, or you want to renew</span></dt><dd><span lang="th">ในชีตกดเมนู ระบบดูคะแนน แล้ว จ่ายเงินและแจ้งเตือน หรือใส่ลิงก์เว็บนักเรียนใน<a href="#paynow">หน้าจ่ายเงิน</a> สแกนจ่ายและแนบสลิป หน้านักเรียนจะเปิดต่อโดยใช้ลิงก์เดิม</span><span lang="en">In the sheet, open the ระบบดูคะแนน menu and press จ่ายเงินและแจ้งเตือน, or enter your student link on the <a href="#paynow">payment page</a>, scan to pay and upload the slip. The student page opens again on the same link.</span></dd></div><div><dt><span lang="th">ไม่มีตัวเลือก “ทุกคน” ในข้อ 5</span><span lang="en">“Anyone” is missing in step 5</span></dt><dd><span lang="th">บัญชีโรงเรียนปิดตัวเลือกนี้ไว้ ทำใหม่ด้วย Gmail ส่วนตัว</span><span lang="en">Your school account blocks it. Start again with a personal Gmail account.</span></dd></div><div><dt><span lang="th">เปิดใช้งานแล้วขึ้น “เปิดลิงก์ตัวเชื่อมไม่ได้”</span><span lang="en">Activation says “เปิดลิงก์ตัวเชื่อมไม่ได้” (cannot open the connector link)</span></dt><dd><span lang="th">ใน Apps Script เปิด การทำให้ใช้งานได้ แล้ว จัดการการทำให้ใช้งานได้ กดรูปดินสอ แล้วเปลี่ยนผู้มีสิทธิ์เข้าถึงเป็น “ทุกคน”</span><span lang="en">In Apps Script, open Deploy, then Manage deployments. Press the pencil and set access to “Anyone”.</span></dd></div><div><dt><span lang="th">ขึ้นว่าลิงก์ลงท้ายด้วย /dev</span><span lang="en">It says the link ends in /dev</span></dt><dd><span lang="th">คัดลอกลิงก์ผิดอัน ใช้ URL ของเว็บแอปที่ลงท้ายด้วย /exec</span><span lang="en">That is the wrong link. Use the web app URL that ends in /exec.</span></dd></div><div><dt><span lang="th">นักเรียนเห็น “ลิงก์นี้ปิดใช้งานอยู่”</span><span lang="en">Students see “ลิงก์นี้ปิดใช้งานอยู่” (this link is closed)</span></dt><dd><span lang="th">ครบช่วงทดลองหรือเลยกำหนดจ่ายแล้ว ทักเราได้เลย ถ้าเราเพิ่งต่ออายุให้ รอ 5 นาทีแล้วลองใหม่</span><span lang="en">The trial has ended or payment is overdue. Message us. If we just renewed it, wait 5 minutes and try again.</span></dd></div><div><dt><span lang="th">นักเรียนเห็น “รหัสนักเรียนหรือ PIN ไม่ถูกต้อง”</span><span lang="en">Students see “รหัสนักเรียนหรือ PIN ไม่ถูกต้อง” (wrong ID or PIN)</span></dt><dd><span lang="th">ตรวจรหัสในชีตก่อน ถ้าถูกแล้วให้ลบช่อง PIN และให้เข้าใหม่ด้วย 0000</span><span lang="en">Check the ID in the sheet first. If it is right, clear the PIN cell and have them sign in with 0000.</span></dd></div><div><dt><span lang="th">นักเรียนใส่ผิด 5 ครั้งแล้วเข้าไม่ได้</span><span lang="en">A student is locked out after 5 wrong tries</span></dt><dd><span lang="th">รอ 10 นาทีแล้วลองใหม่ ระบบล็อกไว้กันคนอื่นเดา PIN</span><span lang="en">Wait 10 minutes and try again. The lock stops others from guessing PINs.</span></dd></div><div><dt><span lang="th">นักเรียนเห็น “ไม่พบห้องเรียนนี้”</span><span lang="en">Students see “ไม่พบห้องเรียนนี้” (class not found)</span></dt><dd><span lang="th">ชื่อแท็บเพิ่งเปลี่ยนหรือถูกซ่อน รอ 1 นาทีแล้วให้โหลดหน้าใหม่</span><span lang="en">The tab was just renamed or hidden. Wait 1 minute and reload.</span></dd></div><div><dt><span lang="th">คะแนนรวมไม่ขยับหลังเพิ่มงาน</span><span lang="en">The total does not change after adding a task</span></dt><dd><span lang="th">สูตรในช่องรวมยังไม่รวมคอลัมน์ใหม่ แก้สูตรในชีต</span><span lang="en">The total formula does not include the new column. Update it in the sheet.</span></dd></div></dl>
