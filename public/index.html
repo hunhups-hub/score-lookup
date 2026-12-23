@@ -445,7 +445,7 @@ cd.addEventListener('click',e=>{if(e.target===cd)return cd.close();const s=e.tar
 const at=(c,s)=>s?(CL[c-1]?.s.find(x=>x[1]===s)||[0])[0]:0,lk=(e,c,s,a,b)=>e&&e.insertAdjacentHTML('beforeend',`<button type="button" class="cl" data-c="${c}" data-t="${at(c,s)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M9.8 7.6v8.8l7-4.4z"/></svg><span>${bi(a||'ดูขั้นนี้ในคลิป',b||'See it in the clip')} <time>${mm(s?at(c,s):CL[c-1]?.d||0)}</time></span></button>`);
 if(CL.length){const q=s=>[...document.querySelectorAll(s)],box=(e,...a)=>{if(!e)return;const d=document.createElement('div');e.after(d);lk(d,...a)};
 q('.inst>li').forEach((l,i)=>{box(l.querySelector('h3'),1,String(i+1));l.querySelectorAll('h4').forEach((h,j)=>i===1&&j<2&&box(h,1,['2 ก','2 ข'][j]))});
-[['#g-student',2],['#g-excel',1,'2 ก'],['#g-daily',3],['#g-fix',4]].forEach(([s,c,t])=>box(document.querySelector(s+' h2'),c,t,t?'':'ดูเป็นคลิป ยาว',t?'':'Watch the clip,'));
+[['#g-install',1],['#g-student',2],['#g-excel',1,'2 ก'],['#g-daily',3],['#g-fix',4]].forEach(([s,c,t])=>box(document.querySelector(s+' h2'),c,t,t?'':'ดูเป็นคลิป ยาว',t?'':'Watch the clip,'));
 [['#g-daily',[[3,'1'],[3,'2'],[3,'4'],[3,'5'],[4,'6'],[3,'6'],[3,'7'],[5,'1'],[3,'8'],[3,'9']]],['#g-fix',[[4,'1'],[4,'2'],[5,'2'],[4,'3'],[4,'5'],[4,'4'],[4,'8'],[4,'10'],[4,'9'],[4,'6'],[4,'7'],0,[3,'2'],[4,'11']]]].forEach(([s,m])=>q(s+' .pairs dt').forEach((d,i)=>m[i]&&lk(d,m[i][0],m[i][1],'ดูในคลิป','In the clip')));
 lk($('payc'),5,'','ดูวิธีจ่ายเป็นคลิป ยาว','Watch how to pay,')}
 document.addEventListener('click',e=>{const b=e.target.closest('.vc,.cl');if(b)clip(+b.dataset.c,+b.dataset.t||0)});
