@@ -422,12 +422,12 @@ const talk=()=>{const c=chat[L][cx];paint(1);$('m0').textContent=c[0];$('m1').te
 document.querySelectorAll('.picks button').forEach((b,i)=>b.addEventListener('click',()=>{cx=i;talk()}));
 let view='home';const title=()=>{document.title=T[L].title[view]};
 const setLang=l=>{L=l;root.lang=l;title();try{localStorage.setItem('lang',l)}catch(e){}draw();talk()};
-// ลิงก์ที่ส่งต่อได้: #en หน้าแรกอังกฤษ, #guide คู่มือ, #guide-en คู่มืออังกฤษ
-const route=()=>{const h=location.hash.slice(1);if(/^(en|guide-en|score-en|g-video-en|g-clip[1-5]-en)$/.test(h))setLang('en');else if(h==='th')setLang('th');
+// ลิงก์ที่ส่งต่อได้: #en หน้าแรกอังกฤษ, #guide คู่มือ, #guide-en คู่มืออังกฤษ, #g-clip1-th บังคับเปิดเป็นไทย
+const route=()=>{const h=location.hash.slice(1);if(/^(en|guide-en|score-en|g-video-en|g-clip[1-5]-en)$/.test(h))setLang('en');else if(/^(th|(guide|g-video|g-clip[1-5])-th)$/.test(h))setLang('th');
 const was=view;view=/^guide|^g-/.test(h)?'guide':h==='paynow'?'paypage':h==='privacy'?'privacy':/^(score|score-en|how|price|qa|live|pay|join)$/.test(h)?'scorepage':'home';
 ['home','scorepage','guide','paypage','privacy'].forEach(v=>$(v).hidden=v!==view);$('contact').hidden=!/^(home|scorepage)$/.test(view);$('join').hidden=!/^(scorepage|guide)$/.test(view);title();
 if(view==='paypage')$('payl').focus({preventScroll:true});
-const el=/^(g-(?!.*-en$)|how$|price$|qa$|live$|pay$|join$|contact$|custom$|products$)/.test(h)&&$(h);const far=was!==view?'instant':'smooth';if(el)el.scrollIntoView({behavior:far});else scrollTo({top:0,behavior:far});const k=/^g-clip([1-5])(-en)?$/.exec(h);if(h==='g-video-en')$('g-video').scrollIntoView({behavior:'instant'});if(k){$('g-video').scrollIntoView({behavior:'instant'});clip(+k[1],0,0)}};
+const el=/^(g-(?!.*-(en|th)$)|how$|price$|qa$|live$|pay$|join$|contact$|custom$|products$)/.test(h)&&$(h);const far=was!==view?'instant':'smooth';if(el)el.scrollIntoView({behavior:far});else scrollTo({top:0,behavior:far});const k=/^g-clip([1-5])(-en|-th)?$/.exec(h);if(/^g-video-/.test(h))$('g-video').scrollIntoView({behavior:'instant'});if(k){$('g-video').scrollIntoView({behavior:'instant'});clip(+k[1],0,0)}};
 document.querySelectorAll('.lang').forEach(b=>b.addEventListener('click',()=>{setLang(L==='th'?'en':'th');if(/en$|^#th$/.test(location.hash)){history.replaceState(null,'',{guide:'#guide',scorepage:'#score',privacy:'#privacy'}[view]||'#home')}}));
 $('payf').addEventListener('submit',e=>{e.preventDefault();const v=$('payl').value.trim(),m=/[?&]t=([\w-]+)/.exec(v)||/^([\w-]{3,40})$/.exec(v);
 if(!m){$('paye').textContent=L==='th'?'ไม่พบรหัสอาจารย์ในลิงก์ คัดลอกลิงก์ที่ให้นักเรียนมาทั้งบรรทัด':'No teacher code in this link. Copy the whole student link.';$('payl').focus();return}
