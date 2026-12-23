@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ดูคะแนน</title>
+<meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/icon.png?v=2" type="image/png">
+<meta property="og:site_name" content="BaoRaeng">
+<meta property="og:title" content="ดูคะแนน">
+<meta property="og:description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
+<meta property="og:image" content="https://baoraeng.onrender.com/og.jpg?v=2">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* ไฟล์นี้ใช้ 2 ที่: หน้า exec?t= ของ Apps Script และ baoraeng.onrender.com/s/ (web.py สร้างให้) แก้ที่นี่ที่เดียว
+   หน้าตาชุดเดียวกับเว็บ BaoRaeng: ผนังกรมท่ามีแดดส่อง ตัวเลขใหญ่ คอมเมนต์สีแดง */
+:root{color-scheme:light;--ink:#10131f;--soft:#555a69;--navy:#17234f;--deep:#0d1226;--gold:#d8a94f;--red:#b1303b;--rule:#dddfe5;--tint:#f4f4f5;--serif:"Noto Serif Thai","Noto Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font:17px/1.6 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+.demo{background:#f7ecd3;color:#3d2c08;padding:8px 16px;font-size:14px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;justify-content:center}
+.demo button{font:inherit;font-weight:500;border:1px solid #8a6b35;background:transparent;color:inherit;border-radius:3px;padding:4px 14px;min-height:44px;cursor:pointer}
+.demo button:hover{background:#fff}
+.wrap{max-width:480px;margin:0 auto}
+header{background:var(--navy) url(/img/navy.webp) 50% 50%/cover;color:#fff;padding:34px 24px 26px}
+header h1{font:300 32px/1.45 var(--serif);margin:0;overflow-wrap:anywhere;text-wrap:balance}
+header p{margin:4px 0 0;font-size:16px;color:#d5d9e6;overflow-wrap:anywhere}
+main{padding:24px 24px 36px;background:#fff}
+.notice{margin:0 0 20px;padding:13px 16px;background:var(--tint);border-radius:3px;font-size:15px}
+label{display:block;font-weight:500;margin:0 0 6px}
+.f{margin-bottom:20px}
+select,input{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #8b90a0;border-radius:3px;padding:10px 14px;min-height:54px}
+input::placeholder{color:#676c7c}
+select{appearance:none;-webkit-appearance:none;padding-right:44px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='%2310131f' stroke-width='1.6'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") right 16px center/14px no-repeat}
+select:focus,input:focus,button:focus-visible{outline:3px solid #b9852c;outline-offset:1px}
+.hint{font-size:14px;color:var(--soft);margin-top:6px}
+.abc{display:block;font:inherit;font-size:14px;color:var(--navy);background:none;border:0;padding:8px 0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.go{width:100%;font:500 18px/1.35 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;color:#fff;background:var(--navy);border:0;border-radius:3px;min-height:58px;cursor:pointer;transition:background .18s}
+.go:hover{background:var(--deep)}
+.go:disabled{opacity:.7;cursor:wait}
+.err{color:var(--red);font-weight:600;margin:12px 0 0;min-height:1.5em}
+.closed{text-align:center;padding:12px 0;color:var(--soft)}
+.rows{list-style:none;margin:-10px 0 0;padding:0}
+.rows li,.sum{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule);padding:12px 0}
+.rows .lab{overflow-wrap:anywhere}
+.val{flex:none;font:400 30px/1.3 var(--serif);font-variant-numeric:tabular-nums}
+.val small{font:400 16px Anuphan,"Noto Sans Thai",sans-serif;color:var(--soft)}
+.val.none{font:400 15px/1.6 Anuphan,"Noto Sans Thai",sans-serif;color:var(--soft)}
+.sum{font-weight:600;border-bottom:0;border-top:1px solid var(--ink);margin-top:-1px}
+.sum .val{font-size:38px;font-weight:300}.sum .val.none{font-size:15px;font-weight:400}
+.note{margin:14px 0 0;color:var(--red);font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.out{flex:1;font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1px solid #5d616d;border-radius:3px;min-height:52px;padding:0 18px;cursor:pointer;transition:background .18s}
+.out:hover{background:var(--tint)}
+.pwbox{margin-top:28px}
+.pwbox p{margin:0 0 14px;color:var(--soft);font-size:15px}
+.pwbox .err{color:var(--red)}.pwbox .ok{color:#0b6b3a;font-weight:600}
+.foot{text-align:center;color:var(--soft);font-size:14px;margin:26px 0 0}
+[hidden]{display:none!important}
+@media(min-width:560px){body{background:#e9e6e1 url(/img/light.webp) 50% 0/cover fixed}header.wrap{margin-top:48px;border-radius:3px 3px 0 0;padding:40px 36px 30px}main.wrap{border-radius:0 0 3px 3px;margin-bottom:48px;padding:30px 36px 40px;box-shadow:0 40px 70px -45px #1c2550}}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>
+  <span>หน้าตัวอย่าง ข้อมูลทั้งหมดเป็นข้อมูลปลอม</span>
+  <button type="button" id="fillDemo">ลองกรอกให้: ม.4-1 · 10001 · PIN 1234</button>
+</div>
+<header class="wrap">
+  <h1 id="title">ดูคะแนน</h1>
+  <p id="subject">ระบบดูคะแนนนักเรียน</p>
+</header>
+<main class="wrap">
+  <section id="login">
+    <p class="notice" id="notice" hidden></p>
+    <div id="closed" class="closed" hidden>ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน</div>
+    <form id="form" novalidate>
+      <div class="f">
+        <label for="cls">ห้องเรียน</label>
+        <select id="cls" required><option value="">กำลังโหลด…</option></select>
+      </div>
+      <div class="f">
+        <label for="sid">รหัสนักเรียน</label>
+        <input id="sid" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="เช่น 10001">
+        <button type="button" class="abc" id="abc" hidden>รหัสมีตัวอักษรด้วย กดตรงนี้เพื่อเปลี่ยนแป้นพิมพ์</button>
+      </div>
+      <div class="f">
+        <label for="pin">PIN</label>
+        <input id="pin" type="password" autocomplete="off" maxlength="30" placeholder="ครั้งแรกใช้ PIN ที่อาจารย์บอก">
+        <div class="hint">ลืม PIN ให้ถามอาจารย์ประจำวิชา</div>
+      </div>
+      <button class="go" id="go" type="submit">ดูคะแนน</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <button class="out" id="reload" type="button" hidden>ลองโหลดใหม่</button>
+    <form id="first" novalidate hidden>
+      <p class="notice">เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน อาจารย์มองเห็น PIN ในชีตได้ อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
+      <div class="f"><label for="np1">PIN ใหม่</label>
+        <input id="np1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 4 ตัว ห้ามใช้ 0000"></div>
+      <div class="f"><label for="np2">พิมพ์อีกครั้ง</label>
+        <input id="np2" type="password" autocomplete="new-password" maxlength="30"></div>
+      <button class="go" id="npGo" type="submit">ตั้ง PIN แล้วดูคะแนน</button>
+      <p class="err" id="npErr" role="alert"></p>
+    </form>
+  </section>
+  <section id="result" hidden aria-live="polite"></section>
+  <p class="foot">เห็นได้เฉพาะคะแนนของตัวเองเท่านั้น</p>
+</main>
+<script>window.TEACHER = (/^[\w-]{1,40}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0];
+var MSG = {"off":"ลิงก์นี้ปิดใช้งานอยู่ ติดต่ออาจารย์ประจำวิชา","down":"เชื่อมต่อชีตของอาจารย์ไม่ได้ ลองใหม่อีกครั้ง","config":"ระบบยังตั้งค่าไม่เสร็จ แจ้งอาจารย์ด้วยนะ","closed":"ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน","noclass":"ไม่พบห้องเรียนนี้ ลองโหลดหน้าใหม่","setup":"แท็บของห้องนี้ตั้งหัวตารางไม่ครบ (ต้องมี \"รหัสนักเรียน\" และ \"PIN\") แจ้งอาจารย์ด้วยนะ","bad":"รหัสนักเรียนหรือ PIN ไม่ถูกต้อง","locked":"ใส่ผิดหลายครั้งเกินไป รอ 10 นาทีแล้วลองใหม่","busy":"ตอนนี้ระบบตอบช้า ลองใหม่อีกครั้ง","empty":"กรอกรหัสนักเรียนและ PIN ให้ครบ","badpin":"PIN ใหม่ใช้ไม่ได้ (4–30 ตัว ห้ามมีช่องว่างหัวท้าย)","samepin":"PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม","defaultpin":"ใช้ PIN ที่อาจารย์ให้ตอนแรกไม่ได้ ตั้งใหม่ที่คนอื่นเดาไม่ได้","mustchange":"เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน"};
+function norm_(v) {
+  return String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, '');
+}
+function columns_(header) {
+  var h = header.map(function (x) { return String(x == null ? '' : x).trim(); });
+  function find(re) {
+    for (var i = 0; i < h.length; i++) if (re.test(h[i])) return i;
+    return -1;
+  }
+  // มีช่องรวมหลายช่อง (รวมเก็บ แล้วค่อยรวมทั้งหมด) ให้ใช้ช่องสุดท้าย
+  function last(re) {
+    for (var i = h.length - 1; i >= 0; i--) if (re.test(h[i])) return i;
+    return -1;
+  }
+  return {
+    id: find(/รหัสนักเรียน|เลขประจำตัวนักเรียน|^รหัส$|^student ?id$/i),
+    name: find(/ชื่อ/),
+    pin: find(/^(pin|รหัสผ่าน)$/i),
+    total: last(/^((คะแนน)?รวม(คะแนน|ทั้งหมด|ทั้งสิ้น|สุทธิ)*(\s*\(?\s*\d+\s*(คะแนน)?\s*\)?)?|total)$/i),
+    grade: find(/^(เกรด|ผลการเรียน|grade)$/i),
+    note: find(/^(หมายเหตุ|คอมเมนต์|ความคิดเห็น|ข้อความถึงนักเรียน|ข้อความจากครู|ข้อความจากอาจารย์|comments?)$/i)
+  };
+}
+function cell_(v) {
+  if (v == null) return '';
+  if (typeof v === 'number') return Math.round(v * 100) / 100;
+  return String(v).trim();
+}
+function buildResult_(header, row, maxRow, c) {
+  var skip = [c.id, c.name, c.pin, c.total, c.grade, c.note];
+  var scores = [];
+  header.forEach(function (raw, i) {
+    var h = String(raw == null ? '' : raw).trim();
+    if (!h || h.charAt(0) === '_' || skip.indexOf(i) >= 0 || /^(เลขที่|ที่|ลำดับ(ที่)?|no\.?|#)$/i.test(h)) return;
+    scores.push({ label: h, value: cell_(row[i]), max: maxRow ? cell_(maxRow[i]) : '' });
+  });
+
+  var total;
+  if (c.total >= 0) {
+    total = { value: cell_(row[c.total]), max: maxRow ? cell_(maxRow[c.total]) : '' };
+  } else {
+    var sum = 0, maxSum = 0, any = false, maxOk = true;
+    scores.forEach(function (s) {
+      if (/^(คะแนน)?รวม\s*(คะแนน)?\s*(เก็บ|ย่อย|ระหว่าง|ก่อน|หลัง|กลางภาค|ปลายภาค|งาน|\(|\d|$)/.test(s.label)) return; // ช่องรวมย่อย ไม่บวกซ้ำ
+      if (typeof s.value === 'number') { sum += s.value; any = true; }
+      if (typeof s.max === 'number') maxSum += s.max; else maxOk = false;
+    });
+    total = { value: any ? Math.round(sum * 100) / 100 : '', max: maxOk && scores.length ? maxSum : '' };
+  }
+
+  return {
+    name: c.name >= 0 ? cell_(row[c.name]) : '',
+    scores: scores,
+    total: total,
+    grade: c.grade >= 0 ? cell_(row[c.grade]) : '',
+    note: c.note >= 0 ? cell_(row[c.note]) : ''
+  };
+}</script>
+<!--DEMO-->
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const has = v => v !== '' && v != null;
+  const API = 'https://script.google.com/macros/s/AKfycbzxnl1oKWQaAu2I0sXpSl0ldWbvndXlJnNcmoyVdc5qgnX_VNiyrHi9030l70emcfhI/exec';
+  const T = window.TEACHER || '';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  // PIN อยู่ใน body ไม่อยู่ในลิงก์ และไม่ส่งคุกกี้ (ล็อกอิน Google หลายบัญชีก็ไม่มีปัญหา)
+  async function post(url, body, ms) {
+    const c = new AbortController(), k = setTimeout(() => c.abort(), ms);
+    try {
+      const r = await fetch(url, { method: 'POST', body: JSON.stringify(body), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(k); }
+  }
+
+  // ทางตรง: ถามชีตของอาจารย์เลยด้วยบัตรผ่าน; คืน null = ใช้ทางนี้ไม่ได้ ให้ไปทางระบบกลาง
+  async function direct(action, q, ms = 15000) {
+    const p = info && info.pass;
+    if (!p || p.x * 1000 < Date.now() + 30000) return null;
+    const r = await post(p.u, { ...q, action, pass: { x: p.x, s: p.s } }, ms);
+    if (!r || ['auth', 'badrequest', 'error'].includes(r.code)) {
+      info.pass = null;
+      if (action === 'changePin' && r && r.code === 'error') throw new Error('unsure'); // อาจบันทึกไปแล้ว ให้ setPin เช็กก่อน
+      return null;
+    }
+    if (r.ok) return r.row ? { ok: true, data: { ...buildResult_(r.header, r.row, r.maxRow, columns_(r.header)), className: q.cls } } : { ok: true };
+    if (r.code === 'mustchange') return { ok: false, mustChange: true, msg: MSG.mustchange };
+    return { ok: false, msg: (MSG[r.code] || MSG.busy) + (r.code === 'bad' && r.left > 0 && r.left <= 2 ? ` (ลองได้อีก ${r.left} ครั้ง)` : '') };
+  }
+
+  async function lookup(cls, sid, pin) {
+    try { const r = await direct('lookup', { cls, sid, pin }); if (r) return r; } catch (e) {}
+    return call('lookup', { cls, sid, pin });
+  }
+
+  // ทางระบบกลาง ส่ง 1 ครั้ง
+  async function send(fn, q) {
+    const body = { ...q, action: 'web', fn, t: T };
+    if (window.google && google.script) {
+      return new Promise((ok, bad) => {
+        setTimeout(() => bad(new Error('timeout')), 40000);
+        google.script.run.withSuccessHandler(ok).withFailureHandler(bad).web(body);
+      });
+    }
+    return post(API, body, 40000);
+  }
+
+  // เน็ตสะดุดหรือระบบคนเยอะ ลองใหม่ให้เอง เว้นช่วงแบบสุ่ม ทั้งห้องจะได้ไม่กลับมาพร้อมกัน
+  async function call(fn, q, tries = 4) {
+    for (let i = 1; ; i++) {
+      try {
+        const r = await send(fn, q);
+        if (!r || (fn === 'info' && !r.off && !r.classes)) throw new Error('empty');
+        if (!r.retry || i >= Math.min(tries, 2)) return r;
+      } catch (e) {
+        if (i >= tries) throw e;
+      }
+      await wait(500 * 2 ** (i - 1) + Math.random() * 1000);
+    }
+  }
+
+  // ปุ่มระหว่างรอ บอกให้รู้ว่ายังทำงานอยู่ถ้านานกว่าปกติ
+  function busy(id, text) {
+    const b = $(id), was = b.textContent;
+    b.disabled = true; b.textContent = text;
+    const k = setTimeout(() => { b.textContent = 'ยังทำงานอยู่ รออีกนิด…'; }, 6000);
+    return () => { clearTimeout(k); b.disabled = false; b.textContent = was; };
+  }
+
+  // เปลี่ยน PIN ห้ามส่งซ้ำมั่วๆ: ถ้าคำตอบหายกลางทาง ลองเข้าด้วย PIN ใหม่ก่อนว่าบันทึกไปแล้วหรือยัง
+  async function setPin(newPin, show) {
+    const { cls, sid, secret: pin } = cred, q = { cls, sid, pin, newPin };
+    const once = async () => (await direct('changePin', q, 40000)) || call('pin', { ...q, show }, 1);
+    try { return await once(); } catch (e) {
+      await wait(1500);
+      const s = await lookup(cls, sid, newPin);
+      return s.ok ? s : once();
+    }
+  }
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  let info = null;
+  let cred = null;
+
+  // เรียกซ้ำได้ ข้อมูลใหม่มาทีหลังไม่ล้างสิ่งที่นักเรียนเลือกหรือพิมพ์ไว้
+  function renderInfo(d) {
+    if (d.off && info && !info.off && d.retry) return; // แค่ติดต่อชีตไม่ได้ชั่วคราว ใช้ของเดิมต่อ
+    info = d;
+    if ($('login').hidden || !$('first').hidden) return;
+    const shut = d.off ? d.msg : d.open ? '' : 'ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน';
+    $('subject').textContent = (!d.off && d.subject) || 'ระบบดูคะแนนนักเรียน';
+    $('notice').textContent = d.notice || '';
+    $('notice').hidden = !d.notice;
+    $('closed').textContent = shut;
+    $('closed').hidden = !shut;
+    $('form').hidden = !!shut;
+    $('reload').hidden = !shut || !!(d.off && !d.retry);
+    if (d.off) return;
+    const pick = $('cls').value || store.get('cls') || '';
+    const key = JSON.stringify(d.classes);
+    if ($('cls').dataset.k !== key) {
+      $('cls').dataset.k = key;
+      $('cls').innerHTML = (d.classes.length === 1 ? '' : '<option value="">เลือกห้อง</option>') +
+        d.classes.map(c => `<option${c === pick ? ' selected' : ''}>${esc(c)}</option>`).join('');
+    }
+  }
+
+  // เลือกห้องแล้ว ให้ระบบเตรียมคะแนนของห้องนั้นไว้ระหว่างที่นักเรียนพิมพ์รหัส ไม่สำเร็จก็ไม่เป็นไร
+  const warmed = {};
+  function warm() {
+    const cls = $('cls').value;
+    if (!cls || Date.now() - (warmed[cls] || 0) < 90000) return;
+    warmed[cls] = Date.now();
+    direct('warm', { cls }).catch(() => null).then(r => r || send('warm', { cls })).catch(() => {});
+  }
+
+  // ขึ้นหน้าจากของที่จำไว้ก่อน (ในเครื่องนี้หรือในระบบ) แล้วค่อยถามของจริงเบื้องหลัง
+  async function start() {
+    const saved = window.INFO || (() => { try { return JSON.parse(store.get('info_' + T)); } catch (e) { return null; } })();
+    try {
+      if (saved && saved.classes) renderInfo(saved);
+      else {
+        const quick = await call('info');
+        renderInfo(quick);
+        if (!quick.stale) { if (!quick.off) { store.set('info_' + T, JSON.stringify(quick)); warm(); } return; }
+      }
+      const cls = $('cls').value;
+      if (cls) warmed[cls] = Date.now();
+      const d = await call('info', { fresh: true, cls });
+      renderInfo(d);
+      if (!d.off) { store.set('info_' + T, JSON.stringify(d)); warm(); }
+      else if (!d.retry) store.set('info_' + T, '');
+    } catch (e) {
+      if (!info) renderInfo({ off: true, retry: true, msg: 'เชื่อมต่อไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่' });
+    }
+  }
+
+  function renderResult(d) {
+    const rows = d.scores.map(s => `<li><span class="lab">${esc(s.label)}</span>` +
+      (has(s.value)
+        ? `<span class="val">${esc(s.value)}${has(s.max) ? ` <small>/ ${esc(s.max)}</small>` : ''}</span>`
+        : `<span class="val none">ยังไม่มีคะแนน</span>`) + '</li>').join('');
+    const t = d.total;
+    const total = has(t.value)
+      ? `<span class="val">${esc(t.value)}${has(t.max) ? ` <small>/ ${esc(t.max)}</small>` : ''}</span>`
+      : `<span class="val none">ยังไม่มีคะแนน</span>`;
+    $('title').textContent = d.name || 'ดูคะแนน';
+    $('subject').textContent = [info && info.subject, d.className && String(d.className).replace(/-/g, '\u2060-\u2060')].filter(Boolean).join(' · ');
+    $('result').innerHTML = `<ul class="rows">${rows}</ul>
+    <div class="sum"><span>รวมตอนนี้</span>${total}</div>
+    ${has(d.grade) ? `<div class="sum"><span>เกรด</span><span class="val">${esc(d.grade)}</span></div>` : ''}
+    ${has(d.note) ? `<p class="note">ครูฝากบอก: ${esc(d.note)}</p>` : ''}
+    <div class="acts">
+      <button class="out" id="pwBtn" type="button">เปลี่ยน PIN</button>
+      <button class="out" id="out" type="button">ออก</button>
+    </div>
+    <section class="pwbox" id="pwBox" hidden>
+      <p>ครั้งหน้าให้ใช้ PIN ใหม่ อาจารย์มองเห็น PIN ในชีตได้ อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
+      <form id="pwForm" novalidate>
+        <div class="f"><label for="pw1">PIN ใหม่</label>
+          <input id="pw1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 4 ตัว"></div>
+        <div class="f"><label for="pw2">พิมพ์อีกครั้ง</label>
+          <input id="pw2" type="password" autocomplete="new-password" maxlength="30"></div>
+        <button class="go" id="pwGo" type="submit">บันทึก PIN ใหม่</button>
+        <p class="err" id="pwErr" role="alert"></p>
+      </form>
+      <p class="ok" id="pwOk" hidden></p>
+    </section>`;
+    $('login').hidden = true;
+    $('result').hidden = false;
+    $('out').addEventListener('click', logout);
+    $('pwBtn').addEventListener('click', () => { $('pwBox').hidden = !$('pwBox').hidden; if (!$('pwBox').hidden) $('pw1').focus(); });
+    $('pwForm').addEventListener('submit', savePassword);
+    window.scrollTo(0, 0);
+  }
+
+  async function savePassword(e) {
+    e.preventDefault();
+    const a = $('pw1').value, b = $('pw2').value;
+    if (a.length < 4) { $('pwErr').textContent = 'PIN ต้องยาวอย่างน้อย 4 ตัว'; return; }
+    if (a !== b) { $('pwErr').textContent = 'PIN 2 ช่องไม่ตรงกัน'; return; }
+    $('pwErr').textContent = '';
+    const done = busy('pwGo', 'กำลังบันทึก…');
+    try {
+      const r = await setPin(a, false);
+      if (r.ok) {
+        cred.secret = a;
+        $('pwForm').hidden = true;
+        $('pwOk').textContent = 'บันทึกแล้ว ครั้งหน้าเข้าด้วย PIN ใหม่';
+        $('pwOk').hidden = false;
+      } else { $('pwErr').textContent = r.msg; }
+    } catch (err) {
+      $('pwErr').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+    } finally { done(); }
+  }
+
+  $('first').addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = $('np1').value, b = $('np2').value;
+    if (a.length < 4) { $('npErr').textContent = 'PIN ต้องยาวอย่างน้อย 4 ตัว'; return; }
+    if (a !== b) { $('npErr').textContent = 'PIN 2 ช่องไม่ตรงกัน'; return; }
+    $('npErr').textContent = '';
+    const done = busy('npGo', 'กำลังบันทึก…');
+    try {
+      const r = await setPin(a, true);
+      if (!r.ok) { $('npErr').textContent = r.msg; return; }
+      cred.secret = a;
+      const s = r.data ? r : await lookup(cred.cls, cred.sid, a);
+      if (s.ok) { $('first').reset(); $('first').hidden = true; $('form').hidden = false; renderResult(s.data); }
+      else { $('npErr').textContent = s.msg; }
+    } catch (err) {
+      $('npErr').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+    } finally { done(); }
+  });
+
+  function logout() {
+    cred = null;
+    $('title').textContent = 'ดูคะแนน';
+    $('subject').textContent = (info && info.subject) || 'ระบบดูคะแนนนักเรียน';
+    $('first').hidden = true;
+    $('form').hidden = false;
+    $('result').hidden = true;
+    $('result').innerHTML = '';
+    $('pin').value = '';
+    $('sid').value = '';
+    $('err').textContent = '';
+    $('login').hidden = false;
+    if (info) renderInfo(info);
+    $('sid').focus();
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const cls = $('cls').value, sid = $('sid').value.trim(), pin = $('pin').value.trim();
+    if (!cls) { $('err').textContent = info ? 'เลือกห้องเรียนก่อน' : 'กำลังโหลดรายชื่อห้อง รอสักครู่'; return; }
+    if (!sid || !pin) { $('err').textContent = 'กรอกรหัสนักเรียนและ PIN ให้ครบ'; return; }
+    $('err').textContent = '';
+    const done = busy('go', 'กำลังค้นหา…');
+    try {
+      const r = await lookup(cls, sid, pin);
+      if (r.ok) { store.set('cls', cls); cred = { cls, sid, secret: pin }; renderResult(r.data); }
+      else if (r.mustChange) {
+        store.set('cls', cls); cred = { cls, sid, secret: pin };
+        $('form').hidden = true; $('first').hidden = false; $('np1').focus();
+      }
+      else if (r.retry) $('err').textContent = r.msg;
+      else { $('err').textContent = r.msg; $('pin').value = ''; $('pin').focus(); }
+    } catch (err) {
+      $('err').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+    } finally { done(); }
+  });
+  $('cls').addEventListener('change', warm);
+  $('reload').addEventListener('click', () => location.reload());
+
+  // แป้นตัวเลขบนมือถือพิมพ์ตัวอักษรไม่ได้ บางโรงเรียนใช้รหัสอย่าง s65001
+  if (matchMedia('(pointer:coarse)').matches) $('abc').hidden = false;
+  $('abc').addEventListener('click', () => { $('sid').inputMode = 'text'; $('abc').hidden = true; $('sid').focus(); });
+
+  if (window.DEMO_HINT) {
+    $('demo').hidden = false;
+    $('fillDemo').addEventListener('click', () => {
+      $('cls').value = window.DEMO_HINT.cls;
+      $('sid').value = window.DEMO_HINT.sid;
+      $('pin').value = window.DEMO_HINT.pin;
+      $('go').focus();
+    });
+  }
+
+  start();
+}
+</script>
+</body>
+</html>
