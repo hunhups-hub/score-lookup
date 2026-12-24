@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-tBDrKGTW++l0YaK/gc3m0yjkbnIHqS3tFKLcnJ9suqA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-bUllEkooCJkWTUbE3z/CT8ZEFZoBc+82hCaaP9loiyc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -194,12 +194,18 @@ function buildResult_(header, row, maxRow, c) {
 
   // ทางตรง: ถามชีตของอาจารย์เลยด้วยบัตรผ่าน; คืน null = ใช้ทางนี้ไม่ได้ ให้ไปทางระบบกลาง
   async function direct(action, q, ms = 15000) {
-    const p = info && info.pass;
+    let p = info && info.pass;
+    // เปิดหน้าทิ้งไว้จนบัตรหมดอายุ ขอใบใหม่ก่อน
+    if (p && p.x * 1000 < Date.now() + 30000 && action !== 'warm') {
+      const d = await send('info', {}).catch(() => null);
+      if (d && d.pass) info = d;
+      p = info.pass;
+    }
     if (!p || p.x * 1000 < Date.now() + 30000) return null;
     const r = await post(p.u, { ...q, action, pass: { x: p.x, s: p.s } }, ms);
-    if (!r || ['auth', 'badrequest', 'error'].includes(r.code)) {
+    if (r && r.code === 'error') throw new Error('busy'); // ชีตสะดุดหรือคนเยอะ ให้ queue ลองใหม่; ถ้าเป็นการตั้ง PIN อาจบันทึกไปแล้ว setPin จะเช็กก่อน
+    if (!r || ['auth', 'badrequest'].includes(r.code)) {
       info.pass = null;
-      if (action === 'changePin' && r && r.code === 'error') throw new Error('unsure'); // อาจบันทึกไปแล้ว ให้ setPin เช็กก่อน
       return null;
     }
     if (r.ok) return r.row ? { ok: true, data: { ...buildResult_(r.header, r.row, r.maxRow, columns_(r.header)), className: q.cls } } : { ok: true };
@@ -208,8 +214,24 @@ function buildResult_(header, row, maxRow, c) {
   }
 
   async function lookup(cls, sid, pin) {
-    try { const r = await direct('lookup', { cls, sid, pin }); if (r) return r; } catch (e) {}
-    return call('lookup', { cls, sid, pin });
+    const q = { cls, sid, pin };
+    return (await queue(() => direct('lookup', q, 20000), () => send('lookup', q))) || call('lookup', q);
+  }
+
+  // Google รับพร้อมกันได้จำกัด คนเข้าพร้อมกันมากๆ จะมีคำขอที่ถูกปฏิเสธ จึงต่อคิวถามซ้ำแบบเว้นช่วงสุ่ม
+  // ถามชีตเป็นหลัก ผ่านระบบกลางแค่ครั้งที่ 3 กับครั้งสุดท้าย (เผื่อทางตรงใช้ไม่ได้จริง) จะได้ไม่ไปแย่งอาจารย์คนอื่น
+  async function queue(ask, backup, tries = 10) {
+    for (let i = 1; ; i++) {
+      const last = i >= tries;
+      try {
+        const r = await (i === 3 || last ? backup() : ask());
+        if (!r || !r.retry || last) return r;
+      } catch (e) {
+        if (last) throw e;
+      }
+      if (i > 2) document.querySelectorAll('button.go:disabled').forEach(b => { b.textContent = 'คนเข้าเยอะ กำลังต่อคิวให้…'; });
+      await wait(Math.min(1000 * 2 ** (i - 1), 10000) * (0.5 + Math.random()));
+    }
   }
 
   // ทางระบบกลาง ส่ง 1 ครั้ง
@@ -250,6 +272,11 @@ function buildResult_(header, row, maxRow, c) {
   async function setPin(newPin, show) {
     const { cls, sid, secret: pin } = cred, q = { cls, sid, pin, newPin };
     const once = async () => (await direct('changePin', q, 40000)) || call('pin', { ...q, show }, 1);
+    // ตัวเชื่อมรุ่นใหม่จำคำขอเดิมได้ ส่งซ้ำแล้วไม่บันทึกซ้ำ
+    if (info && info.direct === 2) {
+      const r = await queue(() => direct('changePin', q, 40000), () => send('pin', { ...q, show }));
+      if (r) return r;
+    }
     try { return await once(); } catch (e) {
       await wait(1500);
       const s = await lookup(cls, sid, newPin);
@@ -290,7 +317,7 @@ function buildResult_(header, row, maxRow, c) {
   const warmed = {};
   function warm() {
     const cls = $('cls').value;
-    if (!cls || Date.now() - (warmed[cls] || 0) < 90000) return;
+    if (!cls || info && info.crowd || Date.now() - (warmed[cls] || 0) < 90000) return;
     warmed[cls] = Date.now();
     direct('warm', { cls }).catch(() => null).then(r => r || send('warm', { cls })).catch(() => {});
   }
