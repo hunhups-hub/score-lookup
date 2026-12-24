@@ -273,13 +273,12 @@ export class Teacher extends DurableObject {
     const cls = String(q.cls || ''), sid = String(q.sid || ''), pin = String(q.pin || ''), newPin = String(q.newPin || '');
     if (newPin.length < PIN_MIN || newPin.length > PIN_MAX || /^\s|\s$|^[=+\-@']|[\u0000-\u001f]/.test(newPin)) return { ok: false, code: 'badpin' };
     const k = this.key(cls, sid), had = this.jobs.get(k);
-    if (had && had.o === norm(pin) && had.n === newPin) { // คำขอเดิมส่งซ้ำ
-      const a = await this.attempt(cls, sid, newPin);
-      return a.ok ? a.answer : { ok: false, code: a.code, left: a.left };
-    }
-    if (had && !had.done) await this.flush();
-    const a = await this.attempt(cls, sid, pin);
+    const sent = () => { const j = this.jobs.get(k); return !!j && j.o === norm(pin) && j.n === newPin; }; // คำขอเดิมส่งซ้ำ
+    if (!sent() && had && !had.done) await this.flush();
+    let a = await this.attempt(cls, sid, sent() ? newPin : pin);
+    if (a.code === 'bad' && sent()) a = await this.attempt(cls, sid, newPin); // คำขอแรกเพิ่งเสร็จระหว่างที่รอชีต
     if (!a.ok) return { ok: false, code: a.code, left: a.left };
+    if (sent()) return a.answer;
     if (norm(newPin) === DEFAULT_PIN) return { ok: false, code: 'defaultpin' };
     if (norm(newPin) === a.pin) return { ok: false, code: 'samepin' };
     const now = this.jobs.get(k);
