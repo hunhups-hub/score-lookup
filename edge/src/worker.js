@@ -7,6 +7,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 const MAX_FAILS = 5, PIN_MIN = 4, PIN_MAX = 30, DEFAULT_PIN = '0';
 const LOCK_STEPS = [[20, 21600], [10, 3600], [0, 600]]; // ผิดสะสมใน 6 ชั่วโมง -> ล็อกกี่วินาที เหมือนในตัวเชื่อม
+const SUM = 21600000;  // จำรหัสที่ใส่ PIN ผิดไว้ 6 ชั่วโมง แล้วลบ
 const HOLD = 60000;   // ข้อมูลห้องเก่ากว่านี้ต้องอ่านใหม่ก่อนตอบ
 const RENEW = 20000;  // เก่ากว่านี้ตอบไปก่อนแล้วอ่านใหม่เบื้องหลัง
 const DOUBT = 3000;   // เข้าไม่ได้ และข้อมูลเก่ากว่านี้ อ่านใหม่ก่อนบอกว่าผิด
@@ -241,8 +242,8 @@ export class Teacher extends DurableObject {
     }
     const n = (f && f.till > now ? f.n : 0) + 1, sum = (f && f.sumtill > now ? f.sum : 0) + 1;
     const step = LOCK_STEPS.find(s => sum >= s[0])[1];
-    if (Math.random() < 0.01) this.sql.exec('DELETE FROM fails WHERE sumtill < ?', now);
-    this.sql.exec('INSERT OR REPLACE INTO fails (k, n, sum, till, sumtill, p) VALUES (?, ?, ?, ?, ?, ?)', k, n, sum, now + step * 1000, now + 21600000, a.p);
+    this.sql.exec('INSERT OR REPLACE INTO fails (k, n, sum, till, sumtill, p) VALUES (?, ?, ?, ?, ?, ?)', k, n, sum, now + step * 1000, now + SUM, a.p);
+    this.later(this.tidy());
     return { ok: false, code: 'bad', left: MAX_FAILS - n };
   }
   // PIN ในชีตเปลี่ยนไปจากตอนที่ใส่ผิด = อาจารย์แก้ให้แล้ว เริ่มนับใหม่
@@ -307,14 +308,22 @@ export class Teacher extends DurableObject {
         if (left) throw new Error('เหลือ PIN ' + left);
       }
       this.tries = 0;
-      await this.ctx.storage.deleteAlarm();
+      await this.tidy(true);
     } catch (e) {
       for (const [k, j] of this.jobs) if (!j.done && Date.now() - j.t > JOB_LIFE) { this.jobs.delete(k); this.sql.exec('DELETE FROM jobs WHERE k = ?', k); }
       await this.ctx.storage.setAlarm(Date.now() + Math.min(5000 * 2 ** this.tries++, 600000));
       throw e;
     }
   }
+  // ตั้งปลุกไว้ลบรหัสที่ใส่ผิดเมื่อครบเวลา (มี PIN รอเขียนอยู่ ปลุกของ PIN มาก่อน)
+  async tidy(done) {
+    if (!done && await this.ctx.storage.getAlarm()) return;
+    const { t } = this.sql.exec('SELECT MIN(sumtill) AS t FROM fails').one();
+    await (t ? this.ctx.storage.setAlarm(t + 1000) : this.ctx.storage.deleteAlarm());
+  }
   async alarm() {
+    this.sql.exec('DELETE FROM fails WHERE sumtill < ?', Date.now());
     if ([...this.jobs.values()].some(j => !j.done)) await this.flush().catch(e => console.warn('alarm ' + e));
+    else await this.tidy(true);
   }
 }
