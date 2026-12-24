@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-1ez1sJT53GEDg9ZKZnmjYWoS6PM+irL4iD8iUEAfPKg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-kApwxEFODIdAKafBodK6Duwk0d6+pKpOLEAxtubClWU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -13,6 +13,7 @@
 <meta property="og:title" content="ดูคะแนน">
 <meta property="og:description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
 <meta property="og:image" content="https://baoraeng.onrender.com/og.jpg?v=2">
+<link rel="preconnect" href="https://baoraeng-score.baoraeng.workers.dev" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,6 +180,7 @@ function buildResult_(header, row, maxRow, c) {
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const has = v => v !== '' && v != null;
   const API = 'https://script.google.com/macros/s/AKfycbzxnl1oKWQaAu2I0sXpSl0ldWbvndXlJnNcmoyVdc5qgnX_VNiyrHi9030l70emcfhI/exec';
+  const EDGE = 'https://baoraeng-score.baoraeng.workers.dev'; // ทางด่วนบน Cloudflare; ว่าง = ปิด (web.py ใส่ในกฎความปลอดภัยของหน้าให้เอง)
   const T = window.TEACHER || '';
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -192,13 +194,35 @@ function buildResult_(header, row, maxRow, c) {
     } finally { clearTimeout(k); }
   }
 
+  // ทางด่วน: ตอบจากความจำของ Cloudflare ในไม่กี่สิบมิลลิวินาที; คืน null = ใช้ไม่ได้ ให้ไปทาง Google
+  let edgeOff = !EDGE || !!(window.google && google.script);
+  async function edge(fn, q, ms) {
+    if (edgeOff || fn !== 'info' && !(info && info.edge)) return null;
+    try {
+      const r = await post(EDGE, { ...q, fn, t: T }, ms);
+      if (r && !r.nope) return r;
+      if (info) info.edge = false;
+    } catch (e) { edgeOff = true; } // ติดต่อไม่ได้ เลิกใช้จนกว่าจะเปิดหน้าใหม่
+    return null;
+  }
+  // ถามทางด่วนก่อน ถ้าช้าผิดปกติเริ่มถาม Google คู่กันไป ใครมาก่อนใช้อันนั้น
+  function askInfo(q) {
+    if (edgeOff) return call('info', q);
+    return new Promise((ok, bad) => {
+      let left = 1, asked = false;
+      const google = () => { if (!asked) { asked = true; left++; call('info', q).then(ok, e => { if (!--left) bad(e); }); } };
+      const k = setTimeout(google, 2500);
+      edge('info', q, 15000).then(r => { clearTimeout(k); if (r) return ok(r); google(); if (!--left) bad(new Error('edge')); });
+    });
+  }
+
   // ทางตรง: ถามชีตของอาจารย์เลยด้วยบัตรผ่าน; คืน null = ใช้ทางนี้ไม่ได้ ให้ไปทางระบบกลาง
   async function direct(action, q, ms = 15000) {
     let p = info && info.pass;
     // เปิดหน้าทิ้งไว้จนบัตรหมดอายุ ขอใบใหม่ก่อน
     if (p && p.x * 1000 < Date.now() + 30000 && action !== 'warm') {
       const d = await send('info', {}).catch(() => null);
-      if (d && d.pass) info = d;
+      if (d && d.pass) info = { ...d, edge: info.edge };
       p = info.pass;
     }
     if (!p || p.x * 1000 < Date.now() + 30000) return null;
@@ -208,14 +232,17 @@ function buildResult_(header, row, maxRow, c) {
       info.pass = null;
       return null;
     }
-    if (r.ok) return r.row ? { ok: true, data: { ...buildResult_(r.header, r.row, r.maxRow, columns_(r.header)), className: q.cls } } : { ok: true };
+    return shape(r, q.cls);
+  }
+  function shape(r, cls) {
+    if (r.ok) return r.row ? { ok: true, data: { ...buildResult_(r.header, r.row, r.maxRow, columns_(r.header)), className: cls } } : { ok: true };
     if (r.code === 'mustchange') return { ok: false, mustChange: true, msg: MSG.mustchange };
     return { ok: false, msg: (MSG[r.code] || MSG.busy) + (r.code === 'bad' && r.left > 0 && r.left <= 2 ? ` (ลองได้อีก ${r.left} ครั้ง)` : '') };
   }
 
   async function lookup(cls, sid, pin) {
-    const q = { cls, sid, pin };
-    return (await queue(() => direct('lookup', q, 20000), () => send('lookup', q))) || call('lookup', q);
+    const q = { cls, sid, pin }, r = await edge('lookup', q, 8000);
+    return r ? shape(r, cls) : (await queue(() => direct('lookup', q, 20000), () => send('lookup', q))) || call('lookup', q);
   }
 
   // ถามล่วงหน้าตั้งแต่พิมพ์ PIN เสร็จ พอกดปุ่มคำตอบก็มาถึงแล้วหรือใกล้ถึง ยังไม่แสดงอะไรจนกว่าจะกด
@@ -297,6 +324,8 @@ function buildResult_(header, row, maxRow, c) {
   // เปลี่ยน PIN ห้ามส่งซ้ำมั่วๆ: ถ้าคำตอบหายกลางทาง ลองเข้าด้วย PIN ใหม่ก่อนว่าบันทึกไปแล้วหรือยัง
   async function setPin(newPin, show) {
     const { cls, sid, secret: pin } = cred, q = { cls, sid, pin, newPin };
+    const fast = await edge('pin', q, 8000); // คำตอบหายแล้วส่งซ้ำทาง Google ได้ ชีตจำคำขอเดิมไว้
+    if (fast) return shape(fast, cls);
     const once = async () => (await direct('changePin', q, 40000)) || call('pin', { ...q, show }, 1);
     // ตัวเชื่อมรุ่นใหม่จำคำขอเดิมได้ ส่งซ้ำแล้วไม่บันทึกซ้ำ
     if (info && info.direct === 2) {
@@ -345,7 +374,7 @@ function buildResult_(header, row, maxRow, c) {
     const cls = $('cls').value;
     if (!cls || info && info.crowd || Date.now() - (warmed[cls] || 0) < 90000) return;
     warmed[cls] = Date.now();
-    direct('warm', { cls }).catch(() => null).then(r => r || send('warm', { cls })).catch(() => {});
+    edge('warm', { cls }, 8000).then(r => r || direct('warm', { cls })).catch(() => null).then(r => r || send('warm', { cls })).catch(() => {});
   }
 
   // ขึ้นหน้าจากของที่จำไว้ก่อน (ในเครื่องนี้หรือในระบบ) แล้วค่อยถามของจริงเบื้องหลัง
@@ -354,13 +383,13 @@ function buildResult_(header, row, maxRow, c) {
     try {
       if (saved && saved.classes) renderInfo(saved);
       else {
-        const quick = await call('info');
+        const quick = await askInfo({});
         renderInfo(quick);
         if (!quick.stale) { if (!quick.off) { store.set('info_' + T, JSON.stringify(quick)); warm(); } return; }
       }
       const cls = $('cls').value;
       if (cls) warmed[cls] = Date.now();
-      const d = await call('info', { fresh: true, cls });
+      const d = await askInfo({ fresh: true, cls });
       renderInfo(d);
       if (!d.off) { store.set('info_' + T, JSON.stringify(d)); warm(); }
       else if (!d.retry) store.set('info_' + T, '');
