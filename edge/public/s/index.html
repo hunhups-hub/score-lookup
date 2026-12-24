@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-4dveYfTdYeEyxYvnS7u8kAVFPJI7rFnW5cJf5WSpDg0=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-FslahBADkNMWDodMTuDbmoHFIOcOoBQtPb5aVVn1JVw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-i+lA6ikSPCIbdYsX8/mCMubcLhCnQ0I7ZgcrYuV8wRA=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-FslahBADkNMWDodMTuDbmoHFIOcOoBQtPb5aVVn1JVw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -83,6 +83,7 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--ring);outl
 [data-deco=chalk] .rows li{border-bottom-style:dashed}
 [data-deco=pixel] :is(select,input,.go,.out){border:3px solid var(--ink)}[data-deco=pixel] .go{box-shadow:0 6px 0 var(--ink);margin-bottom:6px}[data-deco=pixel] .go:active{box-shadow:0 2px 0 var(--ink);translate:0 4px}
 [data-deco=thai] main{border-top:5px double var(--ring)}[data-deco=thai] .go{box-shadow:inset 0 0 0 3px var(--btn),inset 0 0 0 4px #e3bd6d}[data-deco=thai] .sum{border-top:4px double var(--ring)}
+[data-deco=retro] header h1{font-size:26px;line-height:1.6}
 </style>
 <script>{const f=document.getElementById('fonts'),on=()=>{f.media='all'};if(f.sheet)on();else f.addEventListener('load',on)}
 window.TEACHER = (/^[\w-]{1,40}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0];
@@ -157,7 +158,26 @@ function buildResult_(header, row, maxRow, c) {
     space: 'main=#1d1450; btn=#6d4be0; paper=#14113a; field=#1d1950; ink=#f0edff; line=#ffc46b; note=#ff9db0; page=#171043; round=18; font=kanit; top=space; end=space-end; back=space-back',
     sakura: 'main=#f8cbd9; btn=#b0416a; paper=#fffafb; ink=#4a1d31; line=#c9557f; page=#fbe3ea; round=22; font=mali; top=sakura; end=sakura-end; back=sakura-back',
     thai: 'main=#5a1020; btn=#7a1a2e; paper=#fffaf0; ink=#2c1512; line=#a87630; page=#2d060e; round=4; font=charm; deco=thai; top=thai; end=thai-end; back=thai-back',
-    pixel: 'main=#33295f; btn=#6a4bd6; paper=#fff7ec; ink=#2b2a4b; line=#b06f00; page=#3d3a8c; round=0; font=chakra; deco=pixel; top=pixel; end=pixel-end; back=pixel-back'
+    pixel: 'main=#33295f; btn=#6a4bd6; paper=#fff7ec; ink=#2b2a4b; line=#b06f00; page=#3d3a8c; round=0; font=chakra; deco=pixel; top=pixel; end=pixel-end; back=pixel-back',
+    ocean: 'main=#0b4d6b; btn=#0a6f8f; paper=#f3fbfc; ink=#0c2b3a; line=#d67a45; page=#0b4a66; round=18; top=ocean; end=ocean-end; back=ocean-back',
+    mist: 'main=#e4ecea; btn=#2f5d62; paper=#fbfdfc; ink=#1f3336; line=#7d9159; page=#dde8e6; round=12; top=mist; end=mist-end; back=mist-back',
+    sunset: 'main=#472146; btn=#c2522f; paper=#fff8f1; ink=#3a1f2e; line=#e0883c; page=#472146; round=16; font=pridi; top=sunset; end=sunset-end; back=sunset-back',
+    city: 'main=#14143a; btn=#ff7a59; paper=#10152e; field=#171d3d; ink=#eef0ff; line=#ffb45e; note=#ff9db0; page=#0d0e2a; round=10; font=kanit; top=city; end=city-end; back=city-back',
+    lantern: 'main=#1a1538; btn=#f0a03c; paper=#1b1640; field=#241d50; ink=#fff3e2; line=#f0a03c; note=#ffa7a0; page=#0a0b28; round=20; font=trirong; top=lantern; end=lantern-end; back=lantern-back',
+    library: 'main=#2f1c12; btn=#7a3b1d; paper=#fdf8ee; ink=#2b1a10; line=#b5893a; page=#22130b; round=6; font=trirong; top=library; end=library-end; back=library-back',
+    notebook: 'main=#fbf4df; btn=#2f59b8; paper=#fffdf7; ink=#1f2a4a; line=#d8485a; page=#fbf4df; round=12; font=itim; top=notebook; end=notebook-end; back=notebook-back',
+    lab: 'main=#e6f3f4; btn=#0d7c86; paper=#ffffff; ink=#12323c; line=#f0913a; page=#d6edef; round=16; font=mitr; top=lab; end=lab-end; back=lab-back',
+    geometry: 'main=#1c2b4f; btn=#c9472f; paper=#fffaf1; ink=#1c2b4f; line=#c98a1f; page=#1c2b4f; round=2; font=kodchasan; top=geometry; end=geometry-end; back=geometry-back',
+    circuit: 'main=#071c1c; btn=#17c3a2; paper=#0a2326; field=#0e2d31; ink=#e6fffa; line=#e0b450; note=#ff9d9d; page=#051a1f; round=6; font=chakra; top=circuit; end=circuit-end; back=circuit-back',
+    music: 'main=#14161f; btn=#8a6420; paper=#fdfbf6; ink=#17161f; line=#c79a3e; page=#14161f; round=8; font=trirong; top=music; end=music-end; back=music-back',
+    sport: 'main=#963822; btn=#b5452c; paper=#fffaf5; ink=#2b1712; line=#1f6b45; page=#2f7a48; round=10; font=kanit; top=sport; end=sport-end; back=sport-back',
+    watercolor: 'main=#f3f0fa; btn=#5468b0; paper=#fffdfb; ink=#2c3150; line=#e08a7a; page=#f3f0fa; round=20; font=kodchasan; top=watercolor; end=watercolor-end; back=watercolor-back',
+    ink: 'main=#f1ebdd; btn=#a4262c; paper=#fcf9f1; ink=#1c1a17; line=#a4262c; page=#ece5d4; round=2; font=charm; top=ink; end=ink-end; back=ink-back',
+    wave: 'main=#163a63; btn=#1d4e89; paper=#fbf6ea; ink=#14263b; line=#c63d2f; page=#efdcb4; round=6; font=trirong; top=wave; end=wave-end; back=wave-back',
+    retro: 'main=#f6e4bd; btn=#b9431f; paper=#fdf3df; ink=#3a2117; line=#2a8a83; page=#f6e4bd; round=24; font=chonburi; deco=retro; top=retro; end=retro-end; back=retro-back',
+    artdeco: 'main=#0d2f33; btn=#0f4a4f; paper=#fbf7ee; ink=#14292b; line=#b98b3a; page=#0d2f33; round=0; font=trirong; top=artdeco; end=artdeco-end; back=artdeco-back',
+    cats: 'main=#ffe3cf; btn=#b9532c; paper=#fffaf5; ink=#4a2c20; line=#e39a5b; page=#ffdcc2; round=26; font=itim; top=cats; end=cats-end; back=cats-back',
+    map: 'main=#e9d6ae; btn=#7b3f1d; paper=#fbf3e0; ink=#3b2a18; line=#9b5a2a; page=#dcc08c; round=3; font=charm; top=map; end=map-end; back=map-back'
   };
   const FONTS = { mali: 'Mali:wght@400;600', kodchasan: 'Kodchasan:wght@400;600', chakra: 'Chakra+Petch:wght@400;600', charm: 'Charm:wght@400;700', trirong: 'Trirong:wght@400;500', kanit: 'Kanit:wght@300;400', itim: 'Itim', sriracha: 'Sriracha', pridi: 'Pridi:wght@300;400', mitr: 'Mitr:wght@300;400', chonburi: 'Chonburi' };
   const IMG = '/img/look/';
