@@ -10,7 +10,7 @@ const LOCK_STEPS = [[20, 21600], [10, 3600], [0, 600]]; // ผิดสะสม
 const HOLD = 60000;   // ข้อมูลห้องเก่ากว่านี้ต้องอ่านใหม่ก่อนตอบ
 const RENEW = 20000;  // เก่ากว่านี้ตอบไปก่อนแล้วอ่านใหม่เบื้องหลัง
 const DOUBT = 3000;   // เข้าไม่ได้ และข้อมูลเก่ากว่านี้ อ่านใหม่ก่อนบอกว่าผิด
-const STATUS = 300000; // ถามสถานะลูกค้าจากระบบกลางอย่างน้อยทุก 5 นาที
+const STATUS = 300000; // เช็กสถานะลูกค้ากับระบบกลางทุก 5 นาทีที่มีคนใช้ (เบื้องหลัง ไม่มีใครต้องรอ)
 const NOEDGE = 3600000;
 const JOB_LIFE = 7 * 86400000;
 
@@ -31,7 +31,7 @@ export default {
     const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: head });
     const path = new URL(req.url).pathname;
     try {
-      if (req.method === 'GET' && path === '/key') return say(await env.VAULT.get(env.VAULT.idFromName('v')).key());
+      if (req.method === 'GET' && path === '/key') return say(await vault(env).key());
       if (req.method !== 'POST' || path !== '/' || req.headers.get('origin') !== env.ORIGIN) return say({ nope: true }, 404);
       if (Number(req.headers.get('content-length') || 0) > 2000) return say({ nope: true }, 413);
       const text = await req.text();
@@ -45,7 +45,8 @@ export default {
   }
 };
 
-// กุญแจ RSA คู่เดียวของทั้งระบบ
+// กุญแจ RSA คู่เดียวของทั้งระบบ อยู่ใกล้ตัวที่ใช้มัน
+const vault = env => env.VAULT.get(env.VAULT.idFromName('v2'), { locationHint: 'apac-se' });
 export class Vault extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -115,30 +116,40 @@ export class Teacher extends DurableObject {
   async pull_() {
     const d = await post(this.env.SERVER, { action: 'web', fn: 'info', t: this.t, fresh: true }, 20000);
     if (!d || d.off && d.retry || !d.off && !d.classes) throw new Error('info');
-    const at = Date.now();
-    this.setInfo(d.off ? { off: true, msg: d.msg, at, srv: at }
-      : { subject: d.subject, open: d.open, notice: d.notice, classes: d.classes, direct: d.direct, pass: d.pass, at, srv: at });
-    if (d.off) this.rooms.clear();
-  }
-  needPull() {
-    const i = this.info, now = Date.now();
-    return !i || now - i.srv > STATUS || !i.off && (!i.pass || i.pass.x * 1000 < now + 120000);
+    const at = Date.now(), i = this.info;
+    if (d.off) {
+      this.rooms.clear();
+      return this.setInfo({ off: true, msg: d.msg, at, srv: at });
+    }
+    // เคยอ่านจากชีตเองแล้ว เอาแค่บัตรผ่านกับสถานะ เพราะคำตอบนี้อาจเก่ากว่าที่อ่านเอง
+    const own = i && !i.off && !this.off() ? i : { subject: d.subject, open: d.open, notice: d.notice, classes: d.classes, at };
+    this.setInfo({ ...own, direct: d.direct, pass: d.pass, srv: at });
   }
 
+  // บัตรผ่านใบเก่ายังใช้อ่านชีตได้ เพราะชีตดูลายเซ็นของเราที่มีเวลากำกับ คนแรกของวันจึงไม่ต้องรอขอบัตรใหม่
   async call(d) {
-    if (this.needPull()) await this.pull();
-    const p = this.info.pass;
-    if (this.info.off || !p || !p.u.startsWith(this.env.SHEETS)) throw new Nope();
-    const text = JSON.stringify(d);
-    const sig = await this.env.VAULT.get(this.env.VAULT.idFromName('v')).sign(`edge\n${p.x}\n${p.s}\n${text}`);
-    const r = await post(p.u, { action: 'edge', pass: { x: p.x, s: p.s }, d: text, sig }, 40000);
-    if (r && (r.code === 'auth' || r.code === 'badrequest')) { // ตัวเชื่อมรุ่นเก่า ใช้ทาง Google ไปก่อน
+    if (!this.info.pass) await this.pull();
+    else if (Date.now() - this.info.srv > STATUS) this.later(this.pull());
+    let r = await this.send(d);
+    if (!r) { await this.pull(); r = await this.send(d); } // อาจารย์อาจเพิ่งเปิดใช้งานใหม่ บัตรเดิมใช้ไม่ได้แล้ว
+    if (!r) { // ตัวเชื่อมรุ่นเก่า ใช้ทาง Google ไปก่อน
       this.noedge = Date.now() + NOEDGE;
       this.write('noedge', this.noedge);
       throw new Nope();
     }
-    if (!r || !r.ok) throw new Error('sheet ' + (r && r.code));
+    if (!r.ok) throw new Error('sheet ' + r.code);
     return r;
+  }
+  // null = ชีตไม่รับ
+  async send(d) {
+    const p = this.info.pass, t0 = Date.now();
+    if (this.info.off) throw new Nope();
+    if (!p || !p.u.startsWith(this.env.SHEETS)) return null;
+    const text = JSON.stringify({ ...d, at: t0 }), sig = await vault(this.env).sign(`edge\n${p.x}\n${p.s}\n${text}`), t1 = Date.now();
+    const r = await post(p.u, { action: 'edge', pass: { x: p.x, s: p.s }, d: text, sig }, 40000);
+    console.log(`${d.pins ? 'pins' : 'read'}: sign ${t1 - t0} ms, sheet ${Date.now() - t1} ms`);
+    if (!r) throw new Error('sheet empty');
+    return r.code === 'auth' || r.code === 'badrequest' ? null : r;
   }
 
   // อ่านชีต: ทั้งห้องกดพร้อมกันก็ไปอ่านครั้งเดียว
