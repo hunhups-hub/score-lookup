@@ -3,6 +3,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // ไฟล์นิ่ง: คลิปสอนของเว็บ และหน้านักเรียนสำรอง ส่งได้ไม่จำกัดและไม่นับโควตาคำขอต่อวัน
+  "assets": { "directory": "./public" },
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }, // ไม่เก็บประวัติการเรียกรายคน (มี IP ของนักเรียน) เก็บแค่ข้อความที่โค้ดเขียนเอง
   "durable_objects": { "bindings": [
     { "name": "TEACHER", "class_name": "Teacher" },
