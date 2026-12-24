@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-bUllEkooCJkWTUbE3z/CT8ZEFZoBc+82hCaaP9loiyc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-1ez1sJT53GEDg9ZKZnmjYWoS6PM+irL4iD8iUEAfPKg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -218,6 +218,32 @@ function buildResult_(header, row, maxRow, c) {
     return (await queue(() => direct('lookup', q, 20000), () => send('lookup', q))) || call('lookup', q);
   }
 
+  // ถามล่วงหน้าตั้งแต่พิมพ์ PIN เสร็จ พอกดปุ่มคำตอบก็มาถึงแล้วหรือใกล้ถึง ยังไม่แสดงอะไรจนกว่าจะกด
+  // รู้ว่าพิมพ์เสร็จจาก: ออกจากช่อง PIN, PIN เริ่มต้น 0000, หรือยาวเท่าครั้งก่อนของรหัสนี้ในเครื่องนี้ (จำแค่ความยาว ไม่จำ PIN)
+  // PIN ผิดนับเหมือนกดปุ่ม 1 ครั้ง จึงไม่เดาระหว่างพิมพ์ ไม่ถามซ้ำชุดเดิม และหยุดเมื่อผิด 1 ครั้ง
+  let ahead = null, asked = '', aheadOff = false;
+  const mark = sid => { let h = 7; for (const c of T + sid) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
+  const pinLen = sid => { const [m, n] = (store.get('pl') || '').split(':'); return Number(m) === mark(sid) ? Number(n) : 0; };
+  const keepLen = (sid, pin) => store.set('pl', mark(sid) + ':' + pin.length);
+  function early() {
+    const cls = $('cls').value, sid = $('sid').value.trim(), pin = $('pin').value.trim(), k = JSON.stringify([cls, sid, pin]);
+    if (aheadOff || !info || info.off || !cls || !sid || pin.length < 4 || $('go').disabled || k === asked) return;
+    asked = k;
+    const p = lookup(cls, sid, pin);
+    ahead = { k, p, at: Date.now() };
+    p.then(r => { if (r && !r.ok && !r.mustChange) aheadOff = true; }, () => {});
+  }
+  // ใช้คำตอบที่ถามไว้ล่วงหน้าถ้าเป็นชุดเดียวกันและยังใหม่
+  async function answer(cls, sid, pin) {
+    const a = ahead, k = JSON.stringify([cls, sid, pin]);
+    ahead = null; asked = k;
+    if (a && a.k === k && Date.now() - a.at < 30000) {
+      const r = await a.p.catch(() => null);
+      if (r && !r.retry) return r;
+    }
+    return lookup(cls, sid, pin);
+  }
+
   // Google รับพร้อมกันได้จำกัด คนเข้าพร้อมกันมากๆ จะมีคำขอที่ถูกปฏิเสธ จึงต่อคิวถามซ้ำแบบเว้นช่วงสุ่ม
   // ถามชีตเป็นหลัก ผ่านระบบกลางแค่ครั้งที่ 3 กับครั้งสุดท้าย (เผื่อทางตรงใช้ไม่ได้จริง) จะได้ไม่ไปแย่งอาจารย์คนอื่น
   async function queue(ask, backup, tries = 10) {
@@ -287,7 +313,7 @@ function buildResult_(header, row, maxRow, c) {
     get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
   };
-  let info = null;
+  let info = null, started = null;
   let cred = null;
 
   // เรียกซ้ำได้ ข้อมูลใหม่มาทีหลังไม่ล้างสิ่งที่นักเรียนเลือกหรือพิมพ์ไว้
@@ -392,7 +418,7 @@ function buildResult_(header, row, maxRow, c) {
     try {
       const r = await setPin(a, false);
       if (r.ok) {
-        cred.secret = a;
+        cred.secret = a; keepLen(cred.sid, a);
         $('pwForm').hidden = true;
         $('pwOk').textContent = 'บันทึกแล้ว ครั้งหน้าเข้าด้วย PIN ใหม่';
         $('pwOk').hidden = false;
@@ -412,7 +438,7 @@ function buildResult_(header, row, maxRow, c) {
     try {
       const r = await setPin(a, true);
       if (!r.ok) { $('npErr').textContent = r.msg; return; }
-      cred.secret = a;
+      cred.secret = a; keepLen(cred.sid, a);
       const s = r.data ? r : await lookup(cred.cls, cred.sid, a);
       if (s.ok) { $('first').reset(); $('first').hidden = true; $('form').hidden = false; renderResult(s.data); }
       else { $('npErr').textContent = s.msg; }
@@ -431,6 +457,7 @@ function buildResult_(header, row, maxRow, c) {
     $('result').innerHTML = '';
     $('pin').value = '';
     $('sid').value = '';
+    ahead = null; asked = ''; aheadOff = false;
     $('err').textContent = '';
     $('login').hidden = false;
     if (info) renderInfo(info);
@@ -439,14 +466,18 @@ function buildResult_(header, row, maxRow, c) {
 
   $('form').addEventListener('submit', async e => {
     e.preventDefault();
-    const cls = $('cls').value, sid = $('sid').value.trim(), pin = $('pin').value.trim();
-    if (!cls) { $('err').textContent = info ? 'เลือกห้องเรียนก่อน' : 'กำลังโหลดรายชื่อห้อง รอสักครู่'; return; }
+    const sid = $('sid').value.trim(), pin = $('pin').value.trim();
     if (!sid || !pin) { $('err').textContent = 'กรอกรหัสนักเรียนและ PIN ให้ครบ'; return; }
     $('err').textContent = '';
     const done = busy('go', 'กำลังค้นหา…');
     try {
-      const r = await lookup(cls, sid, pin);
-      if (r.ok) { store.set('cls', cls); cred = { cls, sid, secret: pin }; renderResult(r.data); }
+      // กดก่อนรายชื่อห้องมาถึง รอให้แล้วไปต่อเอง ไม่ต้องกดใหม่
+      if (!info) await started;
+      const cls = $('cls').value;
+      if (info && info.off || $('form').hidden) return;
+      if (!cls) { $('err').textContent = 'เลือกห้องเรียนก่อน'; return; }
+      const r = await answer(cls, sid, pin);
+      if (r.ok) { keepLen(sid, pin); store.set('cls', cls); cred = { cls, sid, secret: pin }; renderResult(r.data); }
       else if (r.mustChange) {
         store.set('cls', cls); cred = { cls, sid, secret: pin };
         $('form').hidden = true; $('first').hidden = false; $('np1').focus();
@@ -458,6 +489,11 @@ function buildResult_(header, row, maxRow, c) {
     } finally { done(); }
   });
   $('cls').addEventListener('change', warm);
+  $('pin').addEventListener('change', early);
+  $('pin').addEventListener('input', () => {
+    const v = $('pin').value.trim();
+    if (v === '0000' || v.length >= 4 && v.length === pinLen($('sid').value.trim())) early();
+  });
   $('reload').addEventListener('click', () => location.reload());
 
   // แป้นตัวเลขบนมือถือพิมพ์ตัวอักษรไม่ได้ บางโรงเรียนใช้รหัสอย่าง s65001
@@ -471,10 +507,11 @@ function buildResult_(header, row, maxRow, c) {
       $('sid').value = window.DEMO_HINT.sid;
       $('pin').value = window.DEMO_HINT.pin;
       $('go').focus();
+      early();
     });
   }
 
-  start();
+  started = start();
 }
 </script>
 </body>
