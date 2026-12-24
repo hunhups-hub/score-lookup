@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-ov8mHLk79x7VFVFzJSVjOIhaqnC1AZj8BKN71I5Dnr0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-4dveYfTdYeEyxYvnS7u8kAVFPJI7rFnW5cJf5WSpDg0=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-FslahBADkNMWDodMTuDbmoHFIOcOoBQtPb5aVVn1JVw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -21,28 +21,31 @@
 <style>
 /* ไฟล์นี้ใช้ 2 ที่: หน้า exec?t= ของ Apps Script และ baoraeng.onrender.com/s/ (web.py สร้างให้) แก้ที่นี่ที่เดียว
    หน้าตาชุดเดียวกับเว็บ BaoRaeng: ผนังกรมท่ามีแดดส่อง ตัวเลขใหญ่ คอมเมนต์สีแดง */
-:root{color-scheme:light;--ink:#10131f;--soft:#555a69;--navy:#17234f;--deep:#0d1226;--gold:#d8a94f;--red:#b1303b;--rule:#dddfe5;--tint:#f4f4f5;--serif:"Noto Serif Thai","Noto Serif",Georgia,serif}
+:root{color-scheme:light;--ink:#10131f;--soft:#555a69;--navy:#17234f;--deep:#0d1226;--red:#b1303b;--rule:#dddfe5;--tint:#f4f4f5;--serif:"Noto Serif Thai","Noto Serif",Georgia,serif;
+--on:#fff;--on2:#d5d9e6;--btn:#17234f;--bon:#fff;--link:#17234f;--paper:#fff;--field:#fff;--edge:#8b90a0;--hold:#676c7c;--out:#5d616d;--ring:#b9852c;--good:#0b6b3a;--page:#e9e6e1;--r:3px;--hw:300;
+--top:url(/img/navy.webp);--back:url(/img/light.webp);--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='%2310131f' stroke-width='1.6'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:#fff;color:var(--ink);font:17px/1.6 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
 .demo{background:#f7ecd3;color:#3d2c08;padding:8px 16px;font-size:14px;display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;justify-content:center}
 .demo button{font:inherit;font-weight:500;border:1px solid #8a6b35;background:transparent;color:inherit;border-radius:3px;padding:4px 14px;min-height:44px;cursor:pointer}
 .demo button:hover{background:#fff}
 .wrap{max-width:480px;margin:0 auto}
-header{background:var(--navy) url(/img/navy.webp) 50% 50%/cover;color:#fff;padding:34px 24px 26px}
-header h1{font:300 32px/1.45 var(--serif);margin:0;overflow-wrap:anywhere;text-wrap:balance}
-header p{margin:4px 0 0;font-size:16px;color:#d5d9e6;overflow-wrap:anywhere}
-main{padding:24px 24px 36px;background:#fff}
-.notice{margin:0 0 20px;padding:13px 16px;background:var(--tint);border-radius:3px;font-size:15px}
+header{position:relative;isolation:isolate;color:var(--on);padding:34px 24px 26px;transition:color .3s}
+header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--navy) var(--top) 50% 50%/cover;transition:opacity .3s}
+header h1{font:var(--hw) 32px/1.45 var(--serif);margin:0;overflow-wrap:anywhere;text-wrap:balance}
+header p{margin:4px 0 0;font-size:16px;color:var(--on2);overflow-wrap:anywhere}
+main{padding:24px 24px 36px;background:var(--paper)}
+.notice{margin:0 0 20px;padding:13px 16px;background:var(--tint);border-radius:var(--r);font-size:15px}
 label{display:block;font-weight:500;margin:0 0 6px}
 .f{margin-bottom:20px}
-select,input{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #8b90a0;border-radius:3px;padding:10px 14px;min-height:54px}
-input::placeholder{color:#676c7c}
-select{appearance:none;-webkit-appearance:none;padding-right:44px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='%2310131f' stroke-width='1.6'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") right 16px center/14px no-repeat}
-select:focus,input:focus,button:focus-visible{outline:3px solid #b9852c;outline-offset:1px}
+select,input{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:var(--r);padding:10px 14px;min-height:54px}
+input::placeholder{color:var(--hold);opacity:1}
+select{appearance:none;-webkit-appearance:none;padding-right:44px;background:var(--field) var(--arrow) right 16px center/14px no-repeat}
+select:focus,input:focus,button:focus-visible{outline:3px solid var(--ring);outline-offset:1px}
 .hint{font-size:14px;color:var(--soft);margin-top:6px}
-.abc{display:block;font:inherit;font-size:14px;color:var(--navy);background:none;border:0;padding:8px 0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.go{width:100%;font:500 18px/1.35 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;color:#fff;background:var(--navy);border:0;border-radius:3px;min-height:58px;cursor:pointer;transition:background .18s}
+.abc{display:block;font:inherit;font-size:14px;color:var(--link);background:none;border:0;padding:8px 0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.go{width:100%;font:500 18px/1.35 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;color:var(--bon);background:var(--btn);border:0;border-radius:var(--r);min-height:58px;cursor:pointer;transition:background .18s}
 .go:hover{background:var(--deep)}
 .go:disabled{opacity:.7;cursor:wait}
 .err{color:var(--red);font-weight:600;margin:12px 0 0;min-height:1.5em}
@@ -57,61 +60,30 @@ select:focus,input:focus,button:focus-visible{outline:3px solid #b9852c;outline-
 .sum .val{font-size:38px;font-weight:300}.sum .val.none{font-size:15px;font-weight:400}
 .note{margin:14px 0 0;color:var(--red);font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.out{flex:1;font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1px solid #5d616d;border-radius:3px;min-height:52px;padding:0 18px;cursor:pointer;transition:background .18s}
+.out{flex:1;font:inherit;font-weight:500;color:var(--ink);background:var(--field);border:1px solid var(--out);border-radius:var(--r);min-height:52px;padding:0 18px;cursor:pointer;transition:background .18s}
 .out:hover{background:var(--tint)}
 .pwbox{margin-top:28px}
 .pwbox p{margin:0 0 14px;color:var(--soft);font-size:15px}
-.pwbox .err{color:var(--red)}.pwbox .ok{color:#0b6b3a;font-weight:600}
+.pwbox .err{color:var(--red)}.pwbox .ok{color:var(--good);font-weight:600}
 .foot{text-align:center;color:var(--soft);font-size:14px;margin:26px 0 0}
 [hidden]{display:none!important}
-@media(min-width:560px){body{background:#e9e6e1 url(/img/light.webp) 50% 0/cover fixed}header.wrap{margin-top:48px;border-radius:3px 3px 0 0;padding:40px 36px 30px}main.wrap{border-radius:0 0 3px 3px;margin-bottom:48px;padding:30px 36px 40px;box-shadow:0 40px 70px -45px #1c2550}}
+@media(min-width:560px){body{background:var(--page) var(--back) 50% 0/cover fixed}header.wrap{margin-top:48px;border-radius:var(--r) var(--r) 0 0;padding:40px 36px 30px}main.wrap{border-radius:0 0 var(--r) var(--r);margin-bottom:48px;padding:30px 36px 40px;box-shadow:0 40px 70px -45px #1c2550}}
+/* เปิดครั้งแรกในเครื่องนี้ ยังไม่รู้ว่าอาจารย์แต่งหน้าไว้แบบไหน รอแวบเดียวแล้วค่อยลงสี */
+.wait header{color:var(--ink)}.wait header p{color:var(--soft)}.wait header::before{opacity:0}
+/* หน้าที่แต่งแล้ว: รูปอยู่บนหัว ใบกรอกซ้อนขึ้นมาทับขอบล่าง */
+.logo{display:block;height:72px;max-width:70%;margin:0 0 12px;object-fit:contain;object-position:0 50%}
+.look header{padding-bottom:44px}
+.pic header{padding-top:96px}
+.pic header::before{background:linear-gradient(to top,var(--navy) 14%,transparent 78%),var(--top) 50% 0/cover var(--navy)}
+.look main{position:relative;z-index:1;border-radius:var(--r) var(--r) 0 0;margin-top:-20px}
+.look.end main::after{content:"";display:block;aspect-ratio:4;margin:26px -24px -36px;background:var(--end) 50% 100%/100% auto no-repeat}
+@media(max-width:559px){.look body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}.look .wrap{width:100%}.look main{flex:1;display:flex;flex-direction:column}.look.end main::after{margin-top:auto}.look.end main .foot{margin-bottom:26px}}
+@media(min-width:560px){.look header.wrap{padding-bottom:50px}.pic header.wrap{padding-top:150px}.look main.wrap{border-radius:var(--r);margin-top:-22px;box-shadow:0 30px 60px -30px #0009}.look.end main::after{margin:26px -36px -40px;border-radius:0 0 var(--r) var(--r)}}
+[data-deco=chalk] :is(select,input,.go,.out){border-radius:255px 18px 225px 18px/18px 225px 18px 255px;border-width:2px}
+[data-deco=chalk] .rows li{border-bottom-style:dashed}
+[data-deco=pixel] :is(select,input,.go,.out){border:3px solid var(--ink)}[data-deco=pixel] .go{box-shadow:0 6px 0 var(--ink);margin-bottom:6px}[data-deco=pixel] .go:active{box-shadow:0 2px 0 var(--ink);translate:0 4px}
+[data-deco=thai] main{border-top:5px double var(--ring)}[data-deco=thai] .go{box-shadow:inset 0 0 0 3px var(--btn),inset 0 0 0 4px #e3bd6d}[data-deco=thai] .sum{border-top:4px double var(--ring)}
 </style>
-</head>
-<body>
-<div class="demo" id="demo" hidden>
-  <span>หน้าตัวอย่าง ข้อมูลทั้งหมดเป็นข้อมูลปลอม</span>
-  <button type="button" id="fillDemo">ลองกรอกให้: ม.4-1 · 10001 · PIN 1234</button>
-</div>
-<header class="wrap">
-  <h1 id="title">ดูคะแนน</h1>
-  <p id="subject">ระบบดูคะแนนนักเรียน</p>
-</header>
-<main class="wrap">
-  <section id="login">
-    <p class="notice" id="notice" hidden></p>
-    <div id="closed" class="closed" hidden>ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน</div>
-    <form id="form" novalidate>
-      <div class="f">
-        <label for="cls">ห้องเรียน</label>
-        <select id="cls" required><option value="">กำลังโหลด…</option></select>
-      </div>
-      <div class="f">
-        <label for="sid">รหัสนักเรียน</label>
-        <input id="sid" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="เช่น 10001">
-        <button type="button" class="abc" id="abc" hidden>รหัสมีตัวอักษรด้วย กดตรงนี้เพื่อเปลี่ยนแป้นพิมพ์</button>
-      </div>
-      <div class="f">
-        <label for="pin">PIN</label>
-        <input id="pin" type="password" autocomplete="off" maxlength="30" placeholder="ครั้งแรกใช้ PIN ที่อาจารย์บอก">
-        <div class="hint">ลืม PIN ให้ถามอาจารย์ประจำวิชา</div>
-      </div>
-      <button class="go" id="go" type="submit">ดูคะแนน</button>
-      <p class="err" id="err" role="alert"></p>
-    </form>
-    <button class="out" id="reload" type="button" hidden>ลองโหลดใหม่</button>
-    <form id="first" novalidate hidden>
-      <p class="notice">เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน อาจารย์มองเห็น PIN ในชีตได้ อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
-      <div class="f"><label for="np1">PIN ใหม่</label>
-        <input id="np1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 4 ตัว ห้ามใช้ 0000"></div>
-      <div class="f"><label for="np2">พิมพ์อีกครั้ง</label>
-        <input id="np2" type="password" autocomplete="new-password" maxlength="30"></div>
-      <button class="go" id="npGo" type="submit">ตั้ง PIN แล้วดูคะแนน</button>
-      <p class="err" id="npErr" role="alert"></p>
-    </form>
-  </section>
-  <section id="result" hidden aria-live="polite"></section>
-  <p class="foot">เห็นได้เฉพาะคะแนนของตัวเองเท่านั้น</p>
-</main>
 <script>{const f=document.getElementById('fonts'),on=()=>{f.media='all'};if(f.sheet)on();else f.addEventListener('load',on)}
 window.TEACHER = (/^[\w-]{1,40}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0];
 var MSG = {"off":"ลิงก์นี้ปิดใช้งานอยู่ ติดต่ออาจารย์ประจำวิชา","down":"เชื่อมต่อชีตของอาจารย์ไม่ได้ ลองใหม่อีกครั้ง","config":"ระบบยังตั้งค่าไม่เสร็จ แจ้งอาจารย์ด้วยนะ","closed":"ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน","noclass":"ไม่พบห้องเรียนนี้ ลองโหลดหน้าใหม่","setup":"แท็บของห้องนี้ตั้งหัวตารางไม่ครบ (ต้องมี \"รหัสนักเรียน\" และ \"PIN\") แจ้งอาจารย์ด้วยนะ","bad":"รหัสนักเรียนหรือ PIN ไม่ถูกต้อง","locked":"ใส่ผิดหลายครั้งเกินไป รอ 10 นาทีแล้วลองใหม่ ถ้ายังเข้าไม่ได้ ให้อาจารย์ล้าง PIN ให้","many":"ตอนนี้มีคนสมัครพร้อมกันเยอะ รอ 1 ชั่วโมงแล้วลองใหม่ หรือทัก LINE @722iomkm","busy":"ตอนนี้ระบบตอบช้า ลองใหม่อีกครั้ง","empty":"กรอกรหัสนักเรียนและ PIN ให้ครบ","badpin":"PIN ใหม่ใช้ไม่ได้ ใช้ได้ 4–30 ตัว ห้ามขึ้นต้นด้วยเครื่องหมาย และห้ามมีช่องว่างหัวท้าย","samepin":"PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม","defaultpin":"ใช้ PIN ที่อาจารย์ให้ตอนแรกไม่ได้ ตั้งใหม่ที่คนอื่นเดาไม่ได้","mustchange":"เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน"};
@@ -173,6 +145,158 @@ function buildResult_(header, row, maxRow, c) {
     note: c.note >= 0 ? cell_(row[c.note]) : ''
   };
 }</script>
+<script>
+{
+  // หน้าของอาจารย์แต่ละคนแต่งต่างกันได้ ตั้งในชีตลูกค้า ช่อง "ตกแต่ง": ชื่อแบบสำเร็จ และ/หรือค่าที่ตั้งเอง คั่นด้วย ; เช่น
+  //   sakura    หรือ    forest; title=คะแนนชีววิทยา; logo=k42be50    หรือ    main=#0f5132; paper=#fffdf5; round=16
+  // ช่องว่าง = หน้าปกติ ค่าที่ผิดรูปแบบถูกข้ามไป สีตัวหนังสือที่อ่านยากบนพื้นนั้นถูกปรับให้อ่านออกเอง
+  // รูปอยู่ที่ img/look/ชื่อ.webp (top = หัว, back = ฉากหลังบนคอม, end = ท้ายหน้า, logo) แก้รูปต้องตั้งชื่อใหม่ เครื่องนักเรียนจำรูปเก่าไว้
+  const LOOKS = {
+    forest: 'main=#0f3325; btn=#1f5a41; paper=#fbf8ef; ink=#18261f; line=#b5853a; page=#e9e8da; round=14; top=forest; end=forest-end; back=forest-back',
+    chalk: 'main=#24463b; btn=#f7df8a; paper=#1c372e; field=#16302a; ink=#f4f6ee; line=#f7df8a; note=#f3b3bd; page=#213f35; round=10; font=sriracha; deco=chalk; top=chalk; end=chalk-end; back=chalk-back',
+    space: 'main=#1d1450; btn=#6d4be0; paper=#14113a; field=#1d1950; ink=#f0edff; line=#ffc46b; note=#ff9db0; page=#171043; round=18; font=kanit; top=space; end=space-end; back=space-back',
+    sakura: 'main=#f8cbd9; btn=#b0416a; paper=#fffafb; ink=#4a1d31; line=#c9557f; page=#fbe3ea; round=22; font=mali; top=sakura; end=sakura-end; back=sakura-back',
+    thai: 'main=#5a1020; btn=#7a1a2e; paper=#fffaf0; ink=#2c1512; line=#a87630; page=#2d060e; round=4; font=charm; deco=thai; top=thai; end=thai-end; back=thai-back',
+    pixel: 'main=#33295f; btn=#6a4bd6; paper=#fff7ec; ink=#2b2a4b; line=#b06f00; page=#3d3a8c; round=0; font=chakra; deco=pixel; top=pixel; end=pixel-end; back=pixel-back'
+  };
+  const FONTS = { mali: 'Mali:wght@400;600', kodchasan: 'Kodchasan:wght@400;600', chakra: 'Chakra+Petch:wght@400;600', charm: 'Charm:wght@400;700', trirong: 'Trirong:wght@400;500', kanit: 'Kanit:wght@300;400', itim: 'Itim', sriracha: 'Sriracha', pridi: 'Pridi:wght@300;400', mitr: 'Mitr:wght@300;400', chonburi: 'Chonburi' };
+  const IMG = '/img/look/';
+  const HEX = /^#[0-9a-f]{6}$/i, NAME = /^[\w-]{1,40}$/;
+  const OK = { main: HEX, btn: HEX, paper: HEX, field: HEX, ink: HEX, line: HEX, page: HEX, note: HEX, top: NAME, back: NAME, end: NAME, logo: NAME, round: /^[0-3]?\d$/, title: /^[^<>]{1,60}$/, font: NAME, deco: NAME };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), root = document.documentElement;
+
+  function parse(text) {
+    const o = {};
+    const read = s => s.split(';').forEach(x => {
+      const i = x.indexOf('='), k = (i < 0 ? x : x.slice(0, i)).trim(), v = x.slice(i + 1).trim();
+      if (i < 0) { if (own(LOOKS, k)) read(LOOKS[k]); }
+      else if (own(OK, k) && OK[k].test(v) && (k !== 'font' || own(FONTS, v))) o[k] = v;
+    });
+    read(String(text || '').slice(0, 600));
+    return Object.keys(o).length ? o : null;
+  }
+
+  // สี: ความสว่าง, ความต่างของตัวหนังสือกับพื้น (มาตรฐาน WCAG), ผสมสี
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lum = h => rgb(h).reduce((s, v, i) => s + ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4) * [.2126, .7152, .0722][i], 0);
+  const vs = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const mix = (a, b, p) => { const y = rgb(b); return '#' + rgb(a).map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+  const over = bg => ['#ffffff', '#10131f', '#000000'].find(c => vs(c, bg) >= 4.5);
+  const clear = (c, bg, to, min = 4.5) => { for (let p = 0; p < 1; p += .1) { const x = mix(c, to, p); if (vs(x, bg) >= min) return x; } return to; };
+
+  let was = '', title = '', logo = '';
+  function paint(o) {
+    root.style.cssText = ''; root.classList.remove('look', 'pic', 'end'); delete root.dataset.deco;
+    title = o && o.title || ''; logo = o && o.logo || '';
+    const bar = document.querySelector('meta[name=theme-color]');
+    if (bar) bar.remove();
+    if (!o) return;
+    const main = o.main || '#17234f', btn = o.btn || main, paper = o.paper || '#ffffff', dark = lum(paper) < .18;
+    const best = over(paper), ink = o.ink && vs(o.ink, paper) >= 7 ? o.ink : best, field = o.field && vs(ink, o.field) >= 7 ? o.field : paper, line = o.line || '#b9852c';
+    const shade = mix(paper, dark ? '#ffffff' : btn, .08), on = o.ink && vs(o.ink, main) >= 7 ? o.ink : over(main), pic = n => `url(${IMG}${n}.webp)`;
+    const v = {
+      navy: main, on, on2: clear(mix(on, main, .18), main, on), btn, bon: over(btn), deep: mix(btn, over(btn) === '#ffffff' ? '#000000' : '#ffffff', .22),
+      paper, field, ink, soft: clear(mix(ink, paper, .32), paper, ink), hold: clear(mix(ink, field, .35), field, ink), link: clear(btn, paper, ink),
+      edge: clear(mix(ink, paper, .5), paper, ink, 3), out: clear(mix(ink, paper, .4), paper, ink, 3), rule: mix(ink, paper, .84), tint: vs(ink, shade) >= 4.5 ? shade : paper,
+      red: clear(o.note || '#b1303b', paper, best), good: clear('#0b6b3a', paper, best), ring: clear(line, paper, ink, 3), page: o.page || mix(paper, main, .12),
+      r: (o.round || 3) + 'px',
+      arrow: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 8' fill='none' stroke='%23${ink.slice(1)}' stroke-width='1.6'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E")`
+    };
+    // ไม่ได้เปลี่ยนสีหรือรูป ใช้ผนังกรมท่าเดิม
+    if (o.top || o.main) v.top = o.top ? pic(o.top) : 'none';
+    if (o.back || o.page || o.main) v.back = o.back ? pic(o.back) : 'none';
+    if (o.end) v.end = pic(o.end);
+    if (o.font) {
+      const f = FONTS[o.font], n = f.split(':')[0].replace('+', ' ');
+      v.serif = `"${n}",Anuphan,"Noto Sans Thai",sans-serif`;
+      v.hw = (/(\d+)$/.exec(f) || [, 400])[1];
+      if (!document.querySelector(`link[href*="${f}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${f}&display=swap` }));
+    }
+    for (const k in v) root.style.setProperty('--' + k, v[k]);
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    root.classList.add('look');
+    if (o.top) root.classList.add('pic');
+    if (o.end) root.classList.add('end');
+    if (o.deco) root.dataset.deco = o.deco;
+    document.head.append(Object.assign(document.createElement('meta'), { name: 'theme-color', content: main }));
+  }
+
+  // ลิงก์ที่ต่อท้ายด้วย &look=ชื่อแบบ ใช้ดูตัวอย่าง รับเฉพาะชื่อแบบสำเร็จ (ใส่ข้อความเองผ่านลิงก์ไม่ได้)
+  const q = /[?&]look=([\w-]{1,40})/.exec(location.search), only = q && own(LOOKS, q[1]) ? q[1] : '';
+  window.LOOK = {
+    title: () => title || 'ดูคะแนน',
+    head() {
+      const t = document.getElementById('title');
+      let g = document.getElementById('logo');
+      if (!t) return;
+      if (t.textContent !== LOOK.title() && !document.getElementById('login')?.hidden) t.textContent = LOOK.title();
+      if (logo && !g) t.before(g = Object.assign(new Image(), { id: 'logo', className: 'logo', alt: '' }));
+      if (g) g.hidden = !logo;
+      if (logo) g.src = `${IMG}${logo}.webp`;
+    },
+    // null = ยังไม่รู้หรือลิงก์ปิดอยู่ คงหน้าตาเดิมไว้
+    set(text) {
+      root.classList.remove('wait');
+      text = only || (text === null ? was : String(text || ''));
+      if (text === was) return;
+      was = text;
+      try { paint(parse(text)); } catch (e) { root.style.cssText = ''; root.classList.remove('look', 'pic', 'end'); }
+      LOOK.head();
+    }
+  };
+  let saved = window.INFO;
+  try { saved = saved || JSON.parse(localStorage.getItem('info_' + window.TEACHER)); } catch (e) {}
+  if (only || saved && saved.classes) LOOK.set(saved && saved.look);
+  else { root.classList.add('wait'); setTimeout(() => root.classList.remove('wait'), 1200); }
+}
+</script>
+</head>
+<body>
+<div class="demo" id="demo" hidden>
+  <span>หน้าตัวอย่าง ข้อมูลทั้งหมดเป็นข้อมูลปลอม</span>
+  <button type="button" id="fillDemo">ลองกรอกให้: ม.4-1 · 10001 · PIN 1234</button>
+</div>
+<header class="wrap">
+  <h1 id="title">ดูคะแนน</h1>
+  <p id="subject">ระบบดูคะแนนนักเรียน</p>
+</header>
+<script>LOOK.head();</script>
+<main class="wrap">
+  <section id="login">
+    <p class="notice" id="notice" hidden></p>
+    <div id="closed" class="closed" hidden>ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน</div>
+    <form id="form" novalidate>
+      <div class="f">
+        <label for="cls">ห้องเรียน</label>
+        <select id="cls" required><option value="">กำลังโหลด…</option></select>
+      </div>
+      <div class="f">
+        <label for="sid">รหัสนักเรียน</label>
+        <input id="sid" inputmode="numeric" autocomplete="off" maxlength="30" placeholder="เช่น 10001">
+        <button type="button" class="abc" id="abc" hidden>รหัสมีตัวอักษรด้วย กดตรงนี้เพื่อเปลี่ยนแป้นพิมพ์</button>
+      </div>
+      <div class="f">
+        <label for="pin">PIN</label>
+        <input id="pin" type="password" autocomplete="off" maxlength="30" placeholder="ครั้งแรกใช้ PIN ที่อาจารย์บอก">
+        <div class="hint">ลืม PIN ให้ถามอาจารย์ประจำวิชา</div>
+      </div>
+      <button class="go" id="go" type="submit">ดูคะแนน</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <button class="out" id="reload" type="button" hidden>ลองโหลดใหม่</button>
+    <form id="first" novalidate hidden>
+      <p class="notice">เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน อาจารย์มองเห็น PIN ในชีตได้ อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
+      <div class="f"><label for="np1">PIN ใหม่</label>
+        <input id="np1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 4 ตัว ห้ามใช้ 0000"></div>
+      <div class="f"><label for="np2">พิมพ์อีกครั้ง</label>
+        <input id="np2" type="password" autocomplete="new-password" maxlength="30"></div>
+      <button class="go" id="npGo" type="submit">ตั้ง PIN แล้วดูคะแนน</button>
+      <p class="err" id="npErr" role="alert"></p>
+    </form>
+  </section>
+  <section id="result" hidden aria-live="polite"></section>
+  <p class="foot">เห็นได้เฉพาะคะแนนของตัวเองเท่านั้น</p>
+</main>
 <!--DEMO-->
 <script>
 {
@@ -376,6 +500,7 @@ function buildResult_(header, row, maxRow, c) {
   function renderInfo(d) {
     if (d.off && info && !info.off && d.retry) return; // แค่ติดต่อชีตไม่ได้ชั่วคราว ใช้ของเดิมต่อ
     info = d;
+    LOOK.set(d.off ? null : d.look);
     if ($('login').hidden || !$('first').hidden) return;
     const shut = d.off ? d.msg : d.open ? '' : 'ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน';
     $('subject').textContent = (!d.off && d.subject) || 'ระบบดูคะแนนนักเรียน';
@@ -451,7 +576,7 @@ function buildResult_(header, row, maxRow, c) {
     const total = has(t.value)
       ? `<span class="val">${esc(t.value)}${has(t.max) ? ` <small>/ ${esc(t.max)}</small>` : ''}</span>`
       : `<span class="val none">ยังไม่มีคะแนน</span>`;
-    $('title').textContent = d.name || 'ดูคะแนน';
+    $('title').textContent = d.name || LOOK.title();
     $('subject').textContent = [info && info.subject, d.className && String(d.className).replace(/-/g, '\u2060-\u2060')].filter(Boolean).join(' · ');
     $('result').innerHTML = `<ul class="rows">${rows}</ul>
     <div class="sum"><span>รวมตอนนี้</span>${total}</div>
@@ -522,7 +647,7 @@ function buildResult_(header, row, maxRow, c) {
 
   function logout(auto) {
     cred = null;
-    $('title').textContent = 'ดูคะแนน';
+    $('title').textContent = LOOK.title();
     $('subject').textContent = (info && info.subject) || 'ระบบดูคะแนนนักเรียน';
     $('first').hidden = true;
     $('form').hidden = false;

@@ -178,7 +178,7 @@ export class Teacher extends DurableObject {
     }
     // เคยอ่านจากชีตเองแล้ว เอาแค่บัตรผ่านกับสถานะ เพราะคำตอบนี้อาจเก่ากว่าที่อ่านเอง
     const own = i && !i.off && !this.off() ? i : { subject: d.subject, open: d.open, notice: d.notice, classes: d.classes, at };
-    this.setInfo({ ...own, direct: d.direct, pass: d.pass, srv: at });
+    this.setInfo({ ...own, look: d.look, direct: d.direct, pass: d.pass, srv: at });
   }
 
   // บัตรผ่านใบเก่ายังใช้อ่านชีตได้ เพราะชีตดูลายเซ็นของเราที่มีเวลากำกับ คนแรกของวันจึงไม่ต้องรอขอบัตรใหม่

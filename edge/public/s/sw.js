@@ -20,7 +20,16 @@ addEventListener('fetch', e => {
   if (q.method !== 'GET' || u.origin !== location.origin) return;
   if (q.mode === 'navigate' && u.pathname === PAGE) e.respondWith(page(e));
   else if (FILES.includes(u.pathname)) e.respondWith(caches.match(u.pathname).then(r => r || fetch(q)));
+  else if (u.pathname.startsWith('/img/look/')) e.respondWith(look(q)); // รูปแต่งหน้าของอาจารย์ โหลดครั้งเดียว (แก้รูปใช้ชื่อใหม่เสมอ)
 });
+
+async function look(q) {
+  const c = await caches.open(C), had = await c.match(q.url);
+  if (had) return had;
+  const r = await fetch(q);
+  if (r.ok) await c.put(q.url, r.clone()).catch(() => {});
+  return r;
+}
 
 async function page(e) {
   const net = Promise.resolve(e.preloadResponse).then(r => r || fetch(e.request)).then(async r => {
