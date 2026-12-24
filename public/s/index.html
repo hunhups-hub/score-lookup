@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-kApwxEFODIdAKafBodK6Duwk0d6+pKpOLEAxtubClWU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-QhXolmHUfMB8+pGLm1Qi+WyZde81sgqPYqcHZaesZLk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -211,7 +211,7 @@ function buildResult_(header, row, maxRow, c) {
     return new Promise((ok, bad) => {
       let left = 1, asked = false;
       const google = () => { if (!asked) { asked = true; left++; call('info', q).then(ok, e => { if (!--left) bad(e); }); } };
-      const k = setTimeout(google, 2500);
+      const k = setTimeout(google, q.fresh ? 8000 : 4000); // แบบ fresh รออ่านชีตราว 3 วินาทีเป็นปกติ หน้าขึ้นจากของที่จำไว้แล้ว ไม่ต้องรีบไปแย่งคิวระบบกลาง
       edge('info', q, 15000).then(r => { clearTimeout(k); if (r) return ok(r); google(); if (!--left) bad(new Error('edge')); });
     });
   }
