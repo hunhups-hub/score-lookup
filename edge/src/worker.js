@@ -75,15 +75,14 @@ export class Teacher extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
-    this.sql.exec('CREATE TABLE IF NOT EXISTS jobs (k TEXT PRIMARY KEY, v TEXT)');
-    this.sql.exec('CREATE TABLE IF NOT EXISTS fails (k TEXT PRIMARY KEY, n INTEGER, sum INTEGER, till INTEGER, sumtill INTEGER, p INTEGER)');
-    this.info = this.read('info');
-    this.t = this.read('t');
-    this.noedge = this.read('noedge') || 0;
+    // คนยิงรหัสอาจารย์มั่วๆ ต้องไม่ทำให้มีอะไรค้างในดิสก์ จึงสร้างตารางเมื่อรู้แล้วว่ามีอาจารย์คนนี้จริง (setInfo)
+    this.saved = this.sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'fails'").toArray().length > 0;
+    this.info = this.saved ? this.read('info') : null;
+    this.t = this.saved ? this.read('t') : null;
+    this.noedge = this.saved && this.read('noedge') || 0;
     this.rooms = new Map();
     this.loading = new Map();
-    this.jobs = new Map(this.sql.exec('SELECT k, v FROM jobs').toArray().map(r => [r.k, JSON.parse(r.v)]));
+    this.jobs = new Map(this.saved ? this.sql.exec('SELECT k, v FROM jobs').toArray().map(r => [r.k, JSON.parse(r.v)]) : []);
     this.tries = 0;
   }
   read(k) { const r = this.sql.exec('SELECT v FROM kv WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : null; }
@@ -107,8 +106,15 @@ export class Teacher extends DurableObject {
 
   setInfo(d) {
     this.info = d;
+    if (!this.saved) {
+      if (d.off) return;
+      this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
+      this.sql.exec('CREATE TABLE IF NOT EXISTS jobs (k TEXT PRIMARY KEY, v TEXT)');
+      this.sql.exec('CREATE TABLE IF NOT EXISTS fails (k TEXT PRIMARY KEY, n INTEGER, sum INTEGER, till INTEGER, sumtill INTEGER, p INTEGER)');
+      this.write('t', this.t);
+      this.saved = true;
+    }
     this.write('info', d);
-    if (!this.read('t')) this.write('t', this.t);
   }
   off() { return Date.now() < this.noedge; }
 
