@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-HW7+UmsZlOwfcbPyxQNJ0UCGgNsWJXXC6X89xB9MKs0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-cgZAzCAMxGUvQHG8rHWMYZe7LliHXnvbF3xRfGtR8NI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -198,13 +198,22 @@ function buildResult_(header, row, maxRow, c) {
   let edgeOff = !EDGE || !!(window.google && google.script), touched = 0; // touched = คุยกับทางด่วนครั้งล่าสุดเมื่อไหร่
   async function edge(fn, q, ms) {
     if (edgeOff || fn !== 'info' && !(info && info.edge)) return null;
-    touched = Date.now();
-    try {
-      const r = await post(EDGE, { ...q, fn, t: T }, ms);
-      if (r && !r.nope) return r;
-      if (info) info.edge = false;
-    } catch (e) { edgeOff = fn !== 'warm'; } // ติดต่อไม่ได้ เลิกใช้จนกว่าจะเปิดหน้าใหม่ (แค่เตรียมไว้ก่อนแล้วพลาด ไม่นับ)
-    return null;
+    for (let tried = false; ; tried = true) {
+      const at = touched = Date.now();
+      try {
+        const r = await post(EDGE, { ...q, fn, t: T }, ms);
+        if (r && !r.nope) return r;
+        if (info) info.edge = false;
+        return null;
+      } catch (e) {
+        // เน็ตสะดุดแวบเดียว ลองใหม่ 1 ครั้ง; ยังไม่ได้ เลิกใช้จนกว่าจะเปิดหน้าใหม่ (แค่เตรียมไว้ก่อนแล้วพลาด ไม่นับ)
+        if (tried || Date.now() - at > 2000) {
+          if (fn !== 'warm') edgeOff = true;
+          return null;
+        }
+      }
+      await wait(100 + Math.random() * 200);
+    }
   }
   // ถามทางด่วนก่อน ถ้าช้าผิดปกติเริ่มถาม Google คู่กันไป ใครมาก่อนใช้อันนั้น
   function askInfo(q) {
