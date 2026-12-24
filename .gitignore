@@ -3,3 +3,5 @@ build/
 คู่มือติดตั้ง.md
 __pycache__/
 node_modules/
+edge/public/part/
+edge/clips.json
