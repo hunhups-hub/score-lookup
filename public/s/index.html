@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-QhXolmHUfMB8+pGLm1Qi+WyZde81sgqPYqcHZaesZLk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-HW7+UmsZlOwfcbPyxQNJ0UCGgNsWJXXC6X89xB9MKs0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -195,14 +195,15 @@ function buildResult_(header, row, maxRow, c) {
   }
 
   // ทางด่วน: ตอบจากความจำของ Cloudflare ในไม่กี่สิบมิลลิวินาที; คืน null = ใช้ไม่ได้ ให้ไปทาง Google
-  let edgeOff = !EDGE || !!(window.google && google.script);
+  let edgeOff = !EDGE || !!(window.google && google.script), touched = 0; // touched = คุยกับทางด่วนครั้งล่าสุดเมื่อไหร่
   async function edge(fn, q, ms) {
     if (edgeOff || fn !== 'info' && !(info && info.edge)) return null;
+    touched = Date.now();
     try {
       const r = await post(EDGE, { ...q, fn, t: T }, ms);
       if (r && !r.nope) return r;
       if (info) info.edge = false;
-    } catch (e) { edgeOff = true; } // ติดต่อไม่ได้ เลิกใช้จนกว่าจะเปิดหน้าใหม่
+    } catch (e) { edgeOff = fn !== 'warm'; } // ติดต่อไม่ได้ เลิกใช้จนกว่าจะเปิดหน้าใหม่ (แค่เตรียมไว้ก่อนแล้วพลาด ไม่นับ)
     return null;
   }
   // ถามทางด่วนก่อน ถ้าช้าผิดปกติเริ่มถาม Google คู่กันไป ใครมาก่อนใช้อันนั้น
@@ -377,6 +378,12 @@ function buildResult_(header, row, maxRow, c) {
     edge('warm', { cls }, 8000).then(r => r || direct('warm', { cls })).catch(() => null).then(r => r || send('warm', { cls })).catch(() => {});
   }
 
+  // ไม่มีใครใช้ราวครึ่งนาที ทางด่วนจะลืมคะแนนของห้อง แตะช่องกรอกอีกครั้งเมื่อไหร่ให้ไปเตรียมใหม่ไว้รอ
+  function again() {
+    const cls = $('cls').value, el = document.activeElement;
+    if (cls && !document.hidden && el && el.matches('input') && Date.now() - touched > 20000) edge('warm', { cls }, 8000);
+  }
+
   // ขึ้นหน้าจากของที่จำไว้ก่อน (ในเครื่องนี้หรือในระบบ) แล้วค่อยถามของจริงเบื้องหลัง
   async function start() {
     const saved = window.INFO || (() => { try { return JSON.parse(store.get('info_' + T)); } catch (e) { return null; } })();
@@ -518,6 +525,8 @@ function buildResult_(header, row, maxRow, c) {
     } finally { done(); }
   });
   $('cls').addEventListener('change', warm);
+  document.addEventListener('focusin', again);
+  document.addEventListener('visibilitychange', again);
   $('pin').addEventListener('change', early);
   $('pin').addEventListener('input', () => {
     const v = $('pin').value.trim();
