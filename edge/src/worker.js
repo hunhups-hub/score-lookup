@@ -1,0 +1,309 @@
+// ทางด่วนของหน้านักเรียน บน Cloudflare (แพ็กเกจฟรี)
+// - คะแนนและ PIN ของห้องอยู่ในความจำชั่วคราวเท่านั้น ไม่ได้บันทึกลงดิสก์ ของจริงอยู่ในชีตอาจารย์ที่เดียว
+//   ที่บันทึก: ชื่อวิชา/ชื่อห้อง, จำนวนครั้งที่ใส่ PIN ผิด, และ PIN ใหม่ที่ยังเขียนลงชีตไม่เสร็จ (ลบทันทีที่เขียนแล้ว)
+// - ขออะไรไม่ได้หรือมีปัญหา ตอบ { nope: true } แล้วหน้านักเรียนไปทาง Google เหมือนเดิม
+// - ขอข้อมูลห้องจากชีตด้วยลายเซ็น RSA กุญแจลับสร้างและอยู่ใน Vault ไม่เคยออกมา ชีตดึงกุญแจสาธารณะจาก /key ไปตรวจ
+import { DurableObject } from 'cloudflare:workers';
+
+const MAX_FAILS = 5, PIN_MIN = 4, PIN_MAX = 30, DEFAULT_PIN = '0';
+const LOCK_STEPS = [[20, 21600], [10, 3600], [0, 600]]; // ผิดสะสมใน 6 ชั่วโมง -> ล็อกกี่วินาที เหมือนในตัวเชื่อม
+const HOLD = 60000;   // ข้อมูลห้องเก่ากว่านี้ต้องอ่านใหม่ก่อนตอบ
+const RENEW = 20000;  // เก่ากว่านี้ตอบไปก่อนแล้วอ่านใหม่เบื้องหลัง
+const DOUBT = 3000;   // เข้าไม่ได้ และข้อมูลเก่ากว่านี้ อ่านใหม่ก่อนบอกว่าผิด
+const STATUS = 300000; // ถามสถานะลูกค้าจากระบบกลางอย่างน้อยทุก 5 นาที
+const NOEDGE = 3600000;
+const JOB_LIFE = 7 * 86400000;
+
+const norm = v => String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, '');
+const mark = v => { let h = 7; for (const c of v) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+class Nope extends Error {}
+
+async function post(url, body, ms) {
+  const r = await fetch(url, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(ms) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return JSON.parse(await r.text());
+}
+
+export default {
+  async fetch(req, env) {
+    const head = { 'access-control-allow-origin': env.ORIGIN, 'vary': 'origin', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff' };
+    const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: head });
+    const path = new URL(req.url).pathname;
+    try {
+      if (req.method === 'GET' && path === '/key') return say(await env.VAULT.get(env.VAULT.idFromName('v')).key());
+      if (req.method !== 'POST' || path !== '/' || req.headers.get('origin') !== env.ORIGIN) return say({ nope: true }, 404);
+      if (Number(req.headers.get('content-length') || 0) > 2000) return say({ nope: true }, 413);
+      const text = await req.text();
+      const q = text.length <= 2000 ? JSON.parse(text) : null;
+      if (!q || !/^[A-Za-z0-9_-]{1,40}$/.test(q.t)) return say({ nope: true }, 400);
+      return say(await env.TEACHER.get(env.TEACHER.idFromName(q.t), { locationHint: 'apac-se' }).ask(q));
+    } catch (e) {
+      console.error(String(e));
+      return say({ nope: true });
+    }
+  }
+};
+
+// กุญแจ RSA คู่เดียวของทั้งระบบ
+export class Vault extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => {
+      let k = await ctx.storage.get('key');
+      const alg = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
+      if (!k) {
+        const pair = await crypto.subtle.generateKey({ ...alg, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ['sign', 'verify']);
+        k = await crypto.subtle.exportKey('jwk', pair.privateKey);
+        await ctx.storage.put('key', k);
+      }
+      this.n = k.n;
+      this.priv = await crypto.subtle.importKey('jwk', k, alg, false, ['sign']);
+    });
+  }
+  key() { return { n: this.n }; }
+  async sign(msg) {
+    const s = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', this.priv, new TextEncoder().encode(msg)));
+    return Array.from(s, b => b.toString(16).padStart(2, '0')).join('');
+  }
+}
+
+// อาจารย์ 1 คน = 1 ตัว ทำงานทีละคำสั่ง จึงนับ PIN ผิดได้ครบแม้ยิงพร้อมกัน
+export class Teacher extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS jobs (k TEXT PRIMARY KEY, v TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS fails (k TEXT PRIMARY KEY, n INTEGER, sum INTEGER, till INTEGER, sumtill INTEGER, p INTEGER)');
+    this.info = this.read('info');
+    this.t = this.read('t');
+    this.noedge = this.read('noedge') || 0;
+    this.rooms = new Map();
+    this.loading = new Map();
+    this.jobs = new Map(this.sql.exec('SELECT k, v FROM jobs').toArray().map(r => [r.k, JSON.parse(r.v)]));
+    this.tries = 0;
+  }
+  read(k) { const r = this.sql.exec('SELECT v FROM kv WHERE k = ?', k).toArray()[0]; return r ? JSON.parse(r.v) : null; }
+  write(k, v) { this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
+  later(p) { this.ctx.waitUntil(p.catch(e => { if (!(e instanceof Nope)) console.warn(String(e)); })); }
+
+  async ask(q) {
+    if (this.t !== q.t) { this.t = q.t; }
+    try {
+      if (q.fn === 'info') return await this.getInfo(q);
+      if (q.fn === 'warm') return this.warm(String(q.cls || ''));
+      if (q.fn === 'lookup') return await this.lookup(q);
+      if (q.fn === 'pin') return await this.changePin(q);
+    } catch (e) {
+      if (!(e instanceof Nope)) console.error(q.fn + ': ' + e);
+    }
+    return { nope: true };
+  }
+
+  /* ---------- ข้อมูลวิชาและห้อง ---------- */
+
+  setInfo(d) {
+    this.info = d;
+    this.write('info', d);
+    if (!this.read('t')) this.write('t', this.t);
+  }
+  off() { return Date.now() < this.noedge; }
+
+  // ระบบกลาง: เปิดใช้อยู่ไหม และบัตรผ่านไปหาชีต
+  pull() { return this.pulling ||= this.pull_().finally(() => { this.pulling = null; }); }
+  async pull_() {
+    const d = await post(this.env.SERVER, { action: 'web', fn: 'info', t: this.t, fresh: true }, 20000);
+    if (!d || d.off && d.retry || !d.off && !d.classes) throw new Error('info');
+    const at = Date.now();
+    this.setInfo(d.off ? { off: true, msg: d.msg, at, srv: at }
+      : { subject: d.subject, open: d.open, notice: d.notice, classes: d.classes, direct: d.direct, pass: d.pass, at, srv: at });
+    if (d.off) this.rooms.clear();
+  }
+  needPull() {
+    const i = this.info, now = Date.now();
+    return !i || now - i.srv > STATUS || !i.off && (!i.pass || i.pass.x * 1000 < now + 120000);
+  }
+
+  async call(d) {
+    if (this.needPull()) await this.pull();
+    const p = this.info.pass;
+    if (this.info.off || !p || !p.u.startsWith(this.env.SHEETS)) throw new Nope();
+    const text = JSON.stringify(d);
+    const sig = await this.env.VAULT.get(this.env.VAULT.idFromName('v')).sign(`edge\n${p.x}\n${p.s}\n${text}`);
+    const r = await post(p.u, { action: 'edge', pass: { x: p.x, s: p.s }, d: text, sig }, 40000);
+    if (r && (r.code === 'auth' || r.code === 'badrequest')) { // ตัวเชื่อมรุ่นเก่า ใช้ทาง Google ไปก่อน
+      this.noedge = Date.now() + NOEDGE;
+      this.write('noedge', this.noedge);
+      throw new Nope();
+    }
+    if (!r || !r.ok) throw new Error('sheet ' + (r && r.code));
+    return r;
+  }
+
+  // อ่านชีต: ทั้งห้องกดพร้อมกันก็ไปอ่านครั้งเดียว
+  load(cls) {
+    let p = this.loading.get(cls);
+    if (!p) this.loading.set(cls, p = this.load_(cls).finally(() => this.loading.delete(cls)));
+    return p;
+  }
+  async load_(cls) {
+    if (this.off()) throw new Nope();
+    const at = Date.now(), r = await this.call({ cls });
+    this.setInfo({ ...this.info, subject: r.subject, open: r.open, notice: r.notice, classes: r.classes, at });
+    for (const k of this.rooms.keys()) if (!r.classes.includes(k)) this.rooms.delete(k);
+    if (!cls) return;
+    const m = r.room, room = { at, code: !r.open ? 'closed' : !m ? 'noclass' : m.code || '' };
+    if (!room.code) Object.assign(room, { h: m.h, m: m.m, r: m.r, ids: new Map(m.r.map((x, i) => [x[0], i])) });
+    this.rooms.set(cls, room);
+    for (const [k, j] of this.jobs) if (j.done && j.c === cls && j.done < at) this.jobs.delete(k);
+  }
+  async room(cls, age) {
+    let i = this.info;
+    if (!i || i.off) throw new Nope();
+    if (!i.classes.includes(cls)) { // ชื่อห้องมั่วไม่ทำให้ต้องไปอ่านชีตถี่ๆ
+      if (Date.now() - i.at > RENEW) await this.load('');
+      if (!this.info.classes || !this.info.classes.includes(cls)) return { at: Date.now(), code: 'noclass' };
+    }
+    let r = this.rooms.get(cls);
+    if (!r || Date.now() - r.at > age) { await this.load(cls); r = this.rooms.get(cls); }
+    if (!r) throw new Nope();
+    if (Date.now() - r.at > RENEW) this.later(this.load(cls));
+    return r;
+  }
+
+  async getInfo(q) {
+    const cls = String(q.cls || ''), age = this.info ? Date.now() - this.info.at : Infinity;
+    if (!this.info || this.info.off && age > 15000) await this.pull();
+    else if (!this.info.off && age > RENEW) {
+      const p = this.off() ? this.pull() : this.load(this.info.classes.includes(cls) ? cls : '');
+      if (q.fresh === true) await p; else this.later(p);
+    }
+    const { at, srv, pass, ...out } = this.info;
+    if (out.off) return out;
+    if (Date.now() - at > RENEW) out.stale = true;
+    if (pass && pass.x * 1000 > Date.now() + 60000) out.pass = pass;
+    out.edge = !this.off();
+    this.warm(cls || (out.classes.length === 1 ? out.classes[0] : ''));
+    return out;
+  }
+  warm(cls) {
+    if (this.info && !this.info.off && !this.off() && this.info.classes.includes(cls)) {
+      const r = this.rooms.get(cls);
+      if (!r || Date.now() - r.at > 5000) this.later(this.load(cls));
+    }
+    return { ok: true };
+  }
+
+  /* ---------- ดูคะแนน ---------- */
+
+  key(cls, sid) { return cls + '\n' + norm(sid); }
+
+  // เทียบรหัสกับ PIN จากความจำ
+  match(room, cls, sid, pin) {
+    if (room.code) return { ok: false, code: room.code };
+    const i = room.ids.get(norm(sid));
+    if (i === undefined) return { ok: false, code: 'bad', p: -1 };
+    const [, was, row] = room.r[i], j = this.jobs.get(this.key(cls, sid));
+    const now = j && (!j.done || room.at <= j.done) ? norm(j.n) : was;
+    if (now === '' || now !== norm(pin)) return { ok: false, code: 'bad', p: mark(now) };
+    return { ok: true, p: mark(now), pin: now, answer: { ok: true, header: room.h, maxRow: room.m, row } };
+  }
+
+  async attempt(cls, sid, pin) {
+    if (!sid.trim() || !pin.trim() || sid.length > PIN_MAX || pin.length > PIN_MAX || cls.length > 100) return { ok: false, code: 'bad' };
+    if (this.off()) throw new Nope();
+    const k = this.key(cls, sid);
+    let room = await this.room(cls, HOLD), a = this.match(room, cls, sid, pin);
+    // เข้าไม่ได้หรือถูกล็อกอยู่ อาจารย์อาจเพิ่งแก้ชีต อ่านใหม่ก่อนตอบ
+    if ((!a.ok || this.locked(k, a.p)) && Date.now() - room.at > DOUBT) {
+      room = await this.room(cls, DOUBT);
+      a = this.match(room, cls, sid, pin);
+    }
+    // จากตรงนี้ถึงจบไม่มีการรอ คำขอที่ยิงมาพร้อมกันจึงถูกนับทีละตัว
+    if (!a.ok && a.code !== 'bad') return a;
+    if (this.locked(k, a.p)) return { ok: false, code: 'locked' };
+    const f = this.fail(k, a.p), now = Date.now();
+    if (a.ok) {
+      if (f && f.n) this.sql.exec('UPDATE fails SET n = 0 WHERE k = ?', k);
+      return a;
+    }
+    const n = (f && f.till > now ? f.n : 0) + 1, sum = (f && f.sumtill > now ? f.sum : 0) + 1;
+    const step = LOCK_STEPS.find(s => sum >= s[0])[1];
+    if (Math.random() < 0.01) this.sql.exec('DELETE FROM fails WHERE sumtill < ?', now);
+    this.sql.exec('INSERT OR REPLACE INTO fails (k, n, sum, till, sumtill, p) VALUES (?, ?, ?, ?, ?, ?)', k, n, sum, now + step * 1000, now + 21600000, a.p);
+    return { ok: false, code: 'bad', left: MAX_FAILS - n };
+  }
+  // PIN ในชีตเปลี่ยนไปจากตอนที่ใส่ผิด = อาจารย์แก้ให้แล้ว เริ่มนับใหม่
+  fail(k, p) {
+    const f = this.sql.exec('SELECT * FROM fails WHERE k = ?', k).toArray()[0];
+    if (f && p !== undefined && f.p !== p) { this.sql.exec('DELETE FROM fails WHERE k = ?', k); return null; }
+    return f || null;
+  }
+  locked(k, p) { const f = this.fail(k, p); return !!f && f.n >= MAX_FAILS && f.till > Date.now(); }
+
+  async lookup(q) {
+    const a = await this.attempt(String(q.cls || ''), String(q.sid || ''), String(q.pin || ''));
+    if (!a.ok) return { ok: false, code: a.code, left: a.left };
+    return a.pin === DEFAULT_PIN ? { ok: false, code: 'mustchange' } : a.answer;
+  }
+
+  /* ---------- ตั้ง PIN ---------- */
+  // จดลงดิสก์ก่อนแล้วตอบเลย จากนั้นเขียนลงชีตรวมกันเป็นชุด ชีตไม่ว่างก็ลองใหม่จนได้
+
+  async changePin(q) {
+    const cls = String(q.cls || ''), sid = String(q.sid || ''), pin = String(q.pin || ''), newPin = String(q.newPin || '');
+    if (newPin.length < PIN_MIN || newPin.length > PIN_MAX || /^\s|\s$|^[=+\-@']|[\u0000-\u001f]/.test(newPin)) return { ok: false, code: 'badpin' };
+    const k = this.key(cls, sid), had = this.jobs.get(k);
+    if (had && had.o === norm(pin) && had.n === newPin) { // คำขอเดิมส่งซ้ำ
+      const a = await this.attempt(cls, sid, newPin);
+      return a.ok ? a.answer : { ok: false, code: a.code, left: a.left };
+    }
+    if (had && !had.done) await this.flush();
+    const a = await this.attempt(cls, sid, pin);
+    if (!a.ok) return { ok: false, code: a.code, left: a.left };
+    if (norm(newPin) === DEFAULT_PIN) return { ok: false, code: 'defaultpin' };
+    if (norm(newPin) === a.pin) return { ok: false, code: 'samepin' };
+    const now = this.jobs.get(k);
+    if (now && !now.done) return { nope: true }; // อีกเครื่องเพิ่งตั้งของรหัสเดียวกัน
+    const j = { i: crypto.randomUUID(), c: cls, s: norm(sid), o: a.pin, n: newPin, t: Date.now() };
+    this.jobs.set(k, j);
+    this.sql.exec('INSERT OR REPLACE INTO jobs (k, v) VALUES (?, ?)', k, JSON.stringify(j));
+    if (!this.flushing) await this.ctx.storage.setAlarm(Date.now() + 15000); // เผื่อเครื่องดับกลางทาง
+    this.later(this.flush());
+    return a.answer;
+  }
+
+  flush() { return this.flushing ||= this.flush_().finally(() => { this.flushing = null; }); }
+  async flush_() {
+    await sleep(300); // รอเพื่อนที่ตั้งพร้อมกัน
+    try {
+      for (;;) {
+        const list = [...this.jobs].filter(([, j]) => !j.done).slice(0, 100);
+        if (!list.length) break;
+        const r = await this.call({ pins: list.map(([, { i, c, s, o, n }]) => ({ i, c, s, o, n })) });
+        let left = 0;
+        for (const [k, j] of list) {
+          const code = r.done[j.i];
+          if (code === 'ok') j.done = Date.now();
+          else if (['bad', 'noclass', 'setup'].includes(code) || Date.now() - j.t > JOB_LIFE) { // อาจารย์แก้ PIN หรือลบนักเรียนไปก่อน ใช้ของในชีต
+            console.warn('ตั้ง PIN ไม่ได้: ' + code);
+            this.jobs.delete(k);
+            this.rooms.delete(j.c);
+          } else { left++; continue; }
+          this.sql.exec('DELETE FROM jobs WHERE k = ?', k);
+        }
+        if (left) throw new Error('เหลือ PIN ' + left);
+      }
+      this.tries = 0;
+      await this.ctx.storage.deleteAlarm();
+    } catch (e) {
+      for (const [k, j] of this.jobs) if (!j.done && Date.now() - j.t > JOB_LIFE) { this.jobs.delete(k); this.sql.exec('DELETE FROM jobs WHERE k = ?', k); }
+      await this.ctx.storage.setAlarm(Date.now() + Math.min(5000 * 2 ** this.tries++, 600000));
+      throw e;
+    }
+  }
+  async alarm() {
+    if ([...this.jobs.values()].some(j => !j.done)) await this.flush().catch(e => console.warn('alarm ' + e));
+  }
+}

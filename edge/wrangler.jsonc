@@ -1,0 +1,20 @@
+{
+  "name": "baoraeng-score",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [
+    { "name": "TEACHER", "class_name": "Teacher" },
+    { "name": "VAULT", "class_name": "Vault" }
+  ] },
+  "exports": {
+    "Teacher": { "type": "durable-object", "storage": "sqlite" },
+    "Vault": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "vars": {
+    "ORIGIN": "https://baoraeng.onrender.com",
+    "SERVER": "https://script.google.com/macros/s/AKfycbzxnl1oKWQaAu2I0sXpSl0ldWbvndXlJnNcmoyVdc5qgnX_VNiyrHi9030l70emcfhI/exec",
+    "SHEETS": "https://script.google.com/macros/s/"
+  }
+}
