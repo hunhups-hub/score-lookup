@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-i+lA6ikSPCIbdYsX8/mCMubcLhCnQ0I7ZgcrYuV8wRA=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-FslahBADkNMWDodMTuDbmoHFIOcOoBQtPb5aVVn1JVw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-FslahBADkNMWDodMTuDbmoHFIOcOoBQtPb5aVVn1JVw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -84,6 +84,11 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--ring);outl
 [data-deco=pixel] :is(select,input,.go,.out){border:3px solid var(--ink)}[data-deco=pixel] .go{box-shadow:0 6px 0 var(--ink);margin-bottom:6px}[data-deco=pixel] .go:active{box-shadow:0 2px 0 var(--ink);translate:0 4px}
 [data-deco=thai] main{border-top:5px double var(--ring)}[data-deco=thai] .go{box-shadow:inset 0 0 0 3px var(--btn),inset 0 0 0 4px #e3bd6d}[data-deco=thai] .sum{border-top:4px double var(--ring)}
 [data-deco=retro] header h1{font-size:26px;line-height:1.6}
+/* แถบลองแนว ขึ้นเฉพาะลิงก์ &look= */
+.try{position:fixed;z-index:9;left:50%;bottom:14px;translate:-50% 0;display:flex;align-items:center;padding:5px;border-radius:30px;background:#10131f;color:#fff;font-size:15px;white-space:nowrap;box-shadow:0 0 0 1px #ffffff2e,0 14px 34px -8px #000a}
+.try button,.try a{font:inherit;min-width:46px;min-height:46px;border:0;border-radius:24px;background:none;color:inherit;cursor:pointer}.try button{font-size:26px;line-height:1}.try button:hover{background:#ffffff1f}
+.try b{font-weight:500;min-width:7.6em;text-align:center}.try small{display:block;font-size:12.5px;line-height:1.2;opacity:.75}
+.try a{display:grid;place-items:center;padding:0 18px;margin-left:4px;background:#d8a94f;color:#10131f;font-weight:500;text-decoration:none}.try :focus-visible{outline-color:#d8a94f}
 </style>
 <script>{const f=document.getElementById('fonts'),on=()=>{f.media='all'};if(f.sheet)on();else f.addEventListener('load',on)}
 window.TEACHER = (/^[\w-]{1,40}$/.exec(new URLSearchParams(location.search).get('t') || '') || [''])[0];
@@ -241,8 +246,9 @@ function buildResult_(header, row, maxRow, c) {
     document.head.append(Object.assign(document.createElement('meta'), { name: 'theme-color', content: main }));
   }
 
-  // ลิงก์ที่ต่อท้ายด้วย &look=ชื่อแบบ ใช้ดูตัวอย่าง รับเฉพาะชื่อแบบสำเร็จ (ใส่ข้อความเองผ่านลิงก์ไม่ได้)
-  const q = /[?&]look=([\w-]{1,40})/.exec(location.search), only = q && own(LOOKS, q[1]) ? q[1] : '';
+  // ลิงก์ที่ต่อท้ายด้วย &look=ชื่อแบบ ใช้ลองแนว รับเฉพาะชื่อแบบสำเร็จ (ใส่ข้อความเองผ่านลิงก์ไม่ได้)
+  const q = /[?&]look=([\w-]{1,40})/.exec(location.search);
+  let only = q && own(LOOKS, q[1]) ? q[1] : '';
   window.LOOK = {
     title: () => title || 'ดูคะแนน',
     head() {
@@ -264,6 +270,33 @@ function buildResult_(header, row, maxRow, c) {
       LOOK.head();
     }
   };
+  // แถบลองแนว: กดดูแนวถัดไปได้โดยไม่ต้องเข้าใหม่ และส่งชื่อแนวมาทาง LINE นักเรียนที่เปิดลิงก์ปกติไม่เห็นแถบนี้
+  // ชื่อเรียงตาม LOOKS (หน้า /#look ของเว็บใช้ชื่อเดียวกัน)
+  const THAI = 'สวนใบไม้ กระดานดำ อวกาศ ซากุระ ลายไทย เกมพิกเซล ใต้ทะเล ภูเขาหมอก ทะเลยามเย็น เมืองกลางคืน โคมลอย ห้องสมุด สมุดโน้ต ห้องแล็บ เรขาคณิต แผงวงจร ดนตรี สนามกีฬา สีน้ำ พู่กันจีน คลื่นญี่ปุ่น เรโทร อาร์ตเดโค แมวเหมียว แผนที่โบราณ'.split(' ');
+  if (only) document.addEventListener('DOMContentLoaded', () => {
+    const all = Object.keys(LOOKS), T = window.TEACHER, demo = T === 'k42be50', at = id => document.getElementById(id);
+    const el = (tag, text, o) => Object.assign(document.createElement(tag), { textContent: text }, o);
+    const bar = el('div', '', { className: 'try' }), name = el('b', ''), use = el('a', 'ใช้แนวนี้', { target: '_blank', rel: 'noopener' });
+    const go = k => {
+      const i = (all.indexOf(only) + k + all.length) % all.length;
+      only = all[i];
+      LOOK.set('');
+      name.replaceChildren(THAI[i], el('small', `แนวที่ ${i + 1} จาก ${all.length}`));
+      use.href = 'https://line.me/R/oaMessage/%40722iomkm/?' + encodeURIComponent(`อยากใช้แนว ${THAI[i]} (${only}) กับหน้าดูคะแนนของนักเรียน\nลิงก์เว็บนักเรียน: ${demo ? '' : 'https://baoraeng.onrender.com/s/?t=' + T}`);
+      if (k) history.replaceState(null, '', `?t=${T}&look=${only}`);
+    };
+    bar.append(el('button', '‹', { type: 'button', ariaLabel: 'แนวก่อนหน้า', onclick: () => go(-1) }), name, el('button', '›', { type: 'button', ariaLabel: 'แนวถัดไป', onclick: () => go(1) }), use);
+    document.body.append(bar);
+    document.querySelector('main').style.paddingBottom = '110px';
+    go(0);
+    // หน้าตัวอย่างของเรา กรอกให้เลย เหลือแค่กดดูคะแนน
+    const k = demo && setInterval(() => {
+      if (at('cls').options.length < 2) return;
+      clearInterval(k);
+      if (!at('sid').value) { at('cls').value = 'ม.4-1'; at('sid').value = '10001'; at('pin').value = '1234'; }
+    }, 150);
+  });
+
   let saved = window.INFO;
   try { saved = saved || JSON.parse(localStorage.getItem('info_' + window.TEACHER)); } catch (e) {}
   if (only || saved && saved.classes) LOOK.set(saved && saved.look);
