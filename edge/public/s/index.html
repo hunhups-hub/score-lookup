@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-BYcULcn+mGaniWi3xEIylKWQEq4RZSJ7aSLMguC1BQE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-ov8mHLk79x7VFVFzJSVjOIhaqnC1AZj8BKN71I5Dnr0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -226,7 +226,7 @@ function buildResult_(header, row, maxRow, c) {
     });
   }
 
-  // ระบบกลางไม่ว่างหรือเต็มโควตา เครื่องที่เคยเปิดถามชีตตรงๆ ด้วยบัตรใบเดิมได้
+  // ระบบกลางไม่ว่าง เครื่องที่เคยเปิดถามชีตตรงๆ ด้วยบัตรใบเดิมได้
   async function viaGoogle(q) {
     try { return await call('info', q); } catch (e) {
       const r = pass() && info.direct > 2 ? await direct('info', { warm: q.cls }) : null;

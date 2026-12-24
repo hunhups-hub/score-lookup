@@ -3,8 +3,7 @@
 //   ที่บันทึก: ชื่อวิชา/ชื่อห้อง, จำนวนครั้งที่ใส่ PIN ผิด, และ PIN ใหม่ที่ยังเขียนลงชีตไม่เสร็จ (ลบทันทีที่เขียนแล้ว)
 // - ขออะไรไม่ได้หรือมีปัญหา ตอบ { nope: true } แล้วหน้านักเรียนไปทาง Google เหมือนเดิม
 // - ขอข้อมูลห้องจากชีตด้วยลายเซ็น RSA กุญแจลับสร้างและเก็บใน Vault ใช้แค่ในโค้ดชุดนี้ ชีตดึงกุญแจสาธารณะจาก /key ไปตรวจ
-// - โควตาฟรีของวันหมด (คำขอเกิน 100,000) ทุกอย่างในไฟล์นี้หยุดจนถึง 07:00 น. หน้านักเรียนไปทาง Google เอง
-//   PIN ที่ตั้งไว้ก่อนหน้านั้นเขียนลงชีตต่อได้โดยไม่ต้องขอโควตาเพิ่ม (ดู signer และ flush_)
+// - ตอนที่ไฟล์นี้ทำงานไม่ได้ หน้านักเรียนไปทาง Google เอง PIN ที่ตั้งไว้ก่อนหน้านั้นยังเขียนลงชีตต่อได้ (ดู signer และ flush_)
 import { DurableObject } from 'cloudflare:workers';
 import CLIPS from '../clips.json';
 
@@ -149,7 +148,7 @@ export class Teacher extends DurableObject {
 
   /* ---------- ข้อมูลวิชาและห้อง ---------- */
 
-  // เขียนลงดิสก์เฉพาะเมื่อเนื้อหาเปลี่ยนหรือเพิ่งเช็กสถานะมา อ่านชีตเฉยๆ ไม่ต้องเขียน (จำนวนครั้งที่เขียนต่อวันมีจำกัด)
+  // เขียนลงดิสก์เฉพาะเมื่อเนื้อหาเปลี่ยนหรือเพิ่งเช็กสถานะมา อ่านชีตเฉยๆ ไม่ต้องเขียน
   setInfo(d) {
     const text = JSON.stringify({ ...d, at: 0 });
     this.info = d;
@@ -208,7 +207,7 @@ export class Teacher extends DurableObject {
     return r.code === 'auth' || r.code === 'badrequest' ? null : r;
   }
 
-  // ขอกุญแจจาก Vault ครั้งเดียวต่อการตื่น 1 ครั้ง หลังจากนั้นเขียน PIN ลงชีตได้เองถึงโควตาคำขอจะหมดพอดี
+  // ขอกุญแจจาก Vault ครั้งเดียวต่อการตื่น 1 ครั้ง หลังจากนั้นเขียน PIN ลงชีตได้เองโดยไม่ต้องถามใครอีก
   signer() {
     return this.signing ||= vault(this.env).secret().then(k => crypto.subtle.importKey('jwk', k, ALG, false, ['sign'])).catch(e => { this.signing = null; throw e; });
   }
@@ -229,6 +228,8 @@ export class Teacher extends DurableObject {
     this.setInfo({ ...this.info, subject: r.subject, open: r.open, notice: r.notice, classes: r.classes, at });
     for (const k of this.rooms.keys()) if (!r.classes.includes(k)) this.rooms.delete(k);
     if (!cls) return;
+    // อาจารย์แตะช่อง PIN ของใคร = ปลดล็อกคนนั้น แม้ PIN จะเหมือนเดิม
+    for (const [id, when] of r.free || []) this.sql.exec('DELETE FROM fails WHERE k = ? AND sumtill < ?', this.key(cls, id), when + SUM);
     const m = r.room, room = { at, code: !r.open ? 'closed' : !m ? 'noclass' : m.code || '' };
     if (!room.code) Object.assign(room, { h: m.h, m: m.m, r: m.r, ids: new Map(m.r.map((x, i) => [x[0], i])) });
     this.rooms.set(cls, room);
@@ -367,7 +368,7 @@ export class Teacher extends DurableObject {
       if (this.waiting()) this.later(this.flush()); // มีคนตั้งเข้ามาพอดีตอนกำลังจบรอบ
     }, e => { this.flushing = null; throw e; });
   }
-  // ชีตไม่ว่างลองใหม่ตรงนี้ก่อนราวครึ่งนาที ยังไม่ได้ค่อยพึ่งนาฬิกาปลุก ซึ่งกินโควตาคำขอและไม่ดังถ้าโควตาหมด
+  // ชีตไม่ว่างลองใหม่ตรงนี้ก่อนราวครึ่งนาที ยังไม่ได้ค่อยพึ่งนาฬิกาปลุก
   async flush_() {
     await sleep(300); // รอเพื่อนที่ตั้งพร้อมกัน
     for (let i = 0; i < 4; i++) {
