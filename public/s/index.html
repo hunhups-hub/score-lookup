@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-FslahBADkNMWDodMTuDbmoHFIOcOoBQtPb5aVVn1JVw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-mj8A1yPMdFJZDDABDy6JrgKFl4ovctRRnYGOJiXx6Dg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -34,9 +34,10 @@ body{background:var(--paper);color:var(--ink);font:17px/1.6 Anuphan,"Noto Sans T
 header{position:relative;isolation:isolate;color:var(--on);padding:34px 24px 26px;transition:color .3s}
 header::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--navy) var(--top) 50% 50%/cover;transition:opacity .3s}
 header h1{font:var(--hw) 32px/1.45 var(--serif);margin:0;overflow-wrap:anywhere;text-wrap:balance}
+h1 b{display:inline-block;max-width:100%;font-weight:inherit}
 header p{margin:4px 0 0;font-size:16px;color:var(--on2);overflow-wrap:anywhere}
 main{padding:24px 24px 36px;background:var(--paper)}
-.notice{margin:0 0 20px;padding:13px 16px;background:var(--tint);border-radius:var(--r);font-size:15px}
+.notice{margin:0 0 20px;padding:13px 16px;background:var(--tint);border-radius:var(--r);font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
 label{display:block;font-weight:500;margin:0 0 6px}
 .f{margin-bottom:20px}
 select,input{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:var(--r);padding:10px 14px;min-height:54px}
@@ -56,8 +57,9 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--ring);outl
 .val{flex:none;font:400 30px/1.3 var(--serif);font-variant-numeric:tabular-nums}
 .val small{font:400 16px Anuphan,"Noto Sans Thai",sans-serif;color:var(--soft)}
 .val.none{font:400 15px/1.6 Anuphan,"Noto Sans Thai",sans-serif;color:var(--soft)}
+.val.say{max-width:64%;font:500 17px/1.5 Anuphan,"Noto Sans Thai",sans-serif;text-align:right;overflow-wrap:anywhere}
 .sum{font-weight:600;border-bottom:0;border-top:1px solid var(--ink);margin-top:-1px}
-.sum .val{font-size:38px;font-weight:300}.sum .val.none{font-size:15px;font-weight:400}
+.sum .val{font-size:38px;font-weight:300}.sum .val.none{font-size:15px;font-weight:400}.sum .val.say{font-size:19px;font-weight:600}
 .note{margin:14px 0 0;color:var(--red);font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .out{flex:1;font:inherit;font-weight:500;color:var(--ink);background:var(--field);border:1px solid var(--out);border-radius:var(--r);min-height:52px;padding:0 18px;cursor:pointer;transition:background .18s}
@@ -621,19 +623,19 @@ function buildResult_(header, row, maxRow, c) {
   }
 
   function renderResult(d) {
-    const rows = d.scores.map(s => `<li><span class="lab">${esc(s.label)}</span>` +
-      (has(s.value)
-        ? `<span class="val">${esc(s.value)}${has(s.max) ? ` <small>/ ${esc(s.max)}</small>` : ''}</span>`
-        : `<span class="val none">ยังไม่มีคะแนน</span>`) + '</li>').join('');
-    const t = d.total;
-    const total = has(t.value)
-      ? `<span class="val">${esc(t.value)}${has(t.max) ? ` <small>/ ${esc(t.max)}</small>` : ''}</span>`
+    // ข้อความยาว (เช่น ยังไม่ส่ง) ใช้ตัวเล็กลงและขึ้นบรรทัดใหม่ได้ ตัวเลขกับคำสั้นยังตัวใหญ่
+    const val = (v, max) => has(v)
+      ? `<span class="val${String(v).length > (/[^\d\s.,/%+-]/.test(v) ? 6 : 12) ? ' say' : ''}">${esc(v)}${has(max) ? ` <small>/&nbsp;${esc(max)}</small>` : ''}</span>`
       : `<span class="val none">ยังไม่มีคะแนน</span>`;
-    $('title').textContent = d.name || LOOK.title();
+    const rows = d.scores.map(s => `<li><span class="lab">${esc(s.label)}</span>${val(s.value, s.max)}</li>`).join('');
+    const total = val(d.total.value, d.total.max);
+    // ชื่อยาวขึ้นบรรทัดใหม่ตรงช่องว่าง ไม่ตัดกลางชื่อ
+    if (d.name) $('title').innerHTML = esc(d.name).split(/\s+/).map(w => `<b>${w}</b>`).join(' ');
+    else $('title').textContent = LOOK.title();
     $('subject').textContent = [info && info.subject, d.className && String(d.className).replace(/-/g, '\u2060-\u2060')].filter(Boolean).join(' · ');
     $('result').innerHTML = `<ul class="rows">${rows}</ul>
     <div class="sum"><span>รวมตอนนี้</span>${total}</div>
-    ${has(d.grade) ? `<div class="sum"><span>เกรด</span><span class="val">${esc(d.grade)}</span></div>` : ''}
+    ${has(d.grade) ? `<div class="sum"><span>เกรด</span>${val(d.grade)}</div>` : ''}
     ${has(d.note) ? `<p class="note">ครูฝากบอก: ${esc(d.note)}</p>` : ''}
     <div class="acts">
       <button class="out" id="pwBtn" type="button">เปลี่ยน PIN</button>
