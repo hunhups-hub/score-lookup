@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-cgZAzCAMxGUvQHG8rHWMYZe7LliHXnvbF3xRfGtR8NI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-ov8mHLk79x7VFVFzJSVjOIhaqnC1AZj8BKN71I5Dnr0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -217,32 +217,49 @@ function buildResult_(header, row, maxRow, c) {
   }
   // ถามทางด่วนก่อน ถ้าช้าผิดปกติเริ่มถาม Google คู่กันไป ใครมาก่อนใช้อันนั้น
   function askInfo(q) {
-    if (edgeOff) return call('info', q);
+    if (edgeOff) return viaGoogle(q);
     return new Promise((ok, bad) => {
       let left = 1, asked = false;
-      const google = () => { if (!asked) { asked = true; left++; call('info', q).then(ok, e => { if (!--left) bad(e); }); } };
+      const google = () => { if (!asked) { asked = true; left++; viaGoogle(q).then(ok, e => { if (!--left) bad(e); }); } };
       const k = setTimeout(google, q.fresh ? 8000 : 4000); // แบบ fresh รออ่านชีตราว 3 วินาทีเป็นปกติ หน้าขึ้นจากของที่จำไว้แล้ว ไม่ต้องรีบไปแย่งคิวระบบกลาง
       edge('info', q, 15000).then(r => { clearTimeout(k); if (r) return ok(r); google(); if (!--left) bad(new Error('edge')); });
     });
   }
 
+  // ระบบกลางไม่ว่าง เครื่องที่เคยเปิดถามชีตตรงๆ ด้วยบัตรใบเดิมได้
+  async function viaGoogle(q) {
+    try { return await call('info', q); } catch (e) {
+      const r = pass() && info.direct > 2 ? await direct('info', { warm: q.cls }) : null;
+      if (!r || !r.ok) throw e;
+      return { ...info, subject: r.subject, open: r.open, notice: r.notice, classes: r.classes };
+    }
+  }
+
+  // บัตรผ่านถึงชีต: ตัวเชื่อมรุ่นใหม่ (direct 3) รับใบที่หมดอายุแล้วไม่เกิน 30 วัน จึงดูคะแนนได้โดยไม่ต้องพึ่งระบบกลาง
+  function pass() {
+    const p = info && info.pass;
+    return p && p.x * 1000 > Date.now() + (info.direct > 2 ? -29 * 864e5 : 30000) ? p : null;
+  }
+  let asking = null;
+  function renew() {
+    return asking ||= send('info', {}).then(d => {
+      if (!d || d.off && d.retry) throw new Error('busy'); // ระบบกลางไม่ว่าง ให้ queue ลองใหม่
+      if (d.pass) info = { ...d, edge: info && info.edge };
+    }).finally(() => { asking = null; });
+  }
+
   // ทางตรง: ถามชีตของอาจารย์เลยด้วยบัตรผ่าน; คืน null = ใช้ทางนี้ไม่ได้ ให้ไปทางระบบกลาง
   async function direct(action, q, ms = 15000) {
-    let p = info && info.pass;
-    // เปิดหน้าทิ้งไว้จนบัตรหมดอายุ ขอใบใหม่ก่อน
-    if (p && p.x * 1000 < Date.now() + 30000 && action !== 'warm') {
-      const d = await send('info', {}).catch(() => null);
-      if (d && d.pass) info = { ...d, edge: info.edge };
-      p = info.pass;
+    for (let i = 0; i < 2 && info && info.direct; i++) {
+      if (!pass()) { if (action === 'warm') return null; await renew(); }
+      const p = pass();
+      if (!p) return null;
+      const r = await post(p.u, { ...q, action, pass: { x: p.x, s: p.s } }, ms);
+      if (r && r.code === 'error') throw new Error('busy'); // ชีตสะดุดหรือคนเยอะ ให้ queue ลองใหม่; ถ้าเป็นการตั้ง PIN อาจบันทึกไปแล้ว setPin จะเช็กก่อน
+      if (r && !['auth', 'badrequest'].includes(r.code)) return action === 'info' ? r : shape(r, q.cls);
+      info.pass = null; // ชีตไม่รับใบนี้ (อาจารย์เปิดใช้งานใหม่) ขอใบใหม่ 1 ครั้ง
     }
-    if (!p || p.x * 1000 < Date.now() + 30000) return null;
-    const r = await post(p.u, { ...q, action, pass: { x: p.x, s: p.s } }, ms);
-    if (r && r.code === 'error') throw new Error('busy'); // ชีตสะดุดหรือคนเยอะ ให้ queue ลองใหม่; ถ้าเป็นการตั้ง PIN อาจบันทึกไปแล้ว setPin จะเช็กก่อน
-    if (!r || ['auth', 'badrequest'].includes(r.code)) {
-      info.pass = null;
-      return null;
-    }
-    return shape(r, q.cls);
+    return null;
   }
   function shape(r, cls) {
     if (r.ok) return r.row ? { ok: true, data: { ...buildResult_(r.header, r.row, r.maxRow, columns_(r.header)), className: cls } } : { ok: true };
@@ -338,7 +355,7 @@ function buildResult_(header, row, maxRow, c) {
     if (fast) return shape(fast, cls);
     const once = async () => (await direct('changePin', q, 40000)) || call('pin', { ...q, show }, 1);
     // ตัวเชื่อมรุ่นใหม่จำคำขอเดิมได้ ส่งซ้ำแล้วไม่บันทึกซ้ำ
-    if (info && info.direct === 2) {
+    if (info && info.direct > 1) {
       const r = await queue(() => direct('changePin', q, 40000), () => send('pin', { ...q, show }));
       if (r) return r;
     }
@@ -394,23 +411,34 @@ function buildResult_(header, row, maxRow, c) {
   }
 
   // ขึ้นหน้าจากของที่จำไว้ก่อน (ในเครื่องนี้หรือในระบบ) แล้วค่อยถามของจริงเบื้องหลัง
-  async function start() {
+  async function load() {
     const saved = window.INFO || (() => { try { return JSON.parse(store.get('info_' + T)); } catch (e) { return null; } })();
-    try {
-      if (saved && saved.classes) renderInfo(saved);
-      else {
-        const quick = await askInfo({});
-        renderInfo(quick);
-        if (!quick.stale) { if (!quick.off) { store.set('info_' + T, JSON.stringify(quick)); warm(); } return; }
+    if (saved && saved.classes) renderInfo(saved);
+    else {
+      const quick = await askInfo({});
+      renderInfo(quick);
+      if (!quick.stale) {
+        if (quick.off) return;
+        store.set('info_' + T, JSON.stringify(quick));
+        if (quick.edge && quick.classes.length === 1) warmed[quick.classes[0]] = Date.now(); // มีห้องเดียว ทางด่วนเตรียมให้แล้ว
+        return warm();
       }
-      const cls = $('cls').value;
-      if (cls) warmed[cls] = Date.now();
-      const d = await askInfo({ fresh: true, cls });
-      renderInfo(d);
-      if (!d.off) { store.set('info_' + T, JSON.stringify(d)); warm(); }
-      else if (!d.retry) store.set('info_' + T, '');
-    } catch (e) {
-      if (!info) renderInfo({ off: true, retry: true, msg: 'เชื่อมต่อไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่' });
+    }
+    const cls = $('cls').value;
+    if (cls) warmed[cls] = Date.now();
+    const d = await askInfo({ fresh: true, cls });
+    renderInfo(d);
+    if (!d.off) { store.set('info_' + T, JSON.stringify(d)); warm(); }
+    else if (!d.retry) store.set('info_' + T, '');
+  }
+  // เปิดครั้งแรกแล้วยังต่อไม่ได้ (ทั้งโรงเรียนเปิดพร้อมกัน หรือเน็ตหลุด) ลองต่อให้เองราว 2 นาที
+  async function start() {
+    for (let i = 1; ; i++) {
+      try { await load(); if (!info || !(info.off && info.retry)) return; } catch (e) { if (info && !info.off) return; }
+      const last = i >= 9;
+      renderInfo({ off: true, retry: true, msg: last ? 'เชื่อมต่อไม่ได้ เช็กอินเทอร์เน็ตแล้วลองใหม่' : 'ยังเชื่อมต่อไม่ได้ อาจมีคนเข้าเยอะหรืออินเทอร์เน็ตหลุด กำลังลองใหม่ให้เอง' });
+      if (last) return;
+      await wait(3000 + Math.random() * 6000);
     }
   }
 
@@ -492,7 +520,7 @@ function buildResult_(header, row, maxRow, c) {
     } finally { done(); }
   });
 
-  function logout() {
+  function logout(auto) {
     cred = null;
     $('title').textContent = 'ดูคะแนน';
     $('subject').textContent = (info && info.subject) || 'ระบบดูคะแนนนักเรียน';
@@ -506,8 +534,20 @@ function buildResult_(header, row, maxRow, c) {
     $('err').textContent = '';
     $('login').hidden = false;
     if (info) renderInfo(info);
-    $('sid').focus();
+    if (auto !== true) $('sid').focus();
   }
+
+  // เครื่องที่ใช้ร่วมกันแล้วลืมกดออก: ไม่แตะหน้าจอ 5 นาที ออกให้เอง คนถัดไปจะได้ไม่เห็นคะแนนหรือเปลี่ยน PIN แทน
+  let used = Date.now();
+  function idle() {
+    if (!cred || Date.now() - used < 300000) return;
+    logout(true);
+    $('err').textContent = 'ออกให้แล้ว เพราะไม่ได้ใช้งาน 5 นาที';
+  }
+  ['pointerdown', 'keydown', 'scroll'].forEach(n => addEventListener(n, () => { idle(); used = Date.now(); }, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', idle);
+  addEventListener('pageshow', idle);
+  setInterval(idle, 10000);
 
   $('form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -559,6 +599,11 @@ function buildResult_(header, row, maxRow, c) {
   }
 
   started = start();
+
+  // เว็บเปิดไม่ได้วันไหน เครื่องที่เคยเปิดหน้านี้จะได้หน้าที่เก็บไว้แทน แล้วดูคะแนนได้ตามปกติ (sw.js)
+  if (navigator.serviceWorker && !(window.google && google.script)) {
+    addEventListener('load', () => navigator.serviceWorker.register('/s/sw.js', { scope: '/s/' }).catch(() => {}));
+  }
 }
 </script>
 </body>
