@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-iugQiQCk4xSeNuP+9QjQjh9+i0Jh4bhJy4aPIjvxrls='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-Eoz9jMVI/jXf4YEvbcCTOJSrRYlQCog6DN3aCzRI75E='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>สร้างเว็บดูคะแนนจากไฟล์ Excel | BaoRaeng</title>
 <script>if(localStorage.lang==='en')document.documentElement.lang='en'</script>
@@ -175,7 +175,7 @@ footer{background:var(--deep);color:#c9cddb;padding:34px max(5vw,18px);font-size
       <p><span lang="th">หรือลากไฟล์มาวางตรงนี้</span><span lang="en">or drop it here</span></p><p class="small"><span lang="th">.xlsx หรือ .csv หลายไฟล์พร้อมกันได้</span><span lang="en">.xlsx or .csv, several files at once is fine</span></p></label>
     <p class="err" id="err1" role="alert"></p>
     <ul class="facts"><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ไม่ต้องสมัคร</span><span lang="en">No sign-up</span></li><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ไม่ต้องติด&#8288;ตั้ง</span><span lang="en">Nothing to install</span></li><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ลองฟรี 14&nbsp;วัน</span><span lang="en">Free for 14 days</span></li></ul>
-    <p class="safe small"><svg class="i"><use href="#t-lock"/></svg><span lang="th">คะแนนถูกเข้า&#8288;รหัสในเครื่องนี้ก่อนส่ง เราเปิดดูไม่ได้</span><span lang="en">Scores are encrypted on this device first. We cannot read them.</span></p>
+    <p class="safe small"><svg class="i"><use href="#t-lock"/></svg><span lang="th">คะแนนถูกเข้า&#8288;รหัสในเครื่องนี้ก่อนส่ง เราเปิดดูไม่&#8288;ได้</span><span lang="en">Scores are encrypted on this device first. We cannot read them.</span></p>
     <p class="alt"><button type="button" class="lk" id="sample"><span lang="th">ลองด้วยไฟล์ตัวอย่าง</span><span lang="en">Try it with a sample file</span></button><button type="button" class="lk" id="pasteBtn" aria-expanded="false" aria-controls="paste"><span lang="th">วางตารางที่คัด&#8288;ลอกมา</span><span lang="en">Paste a copied table</span></button></p>
     <div id="paste" hidden><label class="t" for="pasteText"><span lang="th">เลือกตารางใน Excel หรือ Google Sheets รวมแถวหัวตาราง กดคัด&#8288;ลอก แล้วมาวางที่นี่</span><span lang="en">Select the table in Excel or Google Sheets with its header row, copy it, then paste it here</span></label><textarea id="pasteText" spellcheck="false"></textarea><button type="button" class="btn b s" id="pasteGo"><span lang="th">อ่านตาราง</span><span lang="en">Read the table</span></button></div>
   </div></div></div>
@@ -216,7 +216,7 @@ footer{background:var(--deep);color:#c9cddb;padding:34px max(5vw,18px);font-size
     <div class="acts"><button type="button" class="btn d s" id="copyMsg"><span lang="th">คัด&#8288;ลอกข้อความพร้อมวิธีเข้า</span><span lang="en">Copy a message with instructions</span></button><button type="button" class="btn d s" id="share" hidden><span lang="th">แชร์</span><span lang="en">Share</span></button><a class="btn d s" id="view" target="_blank" rel="noopener"><span lang="th">เปิดดูแบบนักเรียน</span><span lang="en">Open as a student</span></a></div>
     <p style="margin-top:16px"><span lang="th">ครั้งแรกนักเรียนใส่รหัสของตัวเองกับ PIN <b>0000</b> แล้วระบบให้ตั้ง PIN ใหม่ ลิ&#8288;งก์เดียวใช้ได้ทุกห้อง</span><span lang="en">The first time, students enter their own ID and the PIN <b>0000</b>, then set a new PIN. One link works for every class.</span></p>
     <p class="small mute" style="margin-top:8px"><span lang="th">ส่งให้เฉพาะนักเรียนในห้อง อย่าโพสต์ที่สาธารณะ ท้ายลิ&#8288;งก์มีกุญแจเปิดคะแนน ต้องคัด&#8288;ลอกให้ครบทั้งเส้น</span><span lang="en">Share it only with your class, never in public. The end of the link is the key, so always copy the whole link.</span></p>
-    <details class="small"><summary class="lk"><span lang="th">ลิ&#8288;งก์เปิดไม่ได้ในวันไหน ใช้ลิ&#8288;งก์สำรอง</span><span lang="en">Backup link, for a day the link does not open</span></summary><div class="row"><input type="text" id="link2" readonly data-al="ลิงก์สำรอง|Backup link"><button type="button" class="btn d s" id="copy2"><span lang="th">คัด&#8288;ลอก</span><span lang="en">Copy</span></button></div></details></div>
+    <details class="small"><summary class="lk"><span lang="th">ลิ&#8288;งก์เปิดไม่&#8288;ได้ในวันไหน ใช้ลิ&#8288;งก์สำรอง</span><span lang="en">Backup link, for a day the link does not open</span></summary><div class="row"><input type="text" id="link2" readonly data-al="ลิงก์สำรอง|Backup link"><button type="button" class="btn d s" id="copy2"><span lang="th">คัด&#8288;ลอก</span><span lang="en">Copy</span></button></div></details></div>
     <div class="qr"><div id="qr"></div><button type="button" class="lk" id="qrdl"><span lang="th">บันทึกรูป QR</span><span lang="en">Save the QR picture</span></button></div></div>
   <div class="pair">
     <div class="box"><h3><span lang="th">คะแนนเปลี่ยน วางไฟล์ใหม่ที่นี่</span><span lang="en">Scores changed? Drop the new file here</span></h3><label class="drop up"><input type="file" class="file" multiple accept=".xlsx,.xlsm,.csv,.tsv"><span class="btn y"><span lang="th">เลือกไฟล์ Excel</span><span lang="en">Choose Excel file</span></span><p class="small"><span lang="th">ได้ดูก่อนว่าอะไรเปลี่ยน ลิ&#8288;งก์และ PIN ใช้ของเดิม</span><span lang="en">You see what changes first. The link and PINs stay the same.</span></p></label><p class="err" id="err3" role="alert"></p></div>
@@ -2842,6 +2842,7 @@ var qrcode = function() {
   const num = n => Number(n).toLocaleString('en-US');
   const people = n => say(num(n) + ' คน', num(n) + (n === 1 ? ' student' : ' students'));
   const rooms = n => say(num(n) + ' ห้อง', num(n) + (n === 1 ? ' class' : ' classes'));
+  const nick = n => n === 'ชื่อ-สกุล' ? say(n, 'Name') : n; // ช่องชื่อเก็บเป็นคำนี้เสมอ เพราะหน้านักเรียนหาจากคำว่า ชื่อ
   // ข้อความจากตัวอ่านไฟล์และจากระบบเป็นภาษาไทย หน้าภาษาอังกฤษแปลที่นี่
   const EN = [
     [/เบราว์เซอร์นี้เก่าเกินไป/, 'This browser is too old. Please update Chrome and try again.'],
@@ -3187,7 +3188,7 @@ var qrcode = function() {
     drawDiff(up);
     const off = F.cols.filter(c => !c.on);
     $('colBox').hidden = !F.cols.length || !F.list.length;
-    $('chips').replaceChildren(...F.cols.map(c => make('button', { type: 'button', 'aria-pressed': String(c.on), onclick: async e => { c.on = !c.on; await build(); drawCheck(); [...$('chips').children][F.cols.indexOf(c)].focus(); } }, icon('t-ok'), c.name)));
+    $('chips').replaceChildren(...F.cols.map(c => make('button', { type: 'button', 'aria-pressed': String(c.on), onclick: async e => { c.on = !c.on; await build(); drawCheck(); [...$('chips').children][F.cols.indexOf(c)].focus(); } }, icon('t-ok'), nick(c.name))));
     $('chipsS').textContent = say('กดชื่อช่องเพื่อเปิดหรือปิด ช่องที่ปิดไว้ไม่ถูกส่งออกจากเครื่องนี้', 'Press a column to turn it on or off. Columns that are off never leave this device.') + (off.some(c => c.auto) ? say(' ช่องที่ดูเป็นข้อมูลส่วนตัวปิดไว้ให้แล้ว', ' Columns that look personal are already off.') : '') + (F.tabs.some(t => (t.a.top || []).some(x => PIN_RE.test(clean(x)))) ? say(' ช่อง PIN ในไฟล์ไม่ได้ใช้ นักเรียนเริ่มที่ 0000 แล้วตั้งเอง', ' The PIN column in the file is not used. Students start with 0000 and set their own.') : '');
     $('make').hidden = $('look').hidden = !F.list.length; // ยังหาช่องรหัสไม่เจอ ให้ทำเรื่องนั้นอย่างเดียวก่อน
     $('fields').hidden = up || F.demo;
@@ -3237,7 +3238,7 @@ var qrcode = function() {
       if (d.same) { li(say(`${n}: เหมือนเดิม`, `${n}: no change`)); continue; }
       const p = [];
       if (d.changed.length) p.push(say(`คะแนนเปลี่ยน ${people(d.changed.length)}`, `scores change for ${people(d.changed.length)}`));
-      if (d.newCols.length) p.push(say('ช่องใหม่ ', 'new columns ') + few(d.newCols, 6));
+      if (d.newCols.length) p.push(say('ช่องใหม่ ', 'new columns ') + few(d.newCols.map(nick), 6));
       if (d.added.length) p.push(say('เพิ่มนักเรียน ', 'added ') + few(d.added.map(x => who(c, x)), 4));
       li(`${n}: ${p.join(' · ') || say('ปรับหัวตาราง', 'header updated')}`);
       if (d.lostCols.length) li(say(`${n}: ช่องที่จะหายไป `, `${n}: columns that go away: `) + few(d.lostCols, 6), 'warn');
@@ -3342,7 +3343,7 @@ var qrcode = function() {
     for (const [id, v] of [['s1', cur.subject], ['s2', cur.notice], ['s3', cur.name], ['s4', cur.email]]) if (document.activeElement !== $(id)) $(id).value = v || '';
     $('planT').textContent = cur.trial ? say('ช่วงทดลองฟรี', 'Free trial') : say('ใช้งานอยู่', 'Active plan');
     $('days').textContent = left == null ? '' : left >= 0 ? say(`เหลือ ${num(left)} วัน`, `${num(left)} ${left === 1 ? 'day' : 'days'} left`) : say('ครบกำหนดแล้ว', 'Past the due date');
-    $('planS').textContent = (cur.until ? say('ใช้ได้ถึง ', 'Works until ') + date(day(cur.until)) + ' ' : '') + say('ปีละ 990 บาท หรือเดือนละ 300 บาท ไม่มีการหักเงินเอง', '990 baht a year or 300 baht a month. Nothing is charged automatically.');
+    $('planS').textContent = (cur.until ? say('ใช้ได้ถึง ', 'Works until ') + date(day(cur.until)) + say(' ', '. ') : '') + say('ปีละ 990 บาท หรือเดือนละ 300 บาท ไม่มีการหักเงินเอง', '990 baht a year or 300 baht a month. Nothing is charged automatically.');
     $('pay').href = cur.pay;
     $('line').hidden = !cur.link || cur.line;
     if (cur.link) $('line').href = 'https://line.me/R/oaMessage/%40722iomkm/?' + encodeURIComponent('รับเตือน ' + cur.link);
@@ -3369,7 +3370,7 @@ var qrcode = function() {
     const c = columns_(r.h);
     $('oneT').textContent = (c.name >= 0 && x.row[c.name]) || x.row[0];
     $('oneS').textContent = [r.name, say('รหัส ', 'ID ') + x.row[0], x.pin ? say('ตั้ง PIN แล้ว', 'PIN is set') : say('ยังใช้ PIN 0000', 'Still on PIN 0000')].join(' · ');
-    $('ed').replaceChildren(...r.h.map((h, i) => i ? make('div', { className: i === c.note || i === c.name ? 'f w' : 'f' }, make('label', { className: 't', htmlFor: 'e' + i }, h, r.m && has(r.m[i]) ? make('small', {}, say(` เต็ม ${r.m[i]}`, ` out of ${r.m[i]}`)) : null), make('input', { type: 'text', id: 'e' + i, value: x.row[i] == null ? '' : String(x.row[i]), maxLength: 500, autocomplete: 'off' })) : null).filter(Boolean));
+    $('ed').replaceChildren(...r.h.map((h, i) => i ? make('div', { className: i === c.note || i === c.name ? 'f w' : 'f' }, make('label', { className: 't', htmlFor: 'e' + i }, nick(h), r.m && has(r.m[i]) ? make('small', {}, say(` เต็ม ${r.m[i]}`, ` out of ${r.m[i]}`)) : null), make('input', { type: 'text', id: 'e' + i, value: x.row[i] == null ? '' : String(x.row[i]), maxLength: 500, autocomplete: 'off' })) : null).filter(Boolean));
     $('err6').textContent = '';
     $('one').showModal();
   }
