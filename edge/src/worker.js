@@ -19,6 +19,7 @@ const SPARE = 600000;  // ให้ใช้ของที่จำไว้ไ
 const PASS_LIFE = 29 * 86400; // ตัวเชื่อม C12 (direct 3) รับบัตรที่หมดอายุแล้วไม่เกิน 30 วัน
 const NOEDGE = 3600000;
 const JOB_LIFE = 7 * 86400000;
+const READS = 20;     // Google ให้ชีตของอาจารย์ 1 คนทำงานพร้อมกันได้ 30 งาน อ่านพร้อมกันไม่เกินเท่านี้ ที่เหลือต่อคิว (ชีตเดียวมีทั้งโรงเรียนได้)
 
 const norm = v => String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, '');
 const mark = v => { let h = 7; for (const c of v) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
@@ -125,6 +126,8 @@ export class Teacher extends DurableObject {
     this.noedge = this.saved && this.read('noedge') || 0;
     this.rooms = new Map();
     this.loading = new Map();
+    this.reads = 0;
+    this.line = [];
     this.jobs = new Map(this.saved ? this.sql.exec('SELECT k, v FROM jobs').toArray().map(r => [r.k, JSON.parse(r.v)]) : []);
     this.tries = this.wake = this.sick = this.asked = 0;
     if (this.waiting()) this.later(this.flush());
@@ -224,7 +227,10 @@ export class Teacher extends DurableObject {
   }
   async load_(cls) {
     if (this.off()) throw new Nope();
-    const at = Date.now(), r = await this.call({ cls });
+    while (this.reads >= READS) await new Promise(go => this.line.push(go));
+    this.reads++;
+    let at, r;
+    try { at = Date.now(); r = await this.call({ cls }); } finally { this.reads--; this.line.shift()?.(); }
     this.setInfo({ ...this.info, subject: r.subject, open: r.open, notice: r.notice, classes: r.classes, at });
     for (const k of this.rooms.keys()) if (!r.classes.includes(k)) this.rooms.delete(k);
     if (!cls) return;
@@ -380,7 +386,10 @@ export class Teacher extends DurableObject {
   async flushOnce(last) {
     try {
       for (;;) {
-        const list = [...this.jobs].filter(([, j]) => !j.done).slice(0, 100);
+        // ห้องเดียวกันไปด้วยกัน เริ่มจากห้องที่รอนานสุด ชีตจะได้เปิดไม่กี่แท็บต่อรอบ
+        const by = new Map();
+        for (const x of this.jobs) if (!x[1].done) by.set(x[1].c, [...by.get(x[1].c) || [], x]);
+        const list = [...by.values()].flat().slice(0, 100);
         if (!list.length) break;
         const r = await this.call({ pins: list.map(([, { i, c, s, o, n }]) => ({ i, c, s, o, n })) });
         let left = 0;
