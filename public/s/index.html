@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-mj8A1yPMdFJZDDABDy6JrgKFl4ovctRRnYGOJiXx6Dg='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-9EPmk0sDjVWtZoB+I5Lcbkx04TW14GNIn3otmf5sEXA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -566,13 +566,26 @@ function buildResult_(header, row, maxRow, c) {
     $('form').hidden = !!shut;
     $('reload').hidden = !shut || !!(d.off && !d.retry);
     if (d.off) return;
-    const pick = $('cls').value || store.get('cls') || '';
     const key = JSON.stringify(d.classes);
     if ($('cls').dataset.k !== key) {
+      const pick = $('cls').value || store.get('cls') || '';
+      $('cls').innerHTML = (d.classes.length === 1 ? '' : '<option value="">เลือกห้อง</option>') + rooms(d.classes);
       $('cls').dataset.k = key;
-      $('cls').innerHTML = (d.classes.length === 1 ? '' : '<option value="">เลือกห้อง</option>') +
-        d.classes.map(c => `<option${c === pick ? ' selected' : ''}>${esc(c)}</option>`).join('');
+      if (d.classes.includes(pick)) $('cls').value = pick;
     }
+  }
+
+  // ไม่กี่ห้องเรียงตามแท็บในชีตของอาจารย์ ตั้งแต่ 10 ห้องเรียงตามชื่อ และแบ่งเป็นชั้น (ม.1, ม.2, …) จะได้ไม่ต้องไล่หาทั้งโรงเรียน
+  function rooms(list) {
+    const opts = a => a.map(c => `<option>${esc(c)}</option>`).join('');
+    if (list.length < 10) return opts(list);
+    const sorted = [...list].sort((a, b) => a.localeCompare(b, 'th', { numeric: true })), by = new Map();
+    for (const c of sorted) {
+      const g = (/^(.*?\d+)\s*(?:ห้อง|[\/.\-])\s*\d/.exec(c) || [])[1] || 'ห้องอื่น';
+      by.set(g, [...by.get(g) || [], c]);
+    }
+    if (by.size < 2 || by.size > list.length / 2) return opts(sorted);
+    return [...by].sort((a, b) => (a[0] === 'ห้องอื่น') - (b[0] === 'ห้องอื่น')).map(([g, a]) => `<optgroup label="${esc(g)}">${opts(a)}</optgroup>`).join('');
   }
 
   // เลือกห้องแล้ว ให้ระบบเตรียมคะแนนของห้องนั้นไว้ระหว่างที่นักเรียนพิมพ์รหัส ไม่สำเร็จก็ไม่เป็นไร
