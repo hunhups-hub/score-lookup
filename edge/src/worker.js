@@ -19,6 +19,7 @@ const SPARE = 600000;  // ให้ใช้ของที่จำไว้ไ
 const PASS_LIFE = 29 * 86400; // ตัวเชื่อม C12 (direct 3) รับบัตรที่หมดอายุแล้วไม่เกิน 30 วัน
 const NOEDGE = 3600000;
 const JOB_LIFE = 7 * 86400000;
+const CALLS = 12;     // แพ็กเกจฟรีให้ 1 เหตุการณ์ (คำขอ 1 ครั้งหรือนาฬิกาปลุก) ออกไปข้างนอกได้ 50 ครั้ง ไปหาชีต 1 ครั้งนับ 2 เกินแล้วไปไหนไม่ได้จนกว่าจะมีเหตุการณ์ใหม่ (ดู spend)
 const READS = 20;     // Google ให้ชีตของอาจารย์ 1 คนทำงานพร้อมกันได้ 30 งาน อ่านพร้อมกันไม่เกินเท่านี้ ที่เหลือต่อคิว (ชีตเดียวมีทั้งโรงเรียนได้)
 
 const norm = v => String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, '');
@@ -126,7 +127,7 @@ export class Teacher extends DurableObject {
     this.noedge = this.saved && this.read('noedge') || 0;
     this.rooms = new Map();
     this.loading = new Map();
-    this.reads = 0;
+    this.reads = this.out = 0;
     this.line = [];
     this.jobs = new Map(this.saved ? this.sql.exec('SELECT k, v FROM jobs').toArray().map(r => [r.k, JSON.parse(r.v)]) : []);
     this.tries = this.wake = this.sick = this.asked = 0;
@@ -136,7 +137,15 @@ export class Teacher extends DurableObject {
   write(k, v) { this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
   later(p) { this.ctx.waitUntil(p.catch(e => { if (!(e instanceof Nope)) console.warn(String(e)); })); }
 
+  // ทั้งโรงเรียนตั้ง PIN พร้อมกันต้องไปหาชีตหลายสิบครั้งทั้งที่ไม่มีใครขออะไรเข้ามาแล้ว ใกล้ครบโควตาจึงเรียกตัวเอง 1 ครั้ง = เหตุการณ์ใหม่ ได้โควตาใหม่
+  more() { this.out = 0; }
+  async spend() {
+    while (this.out >= CALLS) await (this.topping ||= this.env.TEACHER.get(this.ctx.id).more().catch(e => { console.warn('more: ' + e); this.out = 0; }).finally(() => { this.topping = null; }));
+    this.out++;
+  }
+
   async ask(q) {
+    this.out = 0;
     if (this.t !== q.t) { this.t = q.t; }
     try {
       if (q.fn === 'info') return await this.getInfo(q);
@@ -172,6 +181,7 @@ export class Teacher extends DurableObject {
   // ระบบกลาง: เปิดใช้อยู่ไหม และบัตรผ่านไปหาชีต
   pull() { return this.pulling ||= this.pull_().finally(() => { this.pulling = null; }); }
   async pull_() {
+    await this.spend();
     const d = await post(this.env.SERVER, { action: 'web', fn: 'info', t: this.t, fresh: true }, 20000);
     if (!d || d.off && d.retry || !d.off && !d.classes) throw new Error('info');
     const at = Date.now(), i = this.info;
@@ -204,6 +214,7 @@ export class Teacher extends DurableObject {
     if (this.info.off) throw new Nope();
     if (!p || !p.u.startsWith(this.env.SHEETS)) return null;
     const text = JSON.stringify({ ...d, at: t0 }), sig = await this.sign(`edge\n${p.x}\n${p.s}\n${text}`), t1 = Date.now();
+    await this.spend();
     const r = await post(p.u, { action: 'edge', pass: { x: p.x, s: p.s }, d: text, sig }, 40000);
     console.log(`${d.pins ? 'pins' : 'read'}: sign ${t1 - t0} ms, sheet ${Date.now() - t1} ms`);
     if (!r) throw new Error('sheet empty');
@@ -423,6 +434,7 @@ export class Teacher extends DurableObject {
     await (t ? this.ctx.storage.setAlarm(t + 1000) : this.ctx.storage.deleteAlarm());
   }
   async alarm() {
+    this.out = 0;
     this.sql.exec('DELETE FROM fails WHERE sumtill < ?', Date.now());
     if (this.waiting()) await this.flush().catch(e => console.warn('alarm ' + e));
     else await this.tidy(true);
