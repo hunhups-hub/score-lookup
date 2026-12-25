@@ -148,11 +148,13 @@ export class Teacher extends DurableObject {
   later(p) { this.ctx.waitUntil(p.catch(e => { if (!(e instanceof Nope)) console.warn(String(e)); })); }
 
   // ไม่มีงาน 10 วินาที Cloudflare จะพักเครื่องนี้และลืมคะแนนของห้อง นาฬิกาที่ตั้งไว้ทำให้ยังไม่พัก
-  // แต่เวลาที่ตื่นอยู่กินโควตาของวัน จึงรอเฉพาะตอนมีคนกำลังพิมพ์ และเลิกรอเมื่อเขาได้คะแนนแล้ว
-  stay(done) {
+  // แต่เวลาที่ตื่นอยู่กินโควตาของวัน จึงรอเฉพาะตอนมีคนกำลังพิมพ์: เปิดหน้ามา (came) นับเพิ่ม 1 คน,
+  // เลือกห้องหรือใส่ผิดแล้วพิมพ์ใหม่ ต่อเวลาให้, ได้คะแนนแล้ว (gone) เอาออก
+  stay(came, gone) {
     const now = Date.now();
     this.typing = this.typing.filter(t => t > now);
-    if (done) this.typing.shift(); else this.typing.push(now + TYPING);
+    if (!came) this.typing.shift();
+    if (!gone) this.typing.push(now + TYPING);
     clearTimeout(this.awake);
     if (this.typing.length) this.awake = setTimeout(() => {}, this.typing.at(-1) - now);
   }
@@ -323,6 +325,7 @@ export class Teacher extends DurableObject {
     }
     const { at, srv, pass, ...out } = this.info;
     if (out.off) return out;
+    if (q.fresh !== true) this.stay(true);
     if (Date.now() - at > RENEW) out.stale = true;
     if (pass && pass.x + (out.direct > 2 ? PASS_LIFE : -60) > Date.now() / 1000) out.pass = pass;
     out.edge = !this.off();
@@ -388,10 +391,9 @@ export class Teacher extends DurableObject {
 
   async lookup(q) {
     const a = await this.attempt(String(q.cls || ''), String(q.sid || ''), String(q.pin || ''), q.w && Date.now() + WAIT);
-    if (!a.ok) return { ok: false, code: a.code, left: a.left };
-    if (a.pin === DEFAULT_PIN) return { ok: false, code: 'mustchange' };
-    this.stay(true);
-    return a.answer;
+    const { ok, code, left } = a.pin === DEFAULT_PIN ? { ok: false, code: 'mustchange' } : a;
+    this.stay(false, ok);
+    return ok ? a.answer : { ok, code, left };
   }
 
   /* ---------- ตั้ง PIN ---------- */
@@ -416,7 +418,7 @@ export class Teacher extends DurableObject {
     this.sql.exec('INSERT OR REPLACE INTO jobs (k, v) VALUES (?, ?)', k, JSON.stringify(j));
     if (this.wake < Date.now() + 5000) await this.ctx.storage.setAlarm(this.wake = Date.now() + 60000); // เผื่อเครื่องดับกลางทาง
     this.later(this.flush());
-    this.stay(true);
+    this.stay(false, true);
     return a.answer;
   }
 
