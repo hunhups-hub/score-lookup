@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-p5hHt0baj5QnRN+UP5v2RhVcY2hFfXKJpmo2NNPg7Ok='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-iugQiQCk4xSeNuP+9QjQjh9+i0Jh4bhJy4aPIjvxrls='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>สร้างเว็บดูคะแนนจากไฟล์ Excel | BaoRaeng</title>
 <script>if(localStorage.lang==='en')document.documentElement.lang='en'</script>
@@ -3542,7 +3542,17 @@ var qrcode = function() {
   };
   const message = () => `ดูคะแนน ${cur.subject}\n${studentLink()}\n\n1. ${cur.rooms.length > 1 ? 'เลือกห้อง แล้วใส่รหัสนักเรียนของตัวเอง' : 'ใส่รหัสนักเรียนของตัวเอง'}\n2. ครั้งแรกใช้ PIN 0000 แล้วตั้ง PIN ใหม่ที่คนอื่นเดาไม่ได้\nลืม PIN บอกอาจารย์ ลิงก์นี้ใช้เฉพาะในห้อง อย่าส่งต่อ`;
   $('lang').onclick = () => language(L === 'en' ? 'th' : 'en');
-  for (const i of document.querySelectorAll('.file')) i.onchange = () => load(i.files);
+  // เปิดจากในแอป LINE: เบราว์เซอร์ในตัวของ LINE เลือกไฟล์หรือดาวน์โหลดไม่ได้ทุกรุ่น และจำวิชาไว้คนละที่กับ Chrome หรือ Safari
+  // กดเลือกไฟล์ครั้งแรกจึงพาไปเบราว์เซอร์ของเครื่อง (openExternalBrowser เป็นคำสั่งของ LINE) ถ้ายังอยู่ในหน้านี้แล้วกดอีกครั้ง ให้เลือกไฟล์ตรงนี้เลย
+  let out = !/\bLine\//.test(navigator.userAgent) || /openExternalBrowser/.test(location.search);
+  for (const i of document.querySelectorAll('.file')) {
+    i.onchange = () => load(i.files);
+    i.onclick = e => {
+      if (out) return;
+      out = true; e.preventDefault();
+      location.href = location.pathname + '?openExternalBrowser=1' + (cur ? `&t=${cur.t}#${cur.k}.${cur.m}` : '');
+    };
+  }
   $('sample').onclick = async () => {
     busy(say('กำลังเปิดไฟล์ตัวอย่าง', 'Opening the sample file'));
     try { const b = await (await fetch('score-example.xlsx')).blob(); await load([new File([b], 'score-example.xlsx')], true); } catch (e) { busy(); $('err1').textContent = OFFLINE(); }
