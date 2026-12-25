@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-9EPmk0sDjVWtZoB+I5Lcbkx04TW14GNIn3otmf5sEXA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-55Pp2U9tIXn4iiz/MosGaa9PaEqj7x7Wgueqny3mxyw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -374,13 +374,15 @@ function buildResult_(header, row, maxRow, c) {
   }
 
   // ทางด่วน: ตอบจากความจำของ Cloudflare ในไม่กี่สิบมิลลิวินาที; คืน null = ใช้ไม่ได้ ให้ไปทาง Google
-  let edgeOff = !EDGE || !!(window.google && google.script), touched = 0; // touched = คุยกับทางด่วนครั้งล่าสุดเมื่อไหร่
+  let edgeOff = !EDGE || !!(window.google && google.script), touched = 0, hotAt = 0; // touched = คุยกับทางด่วนครั้งล่าสุดเมื่อไหร่ hotAt = รู้ว่าห้องไหนพร้อม (info.hot) เมื่อไหร่
   async function edge(fn, q, ms) {
     if (edgeOff || fn !== 'info' && !(info && info.edge)) return null;
-    for (let tried = false; ; tried = true) {
+    for (let tried = false, more = 3; ; ) {
       const at = touched = Date.now();
       try {
-        const r = await post(EDGE, { ...q, fn, t: T }, ms);
+        const r = await post(EDGE, { ...q, fn, t: T, w: 1 }, ms);
+        if (r && r.wait) { if (more--) continue; return null; } // ชีตตอบช้า ทางด่วนกำลังรอให้อยู่ (ตอบทุก 5 วินาที) ถามต่อเร็วกว่าไปเริ่มใหม่ทาง Google
+        if (r && r.hot) hotAt = at;
         if (r && !r.nope) return r;
         if (info) info.edge = false;
         return null;
@@ -390,6 +392,7 @@ function buildResult_(header, row, maxRow, c) {
           if (fn !== 'warm') edgeOff = true;
           return null;
         }
+        tried = true;
       }
       await wait(100 + Math.random() * 200);
     }
@@ -593,6 +596,7 @@ function buildResult_(header, row, maxRow, c) {
   function warm() {
     const cls = $('cls').value;
     if (!cls || info && info.crowd || Date.now() - (warmed[cls] || 0) < 90000) return;
+    if (Date.now() - hotAt < 15000 && info.hot && info.hot.includes(info.classes.indexOf(cls))) return; // คนอื่นเพิ่งเปิดห้องนี้ คะแนนพร้อมอยู่แล้ว ไม่ต้องขอซ้ำ
     warmed[cls] = Date.now();
     edge('warm', { cls }, 8000).then(r => r || direct('warm', { cls })).catch(() => null).then(r => r || send('warm', { cls })).catch(() => {});
   }
@@ -600,7 +604,7 @@ function buildResult_(header, row, maxRow, c) {
   // ไม่มีใครใช้ราวครึ่งนาที ทางด่วนจะลืมคะแนนของห้อง แตะช่องกรอกอีกครั้งเมื่อไหร่ให้ไปเตรียมใหม่ไว้รอ
   function again() {
     const cls = $('cls').value, el = document.activeElement;
-    if (cls && !document.hidden && el && el.matches('input') && Date.now() - touched > 20000) edge('warm', { cls }, 8000);
+    if (cls && !document.hidden && el && el.matches('input') && Date.now() - touched > 30000) edge('warm', { cls }, 8000);
   }
 
   // ขึ้นหน้าจากของที่จำไว้ก่อน (ในเครื่องนี้หรือในระบบ) แล้วค่อยถามของจริงเบื้องหลัง
