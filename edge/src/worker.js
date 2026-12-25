@@ -1,6 +1,7 @@
 // ทางด่วนของหน้านักเรียน บน Cloudflare (แพ็กเกจฟรี)
 // - คะแนนและ PIN ของห้องอยู่ในความจำชั่วคราวเท่านั้น ไม่ได้บันทึกลงดิสก์ ของจริงอยู่ในชีตอาจารย์ที่เดียว
-//   ที่บันทึก: ชื่อวิชา/ชื่อห้อง, จำนวนครั้งที่ใส่ PIN ผิด, และ PIN ใหม่ที่ยังเขียนลงชีตไม่เสร็จ (ลบทันทีที่เขียนแล้ว)
+//   ที่บันทึก: ชื่อวิชา/ชื่อห้อง, จำนวนครั้งที่ใส่ PIN ผิด, และ PIN ใหม่ที่ยังเขียนลงชีตไม่เสร็จ (เข้ารหัสแล้ว ลบทันทีที่เขียนเสร็จ)
+// - ชีตส่ง PIN ที่นักเรียนตั้งเองมาแบบเข้ารหัส พร้อมกุญแจไว้เทียบ (ตัวเชื่อม C16) กุญแจอยู่ในความจำเท่านั้น; คลังของคนที่ใช้ไฟล์ Excel PIN เข้ารหัสมาจากเครื่องนักเรียนแล้ว
 // - ขออะไรไม่ได้หรือมีปัญหา ตอบ { nope: true } แล้วหน้านักเรียนไปทาง Google เหมือนเดิม
 // - ขอข้อมูลห้องจากชีตด้วยลายเซ็น RSA กุญแจลับสร้างและเก็บใน Vault ใช้แค่ในโค้ดชุดนี้ ชีตดึงกุญแจสาธารณะจาก /key ไปตรวจ
 // - ตอนที่ไฟล์นี้ทำงานไม่ได้ หน้านักเรียนไปทาง Google เอง PIN ที่ตั้งไว้ก่อนหน้านั้นยังเขียนลงชีตต่อได้ (ดู signer และ flush_)
@@ -25,9 +26,14 @@ const JOB_LIFE = 7 * 86400000;
 const CALLS = 12;     // แพ็กเกจฟรีให้ 1 เหตุการณ์ (คำขอ 1 ครั้งหรือนาฬิกาปลุก) ออกไปข้างนอกได้ 50 ครั้ง ไปหาชีต 1 ครั้งนับ 2 เกินแล้วไปไหนไม่ได้จนกว่าจะมีเหตุการณ์ใหม่ (ดู spend)
 const READS = 20;     // Google ให้ชีตของอาจารย์ 1 คนทำงานพร้อมกันได้ 30 งาน อ่านพร้อมกันไม่เกินเท่านี้ ที่เหลือต่อคิว (ชีตเดียวมีทั้งโรงเรียนได้)
 
+const OWN = '\n';     // นำหน้าคีย์ในตาราง fails = ช่องของเครื่องที่ถือตรา ชื่อห้องขึ้นต้นแบบนี้ไม่ได้ จึงไม่มีใครยิงมาชนได้
+
 const norm = v => String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, '');
 const mark = v => { let h = 7; for (const c of v) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// ช่อง PIN ที่เข้ารหัสแล้ว รูปแบบเดียวกับ sealPin_ ในตัวเชื่อม: ตั้งแล้ว <เลขกุญแจ>.<เกลือ>.<HMAC>
+const SET = 'ตั้งแล้ว ', SET_RE = /^ตั้งแล้ว ([0-9a-f]{6})\.([0-9a-f]{8})\.[\w-]{22}$/;
+const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
 // รอ p ไม่เกิน ms ไม่ทันคืน undefined; ล้างนาฬิกาทิ้งเสมอ เพราะนาฬิกาที่เดินค้างอยู่กินโควตาเวลาทำงานของวัน
 const within = async (p, ms) => { let k; try { return await Promise.race([p, new Promise(r => { k = setTimeout(r, ms); })]); } finally { clearTimeout(k); } };
 const ALG = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
@@ -253,6 +259,28 @@ export class Teacher extends DurableObject {
     return Array.from(s, b => b.toString(16).padStart(2, '0')).join('');
   }
 
+  /* ---------- กุญแจของชีต: เทียบ PIN ที่เข้ารหัสไว้ และทำตราให้เครื่องที่เข้าได้แล้ว ---------- */
+
+  async unlock(r) {
+    if (r.pk === this.pk) return;
+    this.hk = r.pk ? await crypto.subtle.importKey('raw', new TextEncoder().encode(r.pk), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']) : null;
+    this.pk = r.pk; this.seals = r.seal === true;
+  }
+  async hmac(text) {
+    const s = new Uint8Array(await crypto.subtle.sign('HMAC', this.hk, new TextEncoder().encode(text)));
+    return btoa(String.fromCharCode(...s)).replace(/\+/g, '-').replace(/\//g, '_').slice(0, 22);
+  }
+  async seal(pin, salt = hex(crypto.getRandomValues(new Uint8Array(4)))) {
+    return SET + this.pk.split('.')[0] + '.' + salt + '.' + await this.hmac(`pin\n${salt}\n${norm(pin)}`);
+  }
+  // PIN ที่พิมพ์มา ตรงกับค่าในช่องไหม
+  async same(cur, pin) {
+    const m = SET_RE.exec(cur);
+    return m ? !!this.hk && await this.seal(pin, m[2]) === cur : cur !== '' && norm(cur) === norm(pin);
+  }
+  // ตราของเครื่องที่เคยเข้าด้วย PIN ปัจจุบัน (dev_ ในตัวเชื่อม)
+  async dev(cls, sid, cur) { return this.hk && cur !== DEFAULT_PIN ? this.hmac(`dev\n${cls}\n${norm(sid)}\n${cur}`) : undefined; }
+
   // อ่านชีต: ทั้งห้องกดพร้อมกันก็ไปอ่านครั้งเดียว
   load(cls) {
     let p = this.loading.get(cls);
@@ -265,11 +293,12 @@ export class Teacher extends DurableObject {
     this.reads++;
     let at, r;
     try { ({ at, r } = await this.sheet(cls)); } finally { this.reads--; this.line.shift()?.(); }
+    await this.unlock(r);
     this.setInfo({ ...this.info, subject: r.subject, open: r.open, notice: r.notice, classes: r.classes, at });
     for (const k of this.rooms.keys()) if (!r.classes.includes(k)) this.rooms.delete(k);
     if (!cls) return;
     // อาจารย์แตะช่อง PIN ของใคร = ปลดล็อกคนนั้น แม้ PIN จะเหมือนเดิม
-    for (const [id, when] of r.free || []) this.sql.exec('DELETE FROM fails WHERE k = ? AND sumtill < ?', this.key(cls, id), when + SUM);
+    for (const [id, when] of r.free || []) this.sql.exec('DELETE FROM fails WHERE k IN (?, ?) AND sumtill < ?', this.key(cls, id), OWN + this.key(cls, id), when + SUM);
     const m = r.room, room = { at, code: !r.open ? 'closed' : !m ? 'noclass' : m.code || '' };
     if (!room.code) Object.assign(room, { h: m.h, m: m.m, r: m.r, ids: new Map(m.r.map((x, i) => [x[0], i])) });
     this.rooms.set(cls, room);
@@ -346,29 +375,32 @@ export class Teacher extends DurableObject {
 
   key(cls, sid) { return cls + '\n' + norm(sid); }
 
-  // เทียบรหัสกับ PIN จากความจำ
-  match(room, cls, sid, pin) {
+  // เทียบรหัสกับ PIN จากความจำ; cur = ค่าในช่อง PIN ตอนนี้, k = ช่องที่ใช้นับครั้งที่ใส่ผิด: เครื่องที่ถือตราของคนนี้ (devs) นับแยก คนอื่นใส่ผิดให้จนล็อกจึงไม่มีผล
+  async match(room, cls, sid, pin, devs) {
     if (room.code) return { ok: false, code: room.code };
-    const i = room.ids.get(norm(sid));
-    if (i === undefined) return { ok: false, code: 'bad', p: -1 };
-    const [, was, row] = room.r[i], j = this.jobs.get(this.key(cls, sid));
-    const now = j && (!j.done || room.at <= j.done) ? norm(j.n) : was;
-    if (now === '' || now !== norm(pin)) return { ok: false, code: 'bad', p: mark(now) };
-    return { ok: true, p: mark(now), pin: now, answer: { ok: true, header: room.h, maxRow: room.m, row } };
+    const i = room.ids.get(norm(sid)), k = this.key(cls, sid);
+    if (i === undefined) return { ok: false, code: 'bad', p: -1, k };
+    const [, was, row] = room.r[i], j = this.jobs.get(k);
+    const cur = j && (!j.done || room.at <= j.done) ? norm(j.n) : was, ok = await this.same(cur, pin);
+    const dev = ok || devs.length ? await this.dev(cls, sid, cur) : undefined;
+    const a = { ok, code: ok ? undefined : 'bad', p: mark(cur), cur, k: devs.includes(dev) ? OWN + k : k };
+    if (ok) a.answer = { ok: true, header: room.h, maxRow: room.m, row, dev };
+    return a;
   }
 
-  async attempt(cls, sid, pin, end) {
+  async attempt(cls, sid, pin, devs, end) {
     if (!sid.trim() || !pin.trim() || sid.length > PIN_MAX || pin.length > PIN_MAX || cls.length > 100) return { ok: false, code: 'bad' };
     if (this.off()) throw new Nope();
-    const k = this.key(cls, sid);
-    let room = await this.room(cls, HOLD, true, end), a = this.match(room, cls, sid, pin);
+    devs = Array.isArray(devs) ? devs.slice(0, 6).filter(x => typeof x === 'string' && x.length === 22) : [];
+    let room = await this.room(cls, HOLD, true, end), a = await this.match(room, cls, sid, pin, devs);
     // เข้าไม่ได้หรือถูกล็อกอยู่ อาจารย์อาจเพิ่งแก้ชีต อ่านใหม่ก่อนตอบ
-    if ((!a.ok || this.locked(k, a.p)) && Date.now() - room.at > DOUBT) {
+    if ((!a.ok || this.locked(a.k, a.p)) && Date.now() - room.at > DOUBT) {
       room = await this.room(cls, DOUBT, false, end);
-      a = this.match(room, cls, sid, pin);
+      a = await this.match(room, cls, sid, pin, devs);
     }
     // จากตรงนี้ถึงจบไม่มีการรอ คำขอที่ยิงมาพร้อมกันจึงถูกนับทีละตัว
     if (!a.ok && a.code !== 'bad') return a;
+    const k = a.k;
     if (this.locked(k, a.p)) return { ok: false, code: 'locked' };
     const f = this.fail(k, a.p), now = Date.now();
     if (a.ok) {
@@ -390,8 +422,8 @@ export class Teacher extends DurableObject {
   locked(k, p) { const f = this.fail(k, p); return !!f && f.n >= MAX_FAILS && f.till > Date.now(); }
 
   async lookup(q) {
-    const a = await this.attempt(String(q.cls || ''), String(q.sid || ''), String(q.pin || ''), q.w && Date.now() + WAIT);
-    const { ok, code, left } = a.pin === DEFAULT_PIN ? { ok: false, code: 'mustchange' } : a;
+    const a = await this.attempt(String(q.cls || ''), String(q.sid || ''), String(q.pin || ''), q.dev, q.w && Date.now() + WAIT);
+    const { ok, code, left } = a.ok && a.cur === DEFAULT_PIN ? { ok: false, code: 'mustchange' } : a;
     this.stay(false, ok);
     return ok ? a.answer : { ok, code, left };
   }
@@ -403,23 +435,27 @@ export class Teacher extends DurableObject {
     const cls = String(q.cls || ''), sid = String(q.sid || ''), pin = String(q.pin || ''), newPin = String(q.newPin || '');
     if (newPin.length < PIN_MIN || newPin.length > PIN_MAX || /^\s|\s$|^[=+\-@']|[\u0000-\u001f]/.test(newPin)) return { ok: false, code: 'badpin' };
     const k = this.key(cls, sid), had = this.jobs.get(k), end = q.w && Date.now() + WAIT;
-    const sent = () => { const j = this.jobs.get(k); return !!j && j.o === norm(pin) && j.n === newPin; }; // คำขอเดิมส่งซ้ำ
-    if (!sent() && had && !had.done) await within(this.flush().catch(() => {}), SLOW);
-    let a = await this.attempt(cls, sid, sent() ? newPin : pin, end);
-    if (a.code === 'bad' && sent()) a = await this.attempt(cls, sid, newPin, end); // คำขอแรกเพิ่งเสร็จระหว่างที่รอชีต
+    const sent = async () => { const j = this.jobs.get(k); return j && await this.same(j.o, pin) && await this.same(j.n, newPin) ? j : null; }; // คำขอเดิมส่งซ้ำ
+    if (had && !this.pk) await this.room(cls, HOLD, true, end); // เพิ่งตื่น ยังไม่มีกุญแจไว้เทียบ
+    if (had && !had.done && !await sent()) await within(this.flush().catch(() => {}), SLOW);
+    let a = await this.attempt(cls, sid, await sent() ? newPin : pin, q.dev, end);
+    if (a.code === 'bad' && await sent()) a = await this.attempt(cls, sid, newPin, q.dev, end); // คำขอแรกเพิ่งเสร็จระหว่างที่รอชีต
     if (!a.ok) return { ok: false, code: a.code, left: a.left };
-    if (sent()) return a.answer;
+    const again = async () => { const j = await sent(); return j && { ...a.answer, dev: await this.dev(cls, sid, norm(j.n)) }; };
+    const done = await again();
+    if (done) return done;
     if (norm(newPin) === DEFAULT_PIN) return { ok: false, code: 'defaultpin' };
-    if (norm(newPin) === a.pin) return { ok: false, code: 'samepin' };
-    const now = this.jobs.get(k);
-    if (now && !now.done) return { nope: true }; // อีกเครื่องเพิ่งตั้งของรหัสเดียวกัน
-    const j = { i: crypto.randomUUID(), c: cls, s: norm(sid), o: a.pin, n: newPin, t: Date.now() };
+    if (norm(newPin) === norm(pin)) return { ok: false, code: 'samepin' };
+    const n = this.seals ? await this.seal(newPin) : newPin, dev = await this.dev(cls, sid, norm(n));
+    const now = this.jobs.get(k); // จากตรงนี้ถึงจดเสร็จไม่มีการรอ
+    if (now && !now.done) return await again() || { nope: true }; // มีคนเพิ่งตั้งของรหัสเดียวกัน
+    const j = { i: crypto.randomUUID(), c: cls, s: norm(sid), o: a.cur, n, t: Date.now() };
     this.jobs.set(k, j);
     this.sql.exec('INSERT OR REPLACE INTO jobs (k, v) VALUES (?, ?)', k, JSON.stringify(j));
     if (this.wake < Date.now() + 5000) await this.ctx.storage.setAlarm(this.wake = Date.now() + 60000); // เผื่อเครื่องดับกลางทาง
     this.later(this.flush());
     this.stay(false, true);
-    return a.answer;
+    return { ...a.answer, dev };
   }
 
   waiting() { return [...this.jobs.values()].some(j => !j.done); }
