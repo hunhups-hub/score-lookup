@@ -14,10 +14,13 @@ const HOLD = 60000;   // ข้อมูลห้องเก่ากว่า�
 const RENEW = 20000;  // เก่ากว่านี้ตอบไปก่อนแล้วอ่านใหม่เบื้องหลัง
 const DOUBT = 3000;   // เข้าไม่ได้ และข้อมูลเก่ากว่านี้ อ่านใหม่ก่อนบอกว่าผิด
 const STATUS = 1800000; // เช็กสถานะลูกค้ากับระบบกลางทุก 30 นาทีที่มีคนใช้ (เบื้องหลัง ไม่มีใครต้องรอ)
-const SLOW = 5000;     // ชีตตอบช้ากว่านี้หรือไม่ตอบ
+const SLOW = 4000;     // ชีตตอบช้ากว่านี้หรือไม่ตอบ (ปกติ 2 ถึง 3 วินาที)
+const WAIT = 5000;     // หน้าเว็บรอคำตอบทีละ 8 วินาที ชีตยังไม่มาในเวลานี้บอกให้ถามใหม่ (ดู until) เผื่อเวลาเดินทางตอนคนแน่นไว้ด้วย
+const EXTRA = 6;       // อ่านซ้ำคู่กันได้ไม่เกินกี่ห้องพร้อมกัน รวมกับ READS แล้วต้องไม่เกิน 30
 const SPARE = 600000;  // ให้ใช้ของที่จำไว้ไม่เกินเท่านี้ไปก่อน
 const PASS_LIFE = 29 * 86400; // ตัวเชื่อม C12 (direct 3) รับบัตรที่หมดอายุแล้วไม่เกิน 30 วัน
 const NOEDGE = 3600000;
+const TYPING = 30000; // เตรียมห้องไว้แล้วรอคนพิมพ์รหัสกับ PIN นานเท่านี้ (ดู stay)
 const JOB_LIFE = 7 * 86400000;
 const CALLS = 12;     // แพ็กเกจฟรีให้ 1 เหตุการณ์ (คำขอ 1 ครั้งหรือนาฬิกาปลุก) ออกไปข้างนอกได้ 50 ครั้ง ไปหาชีต 1 ครั้งนับ 2 เกินแล้วไปไหนไม่ได้จนกว่าจะมีเหตุการณ์ใหม่ (ดู spend)
 const READS = 20;     // Google ให้ชีตของอาจารย์ 1 คนทำงานพร้อมกันได้ 30 งาน อ่านพร้อมกันไม่เกินเท่านี้ ที่เหลือต่อคิว (ชีตเดียวมีทั้งโรงเรียนได้)
@@ -25,13 +28,19 @@ const READS = 20;     // Google ให้ชีตของอาจารย์
 const norm = v => String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, '');
 const mark = v => { let h = 7; for (const c of v) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// รอ p ไม่เกิน ms ไม่ทันคืน undefined; ล้างนาฬิกาทิ้งเสมอ เพราะนาฬิกาที่เดินค้างอยู่กินโควตาเวลาทำงานของวัน
+const within = async (p, ms) => { let k; try { return await Promise.race([p, new Promise(r => { k = setTimeout(r, ms); })]); } finally { clearTimeout(k); } };
 const ALG = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
 class Nope extends Error {}
+class Wait extends Error {}
 
-async function post(url, body, ms) {
-  const r = await fetch(url, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(ms) });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return JSON.parse(await r.text());
+async function post(url, body, ms, stop = new AbortController()) {
+  const k = setTimeout(() => stop.abort(), ms);
+  try {
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' }, signal: stop.signal });
+    if (!r.ok) { r.body?.cancel().catch(() => {}); throw new Error('HTTP ' + r.status); }
+    return JSON.parse(await r.text());
+  } finally { clearTimeout(k); }
 }
 
 export default {
@@ -127,8 +136,9 @@ export class Teacher extends DurableObject {
     this.noedge = this.saved && this.read('noedge') || 0;
     this.rooms = new Map();
     this.loading = new Map();
-    this.reads = this.out = 0;
+    this.reads = this.extra = this.out = 0;
     this.line = [];
+    this.typing = [];
     this.jobs = new Map(this.saved ? this.sql.exec('SELECT k, v FROM jobs').toArray().map(r => [r.k, JSON.parse(r.v)]) : []);
     this.tries = this.wake = this.sick = this.asked = 0;
     if (this.waiting()) this.later(this.flush());
@@ -137,10 +147,20 @@ export class Teacher extends DurableObject {
   write(k, v) { this.sql.exec('INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)', k, JSON.stringify(v)); }
   later(p) { this.ctx.waitUntil(p.catch(e => { if (!(e instanceof Nope)) console.warn(String(e)); })); }
 
+  // ไม่มีงาน 10 วินาที Cloudflare จะพักเครื่องนี้และลืมคะแนนของห้อง นาฬิกาที่ตั้งไว้ทำให้ยังไม่พัก
+  // แต่เวลาที่ตื่นอยู่กินโควตาของวัน จึงรอเฉพาะตอนมีคนกำลังพิมพ์ และเลิกรอเมื่อเขาได้คะแนนแล้ว
+  stay(done) {
+    const now = Date.now();
+    this.typing = this.typing.filter(t => t > now);
+    if (done) this.typing.shift(); else this.typing.push(now + TYPING);
+    clearTimeout(this.awake);
+    if (this.typing.length) this.awake = setTimeout(() => {}, this.typing.at(-1) - now);
+  }
+
   // ทั้งโรงเรียนตั้ง PIN พร้อมกันต้องไปหาชีตหลายสิบครั้งทั้งที่ไม่มีใครขออะไรเข้ามาแล้ว ใกล้ครบโควตาจึงเรียกตัวเอง 1 ครั้ง = เหตุการณ์ใหม่ ได้โควตาใหม่
   more() { this.out = 0; }
   async spend() {
-    while (this.out >= CALLS) await (this.topping ||= this.env.TEACHER.get(this.ctx.id).more().catch(e => { console.warn('more: ' + e); this.out = 0; }).finally(() => { this.topping = null; }));
+    while (this.out >= CALLS) await (this.topping ||= within(this.env.TEACHER.get(this.ctx.id).more().then(() => true), 3000).then(ok => { if (!ok) throw new Error('timeout'); }).catch(e => { console.warn('more: ' + e); this.out = 0; }).finally(() => { this.topping = null; }));
     this.out++;
   }
 
@@ -153,6 +173,7 @@ export class Teacher extends DurableObject {
       if (q.fn === 'lookup') return await this.lookup(q);
       if (q.fn === 'pin') return await this.changePin(q);
     } catch (e) {
+      if (e instanceof Wait) return { wait: true };
       if (!(e instanceof Nope)) console.error(q.fn + ': ' + e);
     }
     return { nope: true };
@@ -195,11 +216,11 @@ export class Teacher extends DurableObject {
   }
 
   // บัตรผ่านใบเก่ายังใช้อ่านชีตได้ เพราะชีตดูลายเซ็นของเราที่มีเวลากำกับ คนแรกของวันจึงไม่ต้องรอขอบัตรใหม่
-  async call(d) {
+  async call(d, stop) {
     if (!this.info.pass) await this.pull();
     else if (Date.now() > Math.max(this.info.srv + STATUS, this.asked + 60000)) { this.asked = Date.now(); this.later(this.pull()); }
-    let r = await this.send(d);
-    if (!r) { await this.pull(); r = await this.send(d); } // อาจารย์อาจเพิ่งเปิดใช้งานใหม่ บัตรเดิมใช้ไม่ได้แล้ว
+    let r = await this.send(d, stop);
+    if (!r) { await this.pull(); r = await this.send(d, stop); } // อาจารย์อาจเพิ่งเปิดใช้งานใหม่ บัตรเดิมใช้ไม่ได้แล้ว
     if (!r) { // ตัวเชื่อมรุ่นเก่า ใช้ทาง Google ไปก่อน
       this.noedge = Date.now() + NOEDGE;
       this.write('noedge', this.noedge);
@@ -209,13 +230,13 @@ export class Teacher extends DurableObject {
     return r;
   }
   // null = ชีตไม่รับ
-  async send(d) {
+  async send(d, stop) {
     const p = this.info.pass, t0 = Date.now();
     if (this.info.off) throw new Nope();
     if (!p || !p.u.startsWith(this.env.SHEETS)) return null;
     const text = JSON.stringify({ ...d, at: t0 }), sig = await this.sign(`edge\n${p.x}\n${p.s}\n${text}`), t1 = Date.now();
     await this.spend();
-    const r = await post(p.u, { action: 'edge', pass: { x: p.x, s: p.s }, d: text, sig }, 40000);
+    const r = await post(p.u, { action: 'edge', pass: { x: p.x, s: p.s }, d: text, sig }, 40000, stop);
     console.log(`${d.pins ? 'pins' : 'read'}: sign ${t1 - t0} ms, sheet ${Date.now() - t1} ms`);
     if (!r) throw new Error('sheet empty');
     return r.code === 'auth' || r.code === 'badrequest' ? null : r;
@@ -241,7 +262,7 @@ export class Teacher extends DurableObject {
     while (this.reads >= READS) await new Promise(go => this.line.push(go));
     this.reads++;
     let at, r;
-    try { at = Date.now(); r = await this.call({ cls }); } finally { this.reads--; this.line.shift()?.(); }
+    try { ({ at, r } = await this.sheet(cls)); } finally { this.reads--; this.line.shift()?.(); }
     this.setInfo({ ...this.info, subject: r.subject, open: r.open, notice: r.notice, classes: r.classes, at });
     for (const k of this.rooms.keys()) if (!r.classes.includes(k)) this.rooms.delete(k);
     if (!cls) return;
@@ -252,14 +273,30 @@ export class Teacher extends DurableObject {
     this.rooms.set(cls, room);
     for (const [k, j] of this.jobs) if (j.done && j.c === cls && j.done < at) this.jobs.delete(k);
   }
+  // Google เปิดชีตค้างเองเป็นบางครั้ง (เจอจริง 2 ครั้งในราว 500 ครั้ง ค้างจนครบ 6 นาที) หรือสะดุดแวบเดียว
+  // เกิน SLOW หรือพลาด อ่านใหม่อีก 1 ครั้งคู่กันไป ใครตอบก่อนใช้อันนั้น
+  async sheet(cls) {
+    const stop = new AbortController(), go = async () => { const at = Date.now(); return { at, r: await this.call({ cls }, stop) }; };
+    const a = go(), ok = await within(a.then(() => true, e => { if (e instanceof Nope) throw e; return sleep(300); }), SLOW);
+    if (ok || this.extra >= EXTRA) return a;
+    this.extra++;
+    try { return await Promise.any([a, go()]); } catch (e) { throw e.errors[1]; } finally { this.extra--; stop.abort(); }
+  }
   // รอชีตไม่เกิน SLOW แล้วไปต่อด้วยของที่จำไว้ ระหว่างที่ชีตมีปัญหา คนถัดๆ ไปไม่ต้องรอซ้ำ
-  async soon(p) {
+  async soon(p, end = Infinity) {
     this.later(p);
-    const got = await Promise.race([p.then(() => true, e => { if (e instanceof Nope) throw e; }), sleep(this.sick > Date.now() - 15000 ? 0 : SLOW)]);
+    const got = await within(p.then(() => true, e => { if (e instanceof Nope) throw e; }), this.sick > Date.now() - 15000 ? 0 : Math.min(SLOW, end - Date.now()));
     if (!got) this.sick = Date.now();
   }
+  // ไม่มีของที่จำไว้ให้ใช้ ต้องรอชีตเท่านั้น: ถึงเวลา end แล้วยังไม่มา ให้หน้าเว็บถามใหม่ (ยังไม่ได้นับว่าใส่ PIN ผิด)
+  // ไม่อย่างนั้นหน้าเว็บจะหมดเวลา แล้วไปแย่งคิวทาง Google ซึ่งช้ากว่า; หน้ารุ่นเก่าไม่รู้จักคำตอบนี้ (ไม่ส่ง w) รอไปจนได้
+  async until(p, end) {
+    if (!end) return p;
+    this.later(p);
+    if (!await within(p.then(() => true), end - Date.now())) throw new Wait();
+  }
   // spare = ชีตช้าหรือไม่ตอบ ยอมใช้ของที่จำไว้ล่าสุดไปก่อน (ใช้กับคนที่ใส่ PIN ถูกเท่านั้น)
-  async room(cls, age, spare) {
+  async room(cls, age, spare, end) {
     let i = this.info;
     if (!i || i.off) throw new Nope();
     if (!i.classes.includes(cls)) { // ชื่อห้องมั่วไม่ทำให้ต้องไปอ่านชีตถี่ๆ
@@ -269,7 +306,7 @@ export class Teacher extends DurableObject {
     let r = this.rooms.get(cls);
     if (!r || Date.now() - r.at > age) {
       const p = this.load(cls);
-      await (r && spare && Date.now() - r.at < SPARE ? this.soon(p) : p);
+      await (r && spare && Date.now() - r.at < SPARE ? this.soon(p, end || undefined) : this.until(p, end));
       r = this.rooms.get(cls);
     }
     if (!r) throw new Nope();
@@ -289,6 +326,7 @@ export class Teacher extends DurableObject {
     if (Date.now() - at > RENEW) out.stale = true;
     if (pass && pass.x + (out.direct > 2 ? PASS_LIFE : -60) > Date.now() / 1000) out.pass = pass;
     out.edge = !this.off();
+    out.hot = out.classes.flatMap((c, i) => Date.now() - this.rooms.get(c)?.at < RENEW ? [i] : []); // ห้องที่เพิ่งอ่านมา หน้าเว็บไม่ต้องขอให้เตรียมอีก ประหยัดคำขอ
     this.warm(cls || (out.classes.length === 1 ? out.classes[0] : ''));
     return out;
   }
@@ -296,6 +334,7 @@ export class Teacher extends DurableObject {
     if (this.info && !this.info.off && !this.off() && this.info.classes.includes(cls)) {
       const r = this.rooms.get(cls);
       if (!r || Date.now() - r.at > 5000) this.later(this.load(cls));
+      this.stay();
     }
     return { ok: true };
   }
@@ -315,14 +354,14 @@ export class Teacher extends DurableObject {
     return { ok: true, p: mark(now), pin: now, answer: { ok: true, header: room.h, maxRow: room.m, row } };
   }
 
-  async attempt(cls, sid, pin) {
+  async attempt(cls, sid, pin, end) {
     if (!sid.trim() || !pin.trim() || sid.length > PIN_MAX || pin.length > PIN_MAX || cls.length > 100) return { ok: false, code: 'bad' };
     if (this.off()) throw new Nope();
     const k = this.key(cls, sid);
-    let room = await this.room(cls, HOLD, true), a = this.match(room, cls, sid, pin);
+    let room = await this.room(cls, HOLD, true, end), a = this.match(room, cls, sid, pin);
     // เข้าไม่ได้หรือถูกล็อกอยู่ อาจารย์อาจเพิ่งแก้ชีต อ่านใหม่ก่อนตอบ
     if ((!a.ok || this.locked(k, a.p)) && Date.now() - room.at > DOUBT) {
-      room = await this.room(cls, DOUBT);
+      room = await this.room(cls, DOUBT, false, end);
       a = this.match(room, cls, sid, pin);
     }
     // จากตรงนี้ถึงจบไม่มีการรอ คำขอที่ยิงมาพร้อมกันจึงถูกนับทีละตัว
@@ -348,9 +387,11 @@ export class Teacher extends DurableObject {
   locked(k, p) { const f = this.fail(k, p); return !!f && f.n >= MAX_FAILS && f.till > Date.now(); }
 
   async lookup(q) {
-    const a = await this.attempt(String(q.cls || ''), String(q.sid || ''), String(q.pin || ''));
+    const a = await this.attempt(String(q.cls || ''), String(q.sid || ''), String(q.pin || ''), q.w && Date.now() + WAIT);
     if (!a.ok) return { ok: false, code: a.code, left: a.left };
-    return a.pin === DEFAULT_PIN ? { ok: false, code: 'mustchange' } : a.answer;
+    if (a.pin === DEFAULT_PIN) return { ok: false, code: 'mustchange' };
+    this.stay(true);
+    return a.answer;
   }
 
   /* ---------- ตั้ง PIN ---------- */
@@ -359,11 +400,11 @@ export class Teacher extends DurableObject {
   async changePin(q) {
     const cls = String(q.cls || ''), sid = String(q.sid || ''), pin = String(q.pin || ''), newPin = String(q.newPin || '');
     if (newPin.length < PIN_MIN || newPin.length > PIN_MAX || /^\s|\s$|^[=+\-@']|[\u0000-\u001f]/.test(newPin)) return { ok: false, code: 'badpin' };
-    const k = this.key(cls, sid), had = this.jobs.get(k);
+    const k = this.key(cls, sid), had = this.jobs.get(k), end = q.w && Date.now() + WAIT;
     const sent = () => { const j = this.jobs.get(k); return !!j && j.o === norm(pin) && j.n === newPin; }; // คำขอเดิมส่งซ้ำ
-    if (!sent() && had && !had.done) await Promise.race([this.flush().catch(() => {}), sleep(SLOW)]);
-    let a = await this.attempt(cls, sid, sent() ? newPin : pin);
-    if (a.code === 'bad' && sent()) a = await this.attempt(cls, sid, newPin); // คำขอแรกเพิ่งเสร็จระหว่างที่รอชีต
+    if (!sent() && had && !had.done) await within(this.flush().catch(() => {}), SLOW);
+    let a = await this.attempt(cls, sid, sent() ? newPin : pin, end);
+    if (a.code === 'bad' && sent()) a = await this.attempt(cls, sid, newPin, end); // คำขอแรกเพิ่งเสร็จระหว่างที่รอชีต
     if (!a.ok) return { ok: false, code: a.code, left: a.left };
     if (sent()) return a.answer;
     if (norm(newPin) === DEFAULT_PIN) return { ok: false, code: 'defaultpin' };
@@ -375,6 +416,7 @@ export class Teacher extends DurableObject {
     this.sql.exec('INSERT OR REPLACE INTO jobs (k, v) VALUES (?, ?)', k, JSON.stringify(j));
     if (this.wake < Date.now() + 5000) await this.ctx.storage.setAlarm(this.wake = Date.now() + 60000); // เผื่อเครื่องดับกลางทาง
     this.later(this.flush());
+    this.stay(true);
     return a.answer;
   }
 
