@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-55Pp2U9tIXn4iiz/MosGaa9PaEqj7x7Wgueqny3mxyw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-RdP85nHA3ebuZB32frP3THL+FLjElaelfrSEHssNDcw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -68,7 +68,7 @@ select:focus,input:focus,button:focus-visible{outline:3px solid var(--ring);outl
 .pwbox p{margin:0 0 14px;color:var(--soft);font-size:15px}
 .pwbox .err{color:var(--red)}.pwbox .ok{color:var(--good);font-weight:600}
 .foot{text-align:center;color:var(--soft);font-size:14px;margin:26px 0 0}
-[hidden]{display:none!important}
+[hidden],[data-key] .insheet{display:none!important}
 @media(min-width:560px){body{background:var(--page) var(--back) 50% 0/cover fixed}header.wrap{margin-top:48px;border-radius:var(--r) var(--r) 0 0;padding:40px 36px 30px}main.wrap{border-radius:0 0 var(--r) var(--r);margin-bottom:48px;padding:30px 36px 40px;box-shadow:0 40px 70px -45px #1c2550}}
 /* เปิดครั้งแรกในเครื่องนี้ ยังไม่รู้ว่าอาจารย์แต่งหน้าไว้แบบไหน รอแวบเดียวแล้วค่อยลงสี */
 .wait header{color:var(--ink)}.wait header p{color:var(--soft)}.wait header::before{opacity:0}
@@ -340,7 +340,7 @@ function buildResult_(header, row, maxRow, c) {
     </form>
     <button class="out" id="reload" type="button" hidden>ลองโหลดใหม่</button>
     <form id="first" novalidate hidden>
-      <p class="notice">เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน อาจารย์มองเห็น PIN ในชีตได้ อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
+      <p class="notice">เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน <span class="insheet">อาจารย์มองเห็น PIN ในชีตได้ </span>อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
       <div class="f"><label for="np1">PIN ใหม่</label>
         <input id="np1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 4 ตัว ห้ามใช้ 0000"></div>
       <div class="f"><label for="np2">พิมพ์อีกครั้ง</label>
@@ -362,6 +362,70 @@ function buildResult_(header, row, maxRow, c) {
   const EDGE = 'https://baoraeng-score.baoraeng.workers.dev'; // ทางด่วนบน Cloudflare; ว่าง = ปิด (web.py ใส่ในกฎความปลอดภัยของหน้าให้เอง)
   const T = window.TEACHER || '';
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  let info = null, started = null;
+  let cred = null;
+
+/*<seal>*/
+  // ทุกอย่างคิดจากกุญแจ 16 ไบต์ที่อยู่หลัง # ในลิงก์: ป้าย (HMAC) แทนชื่อห้อง รหัสนักเรียน และ PIN ส่วนคะแนนเข้ารหัสด้วย AES-GCM
+  // ป้ายผูกกับห้องและคน ก้อนคะแนนผูกกับป้าย เซิร์ฟเวอร์สลับของคนหนึ่งไปให้อีกคนไม่ได้
+  async function openSeal(key) {
+    const te = new TextEncoder(), S = crypto.subtle;
+    const b64 = b => { let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+    const raw = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const mac = await S.importKey('raw', raw(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const hmac = async s => new Uint8Array(await S.sign('HMAC', mac, te.encode(s)));
+    const aes = await S.importKey('raw', await hmac('enc'), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const tag = async (...a) => 'x' + b64(await hmac(a.join('\n'))).slice(0, 22);
+    return {
+      cls: name => tag('c', name),
+      sid: (cls, id) => tag('s', cls, id),
+      pin: (cls, sid, pin) => pin === '0' ? '0000' : tag('p', cls, sid, pin), // PIN เริ่มต้น 0000 ไม่ใช่ความลับ ส่งตรงๆ ระบบจะได้รู้ว่าต้องให้ตั้งใหม่
+      async lock(where, value) {
+        const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(where) }, aes, te.encode(JSON.stringify(value))));
+        const all = new Uint8Array(12 + ct.length);
+        all.set(iv); all.set(ct, 12);
+        return b64(all);
+      },
+      async open(where, text) {
+        const all = raw(text);
+        return JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: all.subarray(0, 12), additionalData: te.encode(where) }, aes, all.subarray(12))));
+      }
+    };
+  }
+/*</seal>*/
+  // ลิงก์ที่มีกุญแจต่อท้าย (?t=รหัส#กุญแจ): อาจารย์เริ่มจากไฟล์ Excel คะแนนเก็บอยู่กับเราแบบที่เราอ่านไม่ออก
+  // กุญแจไม่ถูกส่งออกไปไหน จำไว้ในเครื่องนี้ เผื่อครั้งหน้าเปิดจากลิงก์ที่ส่วนท้ายหาย
+  let seal = null;
+  async function clear(d) {
+    if (!d || d.off || !/^e1\./.test(d.subject || '')) return d;
+    const keys = [(/^#([\w-]{22})(?![\w-])/.exec(location.hash) || [])[1], store.get('k_' + T)].filter(Boolean);
+    for (const k of keys) {
+      try {
+        const s = await openSeal(k), x = await s.open('info', d.subject.slice(3)), name = new Map(x.classes);
+        seal = s;
+        store.set('k_' + T, k);
+        return { ...d, subject: x.subject, notice: x.notice || '', classes: d.classes.map(c => name.get(c) || ''), tags: Object.fromEntries(x.classes.map(([c, n]) => [n, c])) };
+      } catch (e) {}
+    }
+    return { off: true, msg: 'ลิงก์นี้ไม่ครบ ส่วนท้ายหลังเครื่องหมาย # หายไป เปิดจาก QR หรือขอลิงก์จากอาจารย์อีกครั้ง' };
+  }
+  // ตราที่ได้ตอนเข้าสำเร็จ บอกแค่ว่าเครื่องนี้เคยเข้าได้ ไม่มีชื่อ รหัส หรือ PIN; คนอื่นใส่ PIN ผิดให้จนล็อก เครื่องที่ถือตรายังเข้าได้
+  const devs = () => (store.get('dev_' + T) || '').split(' ').filter(x => /^[\w-]{22}$/.test(x));
+  const keepDev = d => { if (/^[\w-]{22}$/.test(d || '')) store.set('dev_' + T, [d, ...devs().filter(x => x !== d)].slice(0, 6).join(' ')); };
+  const tagOf = cls => info && info.tags ? info.tags[cls] || '' : cls;
+  const nameOf = cls => info && info.tags ? Object.keys(info.tags).find(n => info.tags[n] === cls) || '' : cls;
+  // ส่งออกไปเป็นป้ายแทนของจริง
+  async function veil(q) {
+    if (!info || !info.tags) return q;
+    if (!seal) seal = await openSeal(store.get('k_' + T)); // ขึ้นหน้าจากข้อมูลที่จำไว้ ยังไม่ได้ถามระบบ
+    const cls = tagOf(q.cls), sid = await seal.sid(cls, norm_(q.sid)), out = { cls, sid, pin: await seal.pin(cls, sid, norm_(q.pin)) };
+    if (q.newPin !== undefined) out.newPin = await seal.pin(cls, sid, norm_(q.newPin));
+    return out;
+  }
 
   // PIN อยู่ใน body ไม่อยู่ในลิงก์ และไม่ส่งคุกกี้ (ล็อกอิน Google หลายบัญชีก็ไม่มีปัญหา)
   async function post(url, body, ms) {
@@ -424,7 +488,7 @@ function buildResult_(header, row, maxRow, c) {
   }
   let asking = null;
   function renew() {
-    return asking ||= send('info', {}).then(d => {
+    return asking ||= send('info', {}).then(clear).then(d => {
       if (!d || d.off && d.retry) throw new Error('busy'); // ระบบกลางไม่ว่าง ให้ queue ลองใหม่
       if (d.pass) info = { ...d, edge: info && info.edge };
     }).finally(() => { asking = null; });
@@ -438,20 +502,27 @@ function buildResult_(header, row, maxRow, c) {
       if (!p) return null;
       const r = await post(p.u, { ...q, action, pass: { x: p.x, s: p.s } }, ms);
       if (r && r.code === 'error') throw new Error('busy'); // ชีตสะดุดหรือคนเยอะ ให้ queue ลองใหม่; ถ้าเป็นการตั้ง PIN อาจบันทึกไปแล้ว setPin จะเช็กก่อน
-      if (r && !['auth', 'badrequest'].includes(r.code)) return action === 'info' ? r : shape(r, q.cls);
+      if (r && !['auth', 'badrequest'].includes(r.code)) return action === 'info' ? r : shape(r, q);
       info.pass = null; // ชีตไม่รับใบนี้ (อาจารย์เปิดใช้งานใหม่) ขอใบใหม่ 1 ครั้ง
     }
     return null;
   }
-  function shape(r, cls) {
-    if (r.ok) return r.row ? { ok: true, data: { ...buildResult_(r.header, r.row, r.maxRow, columns_(r.header)), className: cls } } : { ok: true };
+  // คำตอบจากชีตหรือทางด่วนเป็นแถวดิบ จากระบบกลางจัดหน้ามาแล้ว (มี data หรือ msg) ยกเว้นคะแนนที่เข้ารหัส ต้องเปิดที่นี่
+  async function shape(r, q) {
+    if (r && r.ok) keepDev(r.dev);
+    if (!r || r.data || r.msg || r.mustChange) return r;
+    if (r.ok && typeof r.row === 'string') {
+      const h = await seal.open('h\n' + q.cls, r.header);
+      r = { ok: true, header: h.h, maxRow: h.m, row: await seal.open('r\n' + q.cls + '\n' + q.sid, r.row) };
+    }
+    if (r.ok) return r.row ? { ok: true, data: { ...buildResult_(r.header, r.row, r.maxRow, columns_(r.header)), className: nameOf(q.cls) } } : { ok: true };
     if (r.code === 'mustchange') return { ok: false, mustChange: true, msg: MSG.mustchange };
     return { ok: false, msg: (MSG[r.code] || MSG.busy) + (r.code === 'bad' && r.left > 0 && r.left <= 2 ? ` (ลองได้อีก ${r.left} ครั้ง)` : '') };
   }
 
   async function lookup(cls, sid, pin) {
-    const q = { cls, sid, pin }, r = await edge('lookup', q, 8000);
-    return r ? shape(r, cls) : (await queue(() => direct('lookup', q, 20000), () => send('lookup', q))) || call('lookup', q);
+    const q = { ...await veil({ cls, sid, pin }), dev: devs() }, r = await edge('lookup', q, 8000);
+    return shape(r || (await queue(() => direct('lookup', q, 20000), () => send('lookup', q))) || await call('lookup', q), q);
   }
 
   // ถามล่วงหน้าตั้งแต่พิมพ์ PIN เสร็จ พอกดปุ่มคำตอบก็มาถึงแล้วหรือใกล้ถึง ยังไม่แสดงอะไรจนกว่าจะกด
@@ -532,14 +603,19 @@ function buildResult_(header, row, maxRow, c) {
 
   // เปลี่ยน PIN ห้ามส่งซ้ำมั่วๆ: ถ้าคำตอบหายกลางทาง ลองเข้าด้วย PIN ใหม่ก่อนว่าบันทึกไปแล้วหรือยัง
   async function setPin(newPin, show) {
-    const { cls, sid, secret: pin } = cred, q = { cls, sid, pin, newPin };
+    const { cls, sid, secret: pin } = cred;
+    if (info && info.tags) { // ระบบเห็นแค่ป้าย จึงตรวจให้ไม่ได้ ตรวจที่นี่แทน
+      if (/^\s|\s$/.test(newPin)) return { ok: false, msg: MSG.badpin };
+      if (norm_(newPin) === '0') return { ok: false, msg: MSG.defaultpin };
+    }
+    const q = { ...await veil({ cls, sid, pin, newPin }), dev: devs() };
     const fast = await edge('pin', q, 8000); // คำตอบหายแล้วส่งซ้ำทาง Google ได้ ชีตจำคำขอเดิมไว้
-    if (fast) return shape(fast, cls);
-    const once = async () => (await direct('changePin', q, 40000)) || call('pin', { ...q, show }, 1);
+    if (fast) return shape(fast, q);
+    const once = async () => shape((await direct('changePin', q, 40000)) || await call('pin', { ...q, show }, 1), q);
     // ตัวเชื่อมรุ่นใหม่จำคำขอเดิมได้ ส่งซ้ำแล้วไม่บันทึกซ้ำ
     if (info && info.direct > 1) {
       const r = await queue(() => direct('changePin', q, 40000), () => send('pin', { ...q, show }));
-      if (r) return r;
+      if (r) return shape(r, q);
     }
     try { return await once(); } catch (e) {
       await wait(1500);
@@ -547,17 +623,11 @@ function buildResult_(header, row, maxRow, c) {
       return s.ok ? s : once();
     }
   }
-  const store = {
-    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
-  };
-  let info = null, started = null;
-  let cred = null;
-
   // เรียกซ้ำได้ ข้อมูลใหม่มาทีหลังไม่ล้างสิ่งที่นักเรียนเลือกหรือพิมพ์ไว้
   function renderInfo(d) {
     if (d.off && info && !info.off && d.retry) return; // แค่ติดต่อชีตไม่ได้ชั่วคราว ใช้ของเดิมต่อ
     info = d;
+    document.documentElement.toggleAttribute('data-key', !!d.tags || d.direct > 3); // PIN เข้ารหัส อาจารย์มองไม่เห็น
     LOOK.set(d.off ? null : d.look);
     if ($('login').hidden || !$('first').hidden) return;
     const shut = d.off ? d.msg : d.open ? '' : 'ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน';
@@ -598,13 +668,14 @@ function buildResult_(header, row, maxRow, c) {
     if (!cls || info && info.crowd || Date.now() - (warmed[cls] || 0) < 90000) return;
     if (Date.now() - hotAt < 15000 && info.hot && info.hot.includes(info.classes.indexOf(cls))) return; // คนอื่นเพิ่งเปิดห้องนี้ คะแนนพร้อมอยู่แล้ว ไม่ต้องขอซ้ำ
     warmed[cls] = Date.now();
-    edge('warm', { cls }, 8000).then(r => r || direct('warm', { cls })).catch(() => null).then(r => r || send('warm', { cls })).catch(() => {});
+    const q = { cls: tagOf(cls) };
+    edge('warm', q, 8000).then(r => r || direct('warm', q)).catch(() => null).then(r => r || send('warm', q)).catch(() => {});
   }
 
   // ไม่มีใครใช้ราวครึ่งนาที ทางด่วนจะลืมคะแนนของห้อง แตะช่องกรอกอีกครั้งเมื่อไหร่ให้ไปเตรียมใหม่ไว้รอ
   function again() {
     const cls = $('cls').value, el = document.activeElement;
-    if (cls && !document.hidden && el && el.matches('input') && Date.now() - touched > 30000) edge('warm', { cls }, 8000);
+    if (cls && !document.hidden && el && el.matches('input') && Date.now() - touched > 30000) edge('warm', { cls: tagOf(cls) }, 8000);
   }
 
   // ขึ้นหน้าจากของที่จำไว้ก่อน (ในเครื่องนี้หรือในระบบ) แล้วค่อยถามของจริงเบื้องหลัง
@@ -612,7 +683,7 @@ function buildResult_(header, row, maxRow, c) {
     const saved = window.INFO || (() => { try { return JSON.parse(store.get('info_' + T)); } catch (e) { return null; } })();
     if (saved && saved.classes) renderInfo(saved);
     else {
-      const quick = await askInfo({});
+      const quick = await clear(await askInfo({}));
       renderInfo(quick);
       if (!quick.stale) {
         if (quick.off) return;
@@ -623,7 +694,7 @@ function buildResult_(header, row, maxRow, c) {
     }
     const cls = $('cls').value;
     if (cls) warmed[cls] = Date.now();
-    const d = await askInfo({ fresh: true, cls });
+    const d = await clear(await askInfo({ fresh: true, cls: tagOf(cls) }));
     renderInfo(d);
     if (!d.off) { store.set('info_' + T, JSON.stringify(d)); warm(); }
     else if (!d.retry) store.set('info_' + T, '');
@@ -659,7 +730,7 @@ function buildResult_(header, row, maxRow, c) {
       <button class="out" id="out" type="button">ออก</button>
     </div>
     <section class="pwbox" id="pwBox" hidden>
-      <p>ครั้งหน้าให้ใช้ PIN ใหม่ อาจารย์มองเห็น PIN ในชีตได้ อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
+      <p>ครั้งหน้าให้ใช้ PIN ใหม่ <span class="insheet">อาจารย์มองเห็น PIN ในชีตได้ </span>อย่าใช้รหัสเดียวกับบัญชีอื่น</p>
       <form id="pwForm" novalidate>
         <div class="f"><label for="pw1">PIN ใหม่</label>
           <input id="pw1" type="password" autocomplete="new-password" maxlength="30" placeholder="อย่างน้อย 4 ตัว"></div>
@@ -796,6 +867,7 @@ function buildResult_(header, row, maxRow, c) {
   }
 
   started = start();
+  addEventListener('hashchange', () => location.reload()); // เปิดลิงก์ของอีกวิชาทับในแท็บเดิม
 
   // เว็บเปิดไม่ได้วันไหน เครื่องที่เคยเปิดหน้านี้จะได้หน้าที่เก็บไว้แทน แล้วดูคะแนนได้ตามปกติ (sw.js)
   if (navigator.serviceWorker && !(window.google && google.script)) {

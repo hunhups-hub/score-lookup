@@ -1,0 +1,3647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-UjBLpoed3PQwQHgyr7YEsuFcAZMrFTzh74dCSz5REWQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้างเว็บดูคะแนนจากไฟล์ Excel | BaoRaeng</title>
+<script>if(localStorage.lang==='en')document.documentElement.lang='en'</script>
+<meta name="description" content="ลากไฟล์ Excel มาวาง ได้เว็บให้นักเรียนใส่รหัสกับ PIN ดูคะแนนของตัวเอง ไม่ต้องสมัคร ไม่ต้องติดตั้ง ลองฟรี 14 วัน">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://baoraeng.onrender.com/t/">
+<link rel="icon" href="/logo.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/icon.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="/icon.png?v=2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BaoRaeng">
+<meta property="og:title" content="ลากไฟล์ Excel มาวาง ได้เว็บให้นักเรียนดูคะแนน">
+<meta property="og:description" content="ลากไฟล์ Excel มาวาง ได้เว็บให้นักเรียนใส่รหัสกับ PIN ดูคะแนนของตัวเอง ไม่ต้องสมัคร ไม่ต้องติดตั้ง ลองฟรี 14 วัน">
+<meta property="og:url" content="https://baoraeng.onrender.com/t/">
+<meta property="og:image" content="https://baoraeng.onrender.com/og-file.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@300;400&display=swap">
+<style>
+/* หน้าอาจารย์แบบลากไฟล์ Excel (/t/) web.py ประกอบให้: ตัวอ่านไฟล์จาก connector/Import.html, วิธีจัดผลจาก Code.gs, กุญแจจาก seal.js, QR จาก payment/qrcode.js
+   หน้าตาชุดเดียวกับเว็บ BaoRaeng */
+:root{color-scheme:light;--blue:#17234f;--deep:#0d1226;--gold:#d8a94f;--ink:#10131f;--mute:#555a69;--line:#dddfe5;--tint:#f4f4f5;--edge:#8b90a0;--red:#b1303b;--good:#0b6b3a;--link:#22336f;--serif:"Noto Serif Thai","Noto Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.65 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2{font-family:var(--serif);font-weight:300;text-wrap:balance;outline:0}
+h1{font-size:clamp(34px,3.9vw,58px);line-height:1.36}
+h2{font-size:clamp(27px,2.6vw,36px);line-height:1.4}
+h3{font-size:18px;line-height:1.45;font-weight:600}
+a{color:var(--link);text-underline-offset:4px}
+:focus-visible{outline:3px solid #b9852c;outline-offset:3px}h1:focus-visible{outline:0}
+.nw{white-space:nowrap}
+[hidden]{display:none!important}
+:root[lang=en] body [lang=th],:root[lang=th] body [lang=en]{display:none}
+.in{max-width:1200px;margin:auto;width:100%}
+.band{padding:clamp(48px,6vw,88px) max(5vw,18px)}
+.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mute{color:var(--mute)}.small{font-size:15px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* ปุ่มและช่องกรอก */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:54px;padding:11px 26px;border:1px solid transparent;border-radius:3px;background:#fff;color:var(--blue);font:500 17px/1.35 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;text-decoration:none;text-align:center;cursor:pointer;transition:background .18s,border-color .18s}
+.btn.b{background:var(--blue);color:#fff}.btn.b:hover{background:var(--deep)}
+.btn.y{background:var(--gold);color:var(--ink)}.btn.y:hover{background:#e6bd6c}
+.btn.d{color:var(--ink);border-color:#5d616d}.btn.d:hover{background:#eceded;border-color:var(--ink)}
+.btn.s{min-height:44px;padding:7px 16px;font-size:16px}
+.btn:disabled{opacity:.6;cursor:default}
+.lk{font:inherit;color:var(--link);background:none;border:0;padding:8px 0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.lk.red{color:var(--red)}
+label.t{display:block;font-weight:500;margin:0 0 6px}label.t small{font-weight:400;color:var(--mute);font-size:15px}
+input[type=text],input[type=email],input[type=search],select,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--edge);border-radius:3px;padding:9px 14px;min-height:50px}
+textarea{min-height:92px;display:block;resize:vertical}
+input::placeholder,textarea::placeholder{color:#676c7c;opacity:1}
+.f{margin-bottom:18px}.f .hint{font-size:15px;color:var(--mute);margin-top:5px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.err{color:var(--red);font-weight:500;min-height:1.65em}
+.ck{display:flex;gap:11px;align-items:flex-start;cursor:pointer}.ck input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:var(--blue)}
+/* แถบบน */
+#bar{background:#fff;border-bottom:1px solid var(--line);padding:0 max(5vw,18px)}
+#bar nav{display:flex;align-items:center;gap:6px 28px;max-width:1200px;margin:auto;min-height:72px;flex-wrap:wrap}
+#bar .bn{display:flex;align-items:center;gap:11px;margin-right:auto;color:#102c5b;text-decoration:none}
+.logo{width:38px;height:38px;border-radius:28%;display:block;flex:none}.wm{display:block;width:130px;height:28px;flex:none}
+#bar .bn small{font-size:15px;color:var(--mute);margin-left:4px}
+#bar nav>a:not(.bn){color:var(--ink);text-decoration:none;padding:10px 0}#bar nav>a:hover{text-decoration:underline}
+#lang{font:inherit;background:none;border:0;border-left:1px solid var(--line);min-height:40px;padding:0 0 0 22px;cursor:pointer}#lang:hover{text-decoration:underline;text-underline-offset:4px}
+/* หน้าแรก: ภาพถาดทองเหลืองเต็มจอ ช่องวางไฟล์อยู่ซ้าย */
+#start .hero{position:relative;overflow:clip;background:#cfd0d3;display:flex;min-height:min(55vw,840px);padding:clamp(34px,3.4vw,56px) max(5vw,18px)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%}
+#start .hero .in{position:relative;display:flex;flex-direction:column;justify-content:center}
+#start .hero h1{font-size:clamp(33px,3.62vw,50px)}
+#start .lead{font-size:19px;color:#262a35;margin:12px 0 24px;max-width:27em}
+.col{width:min(44%,540px)}
+.drop{position:relative;display:block;background:#fffffff2;border-radius:3px;padding:30px 28px 24px;text-align:center;cursor:pointer;box-shadow:0 34px 60px -40px #1c2550;transition:background .18s}
+.drop::before{content:"";position:absolute;inset:8px;border:2px dashed #b9852c;border-radius:2px;pointer-events:none;transition:inset .18s}
+.drop:hover{background:#fff}.drop:hover::before{inset:5px}
+.drop input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid #b9852c;outline-offset:3px}
+.drop .btn{min-height:66px;font-size:20px;padding:12px 34px;width:100%;max-width:340px;pointer-events:none}.drop:hover .btn{background:#e6bd6c}
+.drop p{margin-top:12px}.drop .small{color:var(--mute);margin-top:4px}
+.xl{width:38px;height:46px;display:block;margin:0 auto 14px}
+.facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px}
+.facts li{display:flex;gap:8px;align-items:center;white-space:nowrap}.facts .i{width:19px;height:19px;stroke-width:2.4}
+.alt{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:4px}
+.safe{display:flex;gap:10px;margin-top:8px;max-width:32em}.safe .i{margin-top:3px}
+#paste{margin-top:10px;background:#fffffff2;padding:18px;border-radius:3px}#paste textarea{font-size:15px;white-space:pre}#paste .btn{margin-top:10px}
+.mine{background:var(--blue);color:#fff;padding:22px max(5vw,18px)}.mine h2{font-size:24px}
+.mine ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.mine button{font:inherit;text-align:left;color:#fff;background:#ffffff14;border:1px solid #6f7a9f;border-radius:3px;padding:11px 20px;min-height:54px;cursor:pointer}.mine button:hover{background:var(--deep);border-color:#fff}
+.mine small{display:block;font-size:14px;color:#d5d9e6}.mine :focus-visible{outline-color:var(--gold)}
+/* ใต้ภาพ */
+.how{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:30px 64px;align-items:center}
+.how p{margin-top:12px;max-width:32em}
+.grid{border-collapse:collapse;width:100%;font-size:16px;background:#fff}.grid th,.grid td{border:1px solid var(--line);padding:7px 11px;text-align:left;overflow-wrap:anywhere}.grid thead th{background:#eceef4;font-weight:500}
+.grid .id{background:#f7e3b8;font-weight:600}.how .grid{white-space:nowrap}.scroll{overflow-x:auto}
+.qa details{border-bottom:1px solid var(--line);padding:4px 0}.qa summary{font-weight:500;padding:12px 0;cursor:pointer;min-height:44px}.qa details p{padding:0 0 16px;max-width:44em;color:#30343f}
+/* ตรวจก่อนสร้าง */
+.work{padding:clamp(30px,3.6vw,52px) max(5vw,18px) clamp(60px,7vw,110px)}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 30px;margin-bottom:28px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:36px 64px;align-items:start}
+.box{border-top:1px solid var(--ink);padding:18px 0 30px}.box>h3{display:flex;justify-content:space-between;gap:16px;align-items:baseline}.box>h3 small{font-weight:400;color:var(--mute);font-size:15px}
+.cls{list-style:none;padding:0;margin-top:12px}
+.cls li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.cls input[type=text],.cls select{width:auto;flex:1 1 150px;max-width:260px;min-height:46px}.cls .n{flex:none}.cls .lk{margin-left:auto}
+.cls .say{flex-basis:100%;font-size:15.5px}.cls .say.bad{color:var(--red);font-weight:500}.cls .off>*:not(.lk){opacity:.5}
+.cls b.nm{flex:1 1 150px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0 10px}
+.chips button{font:inherit;font-size:16px;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:5px 15px;border-radius:21px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.chips button[aria-pressed=false]{background:#fff;color:var(--mute);border:1px dashed var(--edge);text-decoration:line-through}
+.chips .i{width:17px;height:17px;stroke-width:2.6}.chips button[aria-pressed=false] .i{display:none}
+.tap{margin-top:12px;border:1px solid var(--line)}.tap td{cursor:pointer;max-width:12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tap td:hover,.tap td:focus-visible{background:#f7e3b8;outline-offset:-3px}
+.stick{position:sticky;top:22px}
+.phone{width:300px;margin:auto;border:9px solid #12151f;border-radius:44px;box-shadow:0 0 0 2px #b08a4a,0 40px 60px -36px #1c2550;background:#fff;overflow:hidden}
+.scr{height:560px;overflow:auto;border-radius:35px;font-size:15px;line-height:1.5;background:#fff}
+.scr header{background:var(--blue) url(/img/navy.webp) 50%/cover;color:#fff;padding:34px 20px 16px}.scr header b{display:block;font:300 24px/1.4 var(--serif);overflow-wrap:anywhere}.scr header span{color:#d5d9e6}
+.scr ul{list-style:none;padding:6px 20px 0}.scr li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:9px 0}
+.scr li span:last-child{flex:none;max-width:60%;font:400 22px/1.3 var(--serif);text-align:right}.scr li .w{font:500 15px/1.5 Anuphan,"Noto Sans Thai",sans-serif;color:var(--mute);overflow-wrap:anywhere}.scr li small{font:400 13px Anuphan,sans-serif;color:var(--mute)}
+.scr li.sum{border-bottom:0;border-top:1px solid var(--ink);margin-top:-1px;font-weight:600}.scr li.sum span:last-child{font-size:29px;font-weight:300}
+.scr .note{color:var(--red);padding:8px 20px 20px;white-space:pre-line;overflow-wrap:anywhere}
+.who{display:flex;justify-content:center;align-items:center;gap:4px;margin:14px auto 0;max-width:330px}.who button{font:inherit;font-size:26px;line-height:1;width:46px;height:46px;border:0;background:none;cursor:pointer;border-radius:50%}.who button:hover{background:var(--tint)}.who span{flex:1;text-align:center;font-size:15px;color:var(--mute)}
+.go{margin-top:6px}.go .btn{width:100%;min-height:64px;font-size:20px}.go p{margin-top:12px}
+.diff{padding:0;list-style:none;margin-top:10px}.diff li{padding:8px 0;border-bottom:1px solid var(--line)}.diff .warn{color:#7a4a00}
+/* หน้าจัดการ */
+.yes{background:#e9f4ed;color:#0b4d2b;padding:18px 22px;margin-bottom:28px;border-radius:3px;display:flex;gap:14px;align-items:flex-start}.yes .i{width:28px;height:28px;stroke-width:2.4;margin-top:1px}.yes b{font-weight:600;font-size:19px}
+.no{background:#fbecec;color:#7d1f28}
+.pill{display:inline-flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;min-height:44px}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:#9aa0b1;position:relative;cursor:pointer;margin:0;flex:none;transition:background .18s}.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .18s}.sw:checked{background:var(--good)}.sw:checked::after{left:25px}
+.give{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:26px 54px;align-items:center;background:var(--tint);padding:30px 34px;border-radius:3px}
+.give h2{margin-bottom:16px}.row{display:flex;gap:10px}.row input{flex:1;font-size:16px;text-overflow:ellipsis}.row .btn{flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.qr{text-align:center}.qr svg{display:block;width:100%;background:#fff;padding:14px;border-radius:3px;shape-rendering:crispEdges}.qr .lk{text-align:center}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;margin-top:44px}
+.drop.up{border:0;box-shadow:none;background:#fbf6ea;padding:26px 22px 20px;margin-top:14px}.drop.up:hover{background:#fff8e6}.drop.up .btn{min-height:54px;font-size:18px;max-width:280px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;margin:14px 0 6px}.tools.one{grid-template-columns:minmax(0,1fr)}
+.list{width:100%;border-collapse:collapse}.list th{font-weight:500;color:var(--mute);font-size:15px;text-align:left;padding:8px 10px 8px 0}.list td{border-top:1px solid var(--line);padding:4px 10px 4px 0;overflow-wrap:anywhere}.list td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}.list td:last-child,.list th:last-child{padding-right:0;text-align:right}.list .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:44px}.list .lk{padding:6px 0}
+.dot::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--good);margin-right:8px}.dot.z::before{background:none;box-shadow:inset 0 0 0 2px var(--edge)}
+.days{font:300 40px/1.3 var(--serif)}
+dialog{border:0;border-radius:3px;padding:0;width:min(560px,94vw);max-height:92vh;color:inherit;box-shadow:0 40px 90px -30px #000b}dialog::backdrop{background:#0d1226b8}
+dialog form{padding:26px 28px}dialog h2{font-size:26px;margin-bottom:4px}.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;margin-top:16px}.ed .f{margin-bottom:12px}.ed .w{grid-column:1/-1}
+.end{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+/* กำลังทำงาน และแผ่นรับไฟล์ตอนลากเข้ามา */
+#busy,#air{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:24px}
+#busy{background:#fffffff2}#busy p{font:300 clamp(24px,3vw,34px)/1.5 var(--serif)}#busy i{display:block;width:210px;height:3px;margin:20px auto 0;background:var(--line);overflow:hidden}#busy i::after{content:"";display:block;width:40%;height:100%;background:#b9852c;animation:run 1.1s ease-in-out infinite alternate}@keyframes run{to{transform:translateX(150%)}}
+#air{background:#0d1226e8;color:#fff;pointer-events:none}#air::before{content:"";position:absolute;inset:20px;border:3px dashed var(--gold);border-radius:4px}#air p{font:300 clamp(28px,5vw,56px)/1.4 var(--serif)}
+#toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:30;background:var(--deep);color:#fff;padding:13px 24px;border-radius:3px;max-width:92vw;box-shadow:0 18px 40px -16px #000}
+footer{background:var(--deep);color:#c9cddb;padding:34px max(5vw,18px);font-size:16px}footer .in{display:flex;flex-wrap:wrap;gap:8px 30px}footer a{color:#fff;padding:8px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:1020px){.split{grid-template-columns:minmax(0,1fr)}.stick{position:static}.give{grid-template-columns:minmax(0,1fr) 210px;gap:26px 34px}.pair{gap:0 40px}}
+@media(max-width:860px){#start .hero{display:block;min-height:0;padding-top:min(70vw,600px)}#start .pic img{bottom:auto;height:min(75vw,640px);object-position:50% 0;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}.col{width:auto;max-width:620px}h1{font-size:min(42px,9.2vw)}.how,.pair{grid-template-columns:minmax(0,1fr)}#bar .bn small{display:none}}
+@media(max-width:640px){body{font-size:16.5px}.two,.ed,.give{grid-template-columns:minmax(0,1fr)}.give{padding:24px 20px}.qr svg{max-width:260px;margin:auto}#bar nav{gap:0 18px;min-height:62px}#bar .opt{display:none}.wm{width:112px;height:24px}.row{flex-wrap:wrap}.row input{flex:1 1 100%}.row .btn,.acts .btn{flex:1 1 100%}.tools{grid-template-columns:minmax(0,1fr)}.list .hid,.how .grid :is(th,td):last-child{display:none}.drop{padding:26px 20px 20px}dialog form{padding:22px 20px}.facts{gap:2px 18px;font-size:16px}#lang{padding-left:14px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#1b6dff"/><path d="M302 164a67 67 0 0 1 67 67v235.6a236 236 0 1 1 0 294.8V783a67 67 0 0 1-134 0V231a67 67 0 0 1 67-67z" fill="#fff"/><path d="M440.5 655.5 553 543l112.5 112.5" fill="none" stroke="#1b6dff" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="wm" viewBox="0 0 462.4 100"><path fill="currentColor" d="M30.6 78.2Q25 78.2 20.2 76.2Q15.5 74.1 12.6 70.1L14 67V77H0V1.3H15V32.8L12.7 29.8Q15.4 25.7 20.1 23.4Q24.7 21.2 30.7 21.2Q38.5 21.2 44.8 25Q51.1 28.8 54.8 35.2Q58.5 41.7 58.5 49.7Q58.5 57.6 54.9 64.1Q51.2 70.6 44.9 74.4Q38.6 78.2 30.6 78.2ZM28.8 64.7Q33 64.7 36.2 62.8Q39.4 60.9 41.2 57.5Q43 54.1 43 49.7Q43 45.3 41.2 41.9Q39.4 38.6 36.2 36.6Q33 34.7 28.8 34.7Q24.8 34.7 21.6 36.6Q18.5 38.5 16.8 41.9Q15 45.3 15 49.7Q15 54.1 16.8 57.5Q18.5 60.9 21.6 62.8Q24.8 64.7 28.8 64.7ZM84.2 78.2Q78.3 78.2 74 76.3Q69.7 74.4 67.4 70.8Q65.1 67.3 65.1 62.4Q65.1 57.8 67.2 54.2Q69.3 50.7 73.7 48.3Q78 45.9 84.5 44.9L101.2 42.2V53.2L87.2 55.7Q84 56.3 82.3 57.8Q80.6 59.2 80.6 61.9Q80.6 64.4 82.5 65.8Q84.4 67.2 87.2 67.2Q90.9 67.2 93.7 65.6Q96.5 64 98 61.2Q99.6 58.5 99.6 55.2V41Q99.6 37.9 97.1 35.8Q94.7 33.7 90.5 33.7Q86.5 33.7 83.5 35.9Q80.4 38.1 79 41.7L67 36Q68.6 31.4 72.1 28.1Q75.6 24.8 80.5 23Q85.4 21.2 91.2 21.2Q98.1 21.2 103.4 23.7Q108.7 26.2 111.7 30.6Q114.6 35.1 114.6 41V77H100.6V68.2L104 67.6Q101.6 71.2 98.7 73.6Q95.8 75.9 92.2 77.1Q88.6 78.2 84.2 78.2ZM152.7 78.2Q144.6 78.2 137.9 74.5Q131.3 70.8 127.3 64.3Q123.4 57.9 123.4 49.7Q123.4 41.4 127.3 35Q131.3 28.6 137.9 24.9Q144.6 21.2 152.7 21.2Q160.8 21.2 167.4 24.9Q174 28.6 177.9 35Q181.9 41.4 181.9 49.7Q181.9 57.9 177.9 64.3Q174 70.8 167.4 74.5Q160.8 78.2 152.7 78.2ZM152.7 64.7Q156.8 64.7 159.9 62.8Q162.9 60.9 164.7 57.5Q166.4 54.1 166.4 49.7Q166.4 45.3 164.7 41.9Q162.9 38.6 159.9 36.6Q156.8 34.7 152.7 34.7Q148.6 34.7 145.5 36.6Q142.4 38.6 140.7 41.9Q138.9 45.3 138.9 49.7Q138.9 54.1 140.7 57.5Q142.4 60.9 145.5 62.8Q148.6 64.7 152.7 64.7ZM190.7 77V22.4H204.7V35.5L203.7 33.6Q205.5 26.7 209.6 24.2Q213.8 21.8 219.5 21.8H222.7V34.8H218Q212.5 34.8 209.1 38.1Q205.7 41.5 205.7 47.6V77ZM246.2 78.2Q240.3 78.2 236 76.3Q231.7 74.4 229.4 70.8Q227.1 67.3 227.1 62.4Q227.1 57.8 229.2 54.2Q231.3 50.7 235.6 48.3Q240 45.9 246.5 44.9L263.2 42.2V53.2L249.2 55.7Q246 56.3 244.3 57.8Q242.6 59.2 242.6 61.9Q242.6 64.4 244.5 65.8Q246.4 67.2 249.2 67.2Q252.9 67.2 255.7 65.6Q258.5 64 260 61.2Q261.6 58.5 261.6 55.2V41Q261.6 37.9 259.1 35.8Q256.7 33.7 252.5 33.7Q248.5 33.7 245.4 35.9Q242.4 38.1 241 41.7L229 36Q230.6 31.4 234.1 28.1Q237.6 24.8 242.5 23Q247.4 21.2 253.2 21.2Q260.1 21.2 265.4 23.7Q270.7 26.2 273.6 30.6Q276.6 35.1 276.6 41V77H262.6V68.2L266 67.6Q263.6 71.2 260.7 73.6Q257.8 75.9 254.2 77.1Q250.6 78.2 246.2 78.2ZM313.9 78.2Q305.2 78.2 298.8 74.3Q292.4 70.5 288.9 64Q285.4 57.5 285.4 49.6Q285.4 41.4 289 35Q292.7 28.6 298.9 24.9Q305.1 21.2 312.9 21.2Q319.4 21.2 324.4 23.2Q329.4 25.3 332.8 29Q336.3 32.7 338.1 37.5Q339.9 42.4 339.9 48.1Q339.9 49.7 339.8 51.2Q339.6 52.8 339.2 53.9H298.3V42.9H330.7L323.6 48.1Q324.6 43.8 323.5 40.4Q322.4 37.1 319.6 35.1Q316.9 33.2 312.9 33.2Q309 33.2 306.2 35.1Q303.4 37 302 40.7Q300.6 44.4 300.9 49.7Q300.5 54.3 302 57.8Q303.5 61.3 306.6 63.2Q309.7 65.2 314.1 65.2Q318.1 65.2 320.9 63.6Q323.8 62 325.4 59.2L337.4 64.9Q335.8 68.9 332.3 71.9Q328.9 74.9 324.2 76.6Q319.5 78.2 313.9 78.2ZM348.7 77V22.4H362.7V33.2L361.9 30.8Q363.8 25.9 368.1 23.5Q372.3 21.2 378 21.2Q384.2 21.2 388.9 23.8Q393.5 26.4 396.1 31Q398.7 35.7 398.7 41.9V77H383.7V45.1Q383.7 41.9 382.4 39.6Q381.2 37.3 378.9 36Q376.7 34.7 373.7 34.7Q370.8 34.7 368.5 36Q366.2 37.3 364.9 39.6Q363.7 41.9 363.7 45.1V77ZM435.4 99Q429.1 99 423.7 96.9Q418.3 94.8 414.5 91Q410.6 87.3 408.9 82.2L422.8 77.3Q423.9 81.1 427.3 83.3Q430.7 85.5 435.4 85.5Q439.1 85.5 441.8 84.2Q444.5 82.8 446 80.2Q447.4 77.6 447.4 74.1V61.6L450.3 65.2Q447.5 69.8 443.1 72Q438.7 74.3 432.8 74.3Q425.2 74.3 419.2 70.8Q413.2 67.4 409.8 61.4Q406.4 55.3 406.4 47.6Q406.4 39.9 409.8 34Q413.2 28 419.1 24.6Q425 21.2 432.5 21.2Q438.4 21.2 442.8 23.5Q447.2 25.9 450.3 30.7L448.4 34.3V22.4H462.4V74.1Q462.4 81.3 458.9 86.9Q455.4 92.6 449.4 95.8Q443.3 99 435.4 99ZM434.9 60.7Q438.7 60.7 441.5 59.1Q444.3 57.5 445.9 54.6Q447.4 51.7 447.4 47.8Q447.4 43.9 445.8 41Q444.2 38 441.4 36.3Q438.6 34.7 434.9 34.7Q431.1 34.7 428.2 36.3Q425.2 38 423.6 41Q421.9 43.9 421.9 47.8Q421.9 51.6 423.6 54.5Q425.2 57.4 428.2 59Q431.1 60.7 434.9 60.7Z"/></symbol><symbol id="t-ok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"/></g></symbol><symbol id="t-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10.5h12v9.5H6zM8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></g></symbol></svg>
+<header id="bar"><nav><a class="bn" href="/#home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><svg class="wm" role="img" aria-label="BaoRaeng"><use href="#wm"/></svg><small><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></small></a>
+<a class="opt" href="/#start"><span lang="th">ทุกวิธีเริ่มใช้</span><span lang="en">All ways to start</span></a><a href="/#g-file"><span lang="th">คู่มือ</span><span lang="en">Guide</span></a><a class="opt" href="https://line.me/R/ti/p/@722iomkm" target="_blank" rel="noopener">LINE</a><button type="button" id="lang"><span lang="th">English</span><span lang="en">ไทย</span></button></nav></header>
+<noscript><p class="band">หน้านี้ต้องเปิด JavaScript ก่อน (JavaScript is required)</p></noscript>
+<main>
+
+<section id="start">
+  <div class="mine" id="mine" hidden><div class="in" style="display:block"><h2><span lang="th">วิชาที่จำไว้ในเครื่องนี้</span><span lang="en">Subjects saved on this device</span></h2><ul id="mineList"></ul></div></div>
+  <div class="hero"><picture class="pic" lang="th"><source media="(max-width:860px)" srcset="/img/h-drop-m-th.webp"><img src="/img/h-drop-th.webp" srcset="/img/h-drop-1440-th.webp 1440w,/img/h-drop-th.webp 2400w" sizes="100vw" width="2400" height="1350" alt=""></picture><picture class="pic" lang="en"><source media="(max-width:860px)" srcset="/img/h-drop-m-en.webp"><img src="/img/h-drop-en.webp" srcset="/img/h-drop-1440-en.webp 1440w,/img/h-drop-en.webp 2400w" sizes="100vw" width="2400" height="1350" alt=""></picture>
+  <div class="in"><div class="col">
+    <h1 tabindex="-1"><span lang="th"><span class="nw">ลากไฟล์ Excel มาวาง</span> <span class="nw">ได้เว็บให้นักเรียนดูคะแนน</span></span><span lang="en">Drop an Excel file. Get a score page for your students.</span></h1>
+    <p class="lead"><span lang="th">นักเรียนใส่รหัสกับ PIN แล้วเห็นเฉพาะคะแนนของตัวเอง</span><span lang="en">Students enter their ID and PIN and see only their own scores.</span></p>
+    <label class="drop"><input type="file" class="file" multiple accept=".xlsx,.xlsm,.csv,.tsv"><svg class="xl" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 0h22l12 12v32a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="#14804a"/><path d="M26 0l12 12H30a4 4 0 0 1-4-4z" fill="#0b5c33"/><path d="M9 21h20v18H9zM9 27h20M9 33h20M19 21v18" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="btn y"><span lang="th">เลือกไฟล์ Excel</span><span lang="en">Choose Excel file</span></span>
+      <p><span lang="th">หรือลากไฟล์มาวางตรงนี้</span><span lang="en">or drop it here</span></p><p class="small"><span lang="th">.xlsx หรือ .csv หลายไฟล์พร้อมกันได้</span><span lang="en">.xlsx or .csv, several files at once is fine</span></p></label>
+    <p class="err" id="err1" role="alert"></p>
+    <ul class="facts"><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ไม่ต้องสมัคร</span><span lang="en">No sign-up</span></li><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ไม่ต้องติดตั้ง</span><span lang="en">Nothing to install</span></li><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ลองฟรี 14 วัน</span><span lang="en">Free for 14 days</span></li></ul>
+    <p class="safe small"><svg class="i"><use href="#t-lock"/></svg><span lang="th">คะแนนถูกเข้ารหัสในเครื่องนี้ก่อนส่ง เราเปิดดูไม่ได้</span><span lang="en">Scores are encrypted on this device first. We cannot read them.</span></p>
+    <p class="alt"><button type="button" class="lk" id="sample"><span lang="th">ลองด้วยไฟล์ตัวอย่าง</span><span lang="en">Try it with a sample file</span></button><button type="button" class="lk" id="pasteBtn" aria-expanded="false" aria-controls="paste"><span lang="th">วางตารางที่คัดลอกมา</span><span lang="en">Paste a copied table</span></button></p>
+    <div id="paste" hidden><label class="t" for="pasteText"><span lang="th">เลือกตารางใน Excel หรือ Google Sheets รวมแถวหัวตาราง กดคัดลอก แล้วมาวางที่นี่</span><span lang="en">Select the table in Excel or Google Sheets with its header row, copy it, then paste it here</span></label><textarea id="pasteText" spellcheck="false"></textarea><button type="button" class="btn b s" id="pasteGo"><span lang="th">อ่านตาราง</span><span lang="en">Read the table</span></button></div>
+  </div></div></div>
+  <section class="band"><div class="in how"><div><h2><span lang="th"><span class="nw">ไฟล์แบบไหนก็ได้</span> <span class="nw">ขอแค่มีรหัสนักเรียน</span></span><span lang="en">Any layout works, as long as it has student IDs</span></h2>
+    <p><span lang="th">ช่องอื่นชื่ออะไรก็ได้ แถวคะแนนเต็มมีหรือไม่มีก็ได้ 1 แท็บคือ 1 ห้อง ถ้ารวมทุกห้องไว้แท็บเดียวแล้วมีช่อง ห้อง ระบบแยกห้องให้เอง</span><span lang="en">Name the other columns as you like. A full-marks row is optional. One tab is one class. If all classes are in one tab with a class column, they are split for you.</span></p>
+    <p><span lang="th">คะแนนเปลี่ยนเมื่อไหร่ ลากไฟล์ใหม่มาวางอีกครั้ง ลิ&#8288;งก์และ PIN ของนักเรียนใช้ของเดิม</span><span lang="en">When scores change, drop the new file again. The link and the students’ PINs stay the same.</span></p>
+    <p><a href="/t/score-example.xlsx" download><span lang="th">ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx)</span><span lang="en">Download the sample file (.xlsx)</span></a></p></div>
+    <div class="scroll"><table class="grid"><thead lang="th"><tr><th class="id">รหัสนักเรียน</th><th>ชื่อ-สกุล</th><th>งาน 1</th><th>กลางภาค</th><th>หมายเหตุ</th></tr></thead><tbody lang="th"><tr><td class="id"></td><td>คะแนนเต็ม</td><td>10</td><td>30</td><td></td></tr><tr><td class="id">10001</td><td>ตัวอย่าง หนึ่ง</td><td>8</td><td>22</td><td>ตั้งใจดีมาก</td></tr><tr><td class="id">10002</td><td>ตัวอย่าง สอง</td><td>9</td><td>25</td><td></td></tr></tbody><thead lang="en"><tr><th class="id">Student ID</th><th>Name</th><th>Task 1</th><th>Midterm</th><th>Comment</th></tr></thead><tbody lang="en"><tr><td class="id"></td><td>Full marks</td><td>10</td><td>30</td><td></td></tr><tr><td class="id">10001</td><td>Sample One</td><td>8</td><td>22</td><td>Well done</td></tr><tr><td class="id">10002</td><td>Sample Two</td><td>9</td><td>25</td><td></td></tr></tbody></table></div></div></section>
+  <section class="band qa" style="padding-top:0"><div class="in"><h2><span lang="th">คำถามที่เจอบ่อย</span><span lang="en">Common questions</span></h2>
+    <details><summary><span lang="th">คะแนนไปอยู่ที่ไหน ใครเห็นได้บ้าง</span><span lang="en">Where do the scores go, and who can see them?</span></summary><p><span lang="th">เครื่องของอาจารย์เข้ารหัสชื่อ รหัส และคะแนนก่อนส่ง เราเก็บไว้แบบที่เราอ่านไม่ออก กุญแจเปิดอยู่ท้ายลิ&#8288;งก์ที่อาจารย์ส่งให้นักเรียน ซึ่งเบราว์เซอร์ไม่ส่งมาที่เรา จึงควรส่งลิ&#8288;งก์ให้เฉพาะนักเรียนในห้อง นักเรียนแต่ละคนยังต้องมีรหัสกับ PIN ของตัวเองถึงจะเห็นคะแนน</span><span lang="en">Your device encrypts names, IDs and scores before sending them. We store them in a form we cannot read. The key is at the end of the link you give your students, and browsers never send that part to us, so share the link only with your class. Each student still needs their own ID and PIN to see scores.</span></p></details>
+    <details><summary><span lang="th">นักเรียนลืม PIN ทำอย่างไร</span><span lang="en">What if a student forgets their PIN?</span></summary><p><span lang="th">เปิดหน้านี้ เลือกวิชา หาชื่อนักเรียน แล้วกด ล้าง PIN นักเรียนเข้าใหม่ด้วย 0000 แล้วตั้ง PIN ใหม่เอง</span><span lang="en">Open this page, choose the subject, find the student and press Reset PIN. They sign in with 0000 and set a new one.</span></p></details>
+    <details><summary><span lang="th">ครบ 14 วันแล้วเป็นอย่างไร</span><span lang="en">What happens after 14 days?</span></summary><p><span lang="th">หน้านักเรียนปิดเอง ไม่มีการหักเงิน ถ้าอยากใช้ต่อ ปีละ 990 บาท หรือเดือนละ 300 บาท จ่ายด้วยพร้อมเพย์แล้วเปิดต่อทันที ถ้าไม่ใช้ต่อ เราลบข้อมูลให้เองหลังปิดครบ 90 วัน หรืออาจารย์กดลบเองได้ทุกเมื่อ</span><span lang="en">The student page closes by itself and nothing is charged. To continue, it is 990 baht a year or 300 baht a month by PromptPay, and it opens again right away. If you stop, we delete the data 90 days after it closes, or you can delete it yourself at any time.</span></p></details>
+    <details><summary><span lang="th">อยากให้คะแนนอยู่ในบัญชี Google ของตัวเอง</span><span lang="en">I would rather keep the scores in my own Google account</span></summary><p><span lang="th">มีแบบ Google ชี&#8288;ตให้เลือก แก้คะแนนในชี&#8288;ตแล้วขึ้นเว็บเอง แต่ติดตั้งครั้งแรกราว 10 นาที <a href="/#start">ดูทุกวิธีเทียบกัน</a></span><span lang="en">There is a Google Sheets version. Scores you edit in the sheet show up by themselves, but the first setup takes about 10 minutes. <a href="/#start">Compare all ways</a>.</span></p></details>
+  </div></section>
+</section>
+
+<section id="check" class="work" hidden><div class="in">
+  <div class="hd"><div><h1 id="checkT" tabindex="-1" style="font-size:clamp(30px,3vw,44px)"></h1><p class="mute" id="checkS"></p></div><button type="button" class="btn d s" id="back"><span lang="th">เลือกไฟล์ใหม่</span><span lang="en">Choose another file</span></button></div>
+  <div class="split"><div>
+    <div class="box"><h3><span id="clsT"></span><small id="clsN"></small></h3><ul class="cls" id="cls"></ul><div id="skip"></div></div>
+    <div class="box" id="diffBox" hidden><h3><span lang="th">จะเปลี่ยนตามนี้</span><span lang="en">What will change</span></h3><ul class="diff" id="diff"></ul></div>
+    <div class="box" id="colBox"><h3><span lang="th">ช่องที่นักเรียนเห็น</span><span lang="en">Columns students will see</span></h3><div class="chips" id="chips"></div><p class="small mute" id="chipsS"></p></div>
+    <form id="make" novalidate><div class="box" id="fields" style="padding-bottom:12px"><h3 style="margin-bottom:14px"><span lang="th">ข้อมูลที่ขึ้นบนหน้าเว็บ</span><span lang="en">Shown on the page</span></h3>
+      <div class="two"><div class="f"><label class="t" for="subject"><span lang="th">ชื่อวิชา</span><span lang="en">Subject</span></label><input type="text" id="subject" maxlength="100" autocomplete="off" data-ph="เช่น คณิตศาสตร์ ม.4|e.g. Mathematics, Grade 10"></div>
+      <div class="f"><label class="t" for="name"><span lang="th">ชื่ออาจารย์</span><span lang="en">Your name</span></label><input type="text" id="name" maxlength="60" autocomplete="name" data-ph="เช่น อ.สมชาย ใจดี|e.g. Ms. Jane Smith"></div></div>
+      <div class="f"><label class="t" for="email"><span lang="th">อีเมล <small>ไม่ใส่ก็ได้</small></span><span lang="en">Email <small>optional</small></span></label><input type="email" id="email" maxlength="120" autocomplete="email" placeholder="name@example.com"><p class="hint"><span lang="th">ใช้ส่งลิ&#8288;งก์หน้าอาจารย์ให้เผื่อทำหาย และเตือนก่อนครบกำหนดเท่านั้น</span><span lang="en">Only used to send your teacher link in case you lose it, and to remind you before the due date.</span></p></div>
+      <label class="ck f"><input type="checkbox" id="keep" checked><span><span lang="th">จำวิชานี้ไว้ในเครื่องนี้ ถ้าเป็นเครื่องส่วนกลางของโรงเรียนให้เอาออก</span><span lang="en">Remember this subject on this device. Turn this off on a shared computer.</span></span></label></div>
+      <div class="go"><button type="submit" class="btn y" id="makeGo"></button><p class="err" id="err2" role="alert"></p><p class="small mute" id="makeS"><span lang="th">ลองฟรี 14 วัน ไม่ต้องใช้บัตร ไม่มีการหักเงินเอง หลังจากนั้นปีละ 990 บาท หรือเดือนละ 300 บาท การสร้างลิ&#8288;งก์ถือว่ายอมรับ<a href="/#privacy" target="_blank">ข้อมูลส่วนตัวและเงื่อนไข</a></span><span lang="en">Free for 14 days, no card, nothing is charged automatically. Then 990 baht a year or 300 baht a month. Creating a link means you accept the <a href="/#privacy" target="_blank">privacy notice and terms</a>.</span></p></div></form>
+  </div>
+  <aside class="stick" id="look"><div class="phone" role="img" data-al="ตัวอย่างหน้าที่นักเรียนเห็น|Preview of the student’s page"><div class="scr" id="scr"></div></div><div class="who"><button type="button" id="prev" data-al="คนก่อนหน้า|Previous student">‹</button><span id="whoT" aria-live="polite"></span><button type="button" id="next" data-al="คนถัดไป|Next student">›</button></div></aside></div>
+</div></section>
+
+<section id="room" class="work" hidden><div class="in">
+  <div id="flag"></div>
+  <div class="hd"><div><h1 id="roomT" tabindex="-1" style="font-size:clamp(30px,3vw,44px)"></h1><p class="mute" id="roomS"></p></div><label class="pill"><input type="checkbox" class="sw" id="open" role="switch"><span id="openT"></span></label></div>
+  <div class="give"><div><h2><span lang="th">ส่งลิ&#8288;งก์นี้ให้นักเรียน</span><span lang="en">Send this link to your students</span></h2>
+    <div class="row"><input type="text" id="link" readonly data-al="ลิงก์สำหรับนักเรียน|Student link"><button type="button" class="btn b" id="copy"><span lang="th">คัดลอกลิ&#8288;งก์</span><span lang="en">Copy link</span></button></div>
+    <div class="acts"><button type="button" class="btn d s" id="copyMsg"><span lang="th">คัดลอกข้อความพร้อมวิธีเข้า</span><span lang="en">Copy a message with instructions</span></button><button type="button" class="btn d s" id="share" hidden><span lang="th">แชร์</span><span lang="en">Share</span></button><a class="btn d s" id="view" target="_blank" rel="noopener"><span lang="th">เปิดดูแบบนักเรียน</span><span lang="en">Open as a student</span></a></div>
+    <p style="margin-top:16px"><span lang="th">ครั้งแรกนักเรียนใส่รหัสของตัวเองกับ PIN <b>0000</b> แล้วระบบให้ตั้ง PIN ใหม่ ลิ&#8288;งก์เดียวใช้ได้ทุกห้อง</span><span lang="en">The first time, students enter their own ID and the PIN <b>0000</b>, then set a new PIN. One link works for every class.</span></p>
+    <p class="small mute" style="margin-top:8px"><span lang="th">ส่งให้เฉพาะนักเรียนในห้อง อย่าโพสต์ที่สาธารณะ ท้ายลิ&#8288;งก์มีกุญแจเปิดคะแนน ต้องคัดลอกให้ครบทั้งเส้น</span><span lang="en">Share it only with your class, never in public. The end of the link is the key, so always copy the whole link.</span></p>
+    <details class="small"><summary class="lk"><span lang="th">ลิ&#8288;งก์เปิดไม่ได้ในวันไหน ใช้ลิ&#8288;งก์สำรอง</span><span lang="en">Backup link, for a day the link does not open</span></summary><div class="row"><input type="text" id="link2" readonly data-al="ลิงก์สำรอง|Backup link"><button type="button" class="btn d s" id="copy2"><span lang="th">คัดลอก</span><span lang="en">Copy</span></button></div></details></div>
+    <div class="qr"><div id="qr"></div><button type="button" class="lk" id="qrdl"><span lang="th">บันทึกรูป QR</span><span lang="en">Save the QR picture</span></button></div></div>
+  <div class="pair">
+    <div class="box"><h3><span lang="th">คะแนนเปลี่ยน วางไฟล์ใหม่ที่นี่</span><span lang="en">Scores changed? Drop the new file here</span></h3><label class="drop up"><input type="file" class="file" multiple accept=".xlsx,.xlsm,.csv,.tsv"><span class="btn y"><span lang="th">เลือกไฟล์ Excel</span><span lang="en">Choose Excel file</span></span><p class="small"><span lang="th">ได้ดูก่อนว่าอะไรเปลี่ยน ลิ&#8288;งก์และ PIN ใช้ของเดิม</span><span lang="en">You see what changes first. The link and PINs stay the same.</span></p></label><p class="err" id="err3" role="alert"></p></div>
+    <div class="box"><h3><span lang="th">ลิ&#8288;งก์ของอาจารย์</span><span lang="en">Your teacher link</span></h3><p id="ownS" style="margin:10px 0 12px"></p><button type="button" class="btn d s" id="copyOwn"><span lang="th">คัดลอกลิ&#8288;งก์อาจารย์</span><span lang="en">Copy teacher link</span></button><label class="ck" style="margin-top:16px"><input type="checkbox" id="keep2"><span><span lang="th">จำวิชานี้ไว้ในเครื่องนี้</span><span lang="en">Remember this subject on this device</span></span></label></div>
+  </div>
+  <div class="box"><h3><span lang="th">นักเรียน</span><span lang="en">Students</span><small><button type="button" class="lk" id="reload" style="padding:0;min-height:0"><span lang="th">โหลดใหม่</span><span lang="en">Refresh</span></button></small></h3>
+    <div class="tools" id="tools"><select id="pick" data-al="เลือกห้อง|Choose a class"></select><input type="search" id="find" data-ph="ค้นชื่อหรือรหัส|Search by name or ID" data-al="ค้นชื่อหรือรหัส|Search by name or ID"></div>
+    <p class="small mute" id="pinS" style="margin:8px 0"></p>
+    <table class="list"><thead><tr><th><span lang="th">รหัส</span><span lang="en">ID</span></th><th><span lang="th">ชื่อ</span><span lang="en">Name</span></th><th class="num hid"><span lang="th">รวม</span><span lang="en">Total</span></th><th class="hid">PIN</th><th><span class="vh"><span lang="th">แก้ไข</span><span lang="en">Edit</span></span></th></tr></thead><tbody id="rows"></tbody></table><p id="more"></p>
+    <p style="margin-top:8px"><button type="button" class="lk" id="save"><span lang="th">ดาวน์โหลดคะแนนที่ใช้อยู่ (.xlsx)</span><span lang="en">Download the live scores (.xlsx)</span></button> <button type="button" class="lk red" id="dropCls" style="margin-left:20px"></button></p></div>
+  <div class="pair" style="margin-top:14px">
+    <form class="box" id="set" novalidate><h3 style="margin-bottom:14px"><span lang="th">ตั้งค่าหน้าเว็บ</span><span lang="en">Page settings</span></h3>
+      <div class="f"><label class="t" for="s1"><span lang="th">ชื่อวิชา</span><span lang="en">Subject</span></label><input type="text" id="s1" maxlength="100"></div>
+      <div class="f"><label class="t" for="s2"><span lang="th">ประกาศบนหน้าเว็บ <small>ไม่ใส่ก็ได้</small></span><span lang="en">Notice on the page <small>optional</small></span></label><textarea id="s2" maxlength="500" data-ph="เช่น คะแนนปลายภาคขึ้นวันศุกร์นี้|e.g. Final scores come out this Friday"></textarea></div>
+      <div class="two"><div class="f"><label class="t" for="s3"><span lang="th">ชื่ออาจารย์</span><span lang="en">Your name</span></label><input type="text" id="s3" maxlength="60"></div><div class="f"><label class="t" for="s4"><span lang="th">อีเมล</span><span lang="en">Email</span></label><input type="email" id="s4" maxlength="120" placeholder="name@example.com"></div></div>
+      <button type="submit" class="btn d" id="setGo"><span lang="th">บันทึก</span><span lang="en">Save</span></button><p class="err" id="err4" role="alert"></p></form>
+    <div class="box"><h3 id="planT"></h3><p class="days" id="days"></p><p id="planS"></p><p class="acts"><a class="btn y" id="pay" target="_blank" rel="noopener"><span lang="th">จ่ายเงินหรือต่ออายุ</span><span lang="en">Pay or renew</span></a><a class="btn d" id="line" target="_blank" rel="noopener"><span lang="th">รับเตือนทาง LINE</span><span lang="en">Get LINE reminders</span></a></p>
+      <p style="margin-top:22px"><span lang="th">แต่งหน้าเว็บเป็นแนวของอาจารย์ได้ แบบแรกรวมในราคาแล้ว <a href="/#look" target="_blank">ดู 25 แนว</a></span><span lang="en">Your page can have its own style. The first design is included. <a href="/#look" target="_blank">See 25 styles</a></span></p>
+      <p style="margin-top:22px"><button type="button" class="lk" id="leave"><span lang="th">ออกจากเครื่องนี้</span><span lang="en">Forget on this device</span></button> <button type="button" class="lk red" id="wipe" style="margin-left:20px"><span lang="th">ลบข้อมูลทั้งหมด</span><span lang="en">Delete everything</span></button></p></div>
+  </div>
+</div></section>
+
+<section id="lost" class="work" hidden><div class="in" style="max-width:640px">
+  <h1 id="lostT" tabindex="-1" style="font-size:clamp(28px,3vw,40px)"></h1><p id="lostS" style="margin:14px 0 24px"></p>
+  <form id="askKey" novalidate hidden><div class="f"><label class="t" for="stud"><span lang="th">ลิ&#8288;งก์ที่ส่งให้นักเรียน</span><span lang="en">The link you gave your students</span></label><input type="text" id="stud" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://baoraeng.onrender.com/s/?t=…#…"></div><button type="submit" class="btn b"><span lang="th">เปิดหน้าอาจารย์</span><span lang="en">Open the teacher page</span></button></form>
+  <form id="askMail" novalidate hidden><button type="submit" class="btn b"><span lang="th">ส่งลิ&#8288;งก์ให้ทางอีเมล</span><span lang="en">Email me the link</span></button></form>
+  <p class="err" id="err5" role="alert"></p><p><a href="/t/"><span lang="th">สร้างใหม่จากไฟล์ Excel</span><span lang="en">Start again from an Excel file</span></a></p></div></section>
+</main>
+<footer><div class="in"><a href="/#score"><span lang="th">ระบบดูคะแนน</span><span lang="en">Score Lookup</span></a><a href="/#price"><span lang="th">ราคา</span><span lang="en">Pricing</span></a><a href="/#privacy"><span lang="th">ข้อมูลส่วนตัวและเงื่อนไข</span><span lang="en">Privacy and terms</span></a><a href="https://line.me/R/ti/p/@722iomkm" target="_blank" rel="noopener">LINE @722iomkm</a></div></footer>
+
+<dialog id="one" aria-labelledby="oneT"><form method="dialog" id="oneF" novalidate><h2 id="oneT"></h2><p class="mute" id="oneS"></p><div class="ed" id="ed"></div><p class="err" id="err6" role="alert"></p><div class="end"><button type="submit" class="btn b" id="oneGo" value="save"><span lang="th">บันทึกคะแนน</span><span lang="en">Save scores</span></button><button type="button" class="btn d" id="onePin"><span lang="th">ล้าง PIN</span><span lang="en">Reset PIN</span></button><button type="button" class="btn d" id="oneX"><span lang="th">ปิด</span><span lang="en">Close</span></button></div></form></dialog>
+<dialog id="ask" aria-labelledby="askT"><form method="dialog"><h2 id="askT"></h2><p id="askS" style="margin-top:8px"></p><div class="end" style="margin-top:22px"><button class="btn b" value="yes" id="askY"></button><button class="btn d" value="no" id="askN" autofocus><span lang="th">ยกเลิก</span><span lang="en">Cancel</span></button></div></form></dialog>
+<div id="busy" role="status" hidden><p><span id="busyT"></span><i></i></p></div>
+<div id="air" aria-hidden="true" hidden><p><span lang="th">ปล่อยไฟล์ตรงนี้ได้เลย</span><span lang="en">Drop the file here</span></p></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* ---------- อ่าน .xlsx เอง ไม่ใช้โค้ดจากที่อื่น ---------- */
+var LIMIT = 15 * 1024 * 1024;
+
+function U(msg) { var e = new Error(msg); e.user = true; return e; }
+
+async function inflate(bytes) {
+  if (typeof DecompressionStream === 'undefined') throw U('เบราว์เซอร์นี้เก่าเกินไป ให้อัปเดต Chrome แล้วลองใหม่');
+  var rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  var parts = [], n = 0;
+  for (;;) {
+    var x = await rd.read();
+    if (x.done) break;
+    n += x.value.length;
+    if (n > 150 * 1024 * 1024) throw U('ไฟล์ใหญ่เกินไป');
+    parts.push(x.value);
+  }
+  return new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+
+function unzip(buf) {
+  var b = new Uint8Array(buf), v = new DataView(buf), e = b.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw U('เปิดไฟล์นี้ไม่ได้ ลองเปิดใน Excel แล้วบันทึกเป็น .xlsx ใหม่');
+  var n = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true), files = {}, td = new TextDecoder();
+  for (var i = 0; i < n; i++) {
+    var nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true);
+    files[td.decode(b.subarray(p + 46, p + 46 + nl)).replace(/^\//, '')] = { m: v.getUint16(p + 10, true), s: v.getUint32(p + 20, true), o: v.getUint32(p + 42, true) };
+    p += 46 + nl + xl + cl;
+  }
+  return {
+    names: Object.keys(files),
+    xml: async function (name) {
+      var f = files[name];
+      if (!f) return null;
+      var at = f.o + 30 + v.getUint16(f.o + 26, true) + v.getUint16(f.o + 28, true);
+      var raw = b.subarray(at, at + f.s);
+      return new DOMParser().parseFromString(td.decode(f.m === 8 ? await inflate(raw) : raw), 'application/xml');
+    }
+  };
+}
+
+function tags(el, n) { return el ? Array.prototype.slice.call(el.getElementsByTagNameNS('*', n)) : []; }
+function text(el) { return tags(el, 't').filter(function (t) { return t.parentNode.localName !== 'rPh'; }).map(function (t) { return t.textContent; }).join(''); }
+function colOf(ref) { var n = 0; for (var i = 0; i < ref.length; i++) { var c = ref.charCodeAt(i); if (c < 65 || c > 90) break; n = n * 26 + c - 64; } return n - 1; }
+
+async function readXlsx(buf) {
+  var z = unzip(buf), wb = await z.xml('xl/workbook.xml');
+  if (!wb) throw U('ไฟล์นี้ไม่ใช่ Excel แบบ .xlsx');
+  var rel = {};
+  tags(await z.xml('xl/_rels/workbook.xml.rels'), 'Relationship').forEach(function (r) {
+    var t = r.getAttribute('Target');
+    rel[r.getAttribute('Id')] = t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t;
+  });
+  var ss = tags(await z.xml('xl/sharedStrings.xml'), 'si').map(text);
+  var st = await z.xml('xl/styles.xml'), fmt = {}, isDate = [];
+  tags(st, 'numFmt').forEach(function (f) { fmt[f.getAttribute('numFmtId')] = f.getAttribute('formatCode') || ''; });
+  var xfs = tags(st, 'cellXfs')[0];
+  tags(xfs, 'xf').forEach(function (x) {
+    var id = +x.getAttribute('numFmtId'), c = (fmt[id] || '').replace(/"[^"]*"|\\.|\[[^\]]*\]/g, '');
+    isDate.push((id >= 14 && id <= 17) || id === 22 || (/[dy]/i.test(c) && !/general/i.test(c)));
+  });
+  var zeros = tags(xfs, 'xf').map(function (x) { var c = fmt[+x.getAttribute('numFmtId')] || ''; return /^0{2,}$/.test(c) ? c.length : 0; });
+  var d1904 = tags(wb, 'workbookPr').some(function (x) { return /^(1|true)$/.test(x.getAttribute('date1904') || ''); });
+  var out = [], sheets = tags(wb, 'sheet');
+  for (var i = 0; i < sheets.length; i++) {
+    var s = sheets[i], rid = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || s.getAttributeNS('http://purl.oclc.org/ooxml/officeDocument/relationships', 'id');
+    if (s.getAttribute('state') && s.getAttribute('state') !== 'visible') continue;
+    var doc = await z.xml(rel[rid]);
+    if (!doc || !tags(doc, 'sheetData').length) continue;
+    var rows = [], rn = -1;
+    tags(tags(doc, 'sheetData')[0], 'row').forEach(function (r) {
+      rn = r.getAttribute('r') ? +r.getAttribute('r') - 1 : rn + 1;
+      if (rn > 5000) return;
+      var row = rows[rn] = [], cn = -1;
+      tags(r, 'c').forEach(function (c) {
+        cn = c.getAttribute('r') ? colOf(c.getAttribute('r')) : cn + 1;
+        if (cn > 200) return;
+        var t = c.getAttribute('t'), ve = tags(c, 'v')[0], val = ve ? ve.textContent : '', si = +c.getAttribute('s') || 0;
+        if (t === 's') val = ss[+val] || '';
+        else if (t === 'inlineStr') val = text(c);
+        else if (t === 'b') val = val === '1' ? 'TRUE' : 'FALSE';
+        else if (t === 'e') val = '';
+        else if (t !== 'str' && t !== 'd' && val !== '') {
+          val = Math.round(+val * 1e6) / 1e6;
+          if (isDate[si]) { var d = new Date(Date.UTC(1899, 11, 30) + (val + (d1904 ? 1462 : 0)) * 864e5); val = d.getUTCDate() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
+          else if (zeros[si]) val = String(val).padStart(zeros[si], '0');
+        }
+        row[cn] = typeof val === 'string' ? val.trim() : val;
+      });
+    });
+    var merges = tags(doc, 'mergeCell').map(function (m) {
+      var a = m.getAttribute('ref').split(':'), b = a[1] || a[0];
+      return { r1: +a[0].replace(/\D/g, '') - 1, r2: +b.replace(/\D/g, '') - 1, c1: colOf(a[0]), c2: colOf(b) };
+    });
+    out.push({ name: s.getAttribute('name'), rows: rows, merges: merges });
+  }
+  return out;
+}
+
+function readCsv(buf, name) {
+  var s;
+  try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { s = new TextDecoder('windows-874').decode(buf); }
+  s = s.replace(/^\uFEFF/, '');
+  var first = s.split('\n')[0], sep = [',', ';', '\t'].sort(function (a, b) { return first.split(b).length - first.split(a).length; })[0];
+  var rows = [[]], cur = '', q = false, quoted = false;
+  function end() {
+    var t = cur.trim();
+    rows[rows.length - 1].push(!quoted && /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(t) ? +t : t);
+    cur = ''; quoted = false;
+  }
+  for (var i = 0; i < s.length; i++) {
+    var c = s[i];
+    if (q) { if (c === '"') { if (s[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') { q = true; quoted = true; }
+    else if (c === sep) end();
+    else if (c === '\n') { end(); rows.push([]); }
+    else if (c !== '\r') cur += c;
+  }
+  end();
+  return [{ name: name.replace(/\.[^.]*$/, ''), rows: rows, merges: [] }];
+}
+
+/* ---------- เดาโครงตาราง ---------- */
+var ID_RE = /รหัสนักเรียน|รหัสประจำตัว|เลขประจำตัว|^รหัส$|^student ?id$|^id$/i;
+var CARD_RE = /ประชาชน/;
+var SKIP_RE = /ประชาชน|โทร|ที่อยู่|วันเกิด|อีเมล|e-?mail|ผู้ปกครอง/i;
+var PIN_RE = /^(pin|รหัสผ่าน)$/i;
+
+function has(v) { return v != null && String(v).trim() !== ''; }
+function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+
+function analyse(sh, headRow, idCol) {
+  var rows = sh.rows, h = headRow, id = idCol, i, j;
+  if (h == null) {
+    for (i = 0; i < Math.min(rows.length, 25) && h == null; i++) {
+      for (j = 0; j < (rows[i] || []).length; j++) if (ID_RE.test(clean(rows[i][j])) && !CARD_RE.test(rows[i][j])) { h = i; id = j; break; }
+    }
+  }
+  var a = { h: h, id: id, cols: [], max: null, rows: [] };
+  if (h == null) return a;
+  var width = 0;
+  rows.forEach(function (r) { if (r) width = Math.max(width, r.length); });
+  var top = (rows[h] || []).slice(), start = h + 1, next = rows[start] || [];
+  // หัวตาราง 2 ชั้น: แถวถัดไปไม่มีรหัส แต่มีชื่อช่องย่อย
+  var isMax = function (r) { return (r || []).some(function (x) { return /คะแนนเต็ม|^เต็ม$|^full marks?$/i.test(clean(x)); }); };
+  if (id != null && !has(next[id]) && !isMax(next) && next.some(function (x) { return typeof x === 'string' && has(x); })) {
+    sh.merges.forEach(function (m) { if (m.r1 === h) for (var c = m.c1; c <= m.c2; c++) top[c] = (rows[h] || [])[m.c1]; });
+    for (j = 0; j < width; j++) if (has(next[j])) top[j] = clean((has(top[j]) ? clean(top[j]) + ' ' : '') + clean(next[j]));
+    start++; next = rows[start] || [];
+  }
+  if (isMax(next) || (id != null && !has(next[id]) && next.filter(function (x) { return typeof x === 'number'; }).length > 0 && (rows[start + 1] || []).length && has((rows[start + 1] || [])[id]))) {
+    a.max = next; start++;
+  }
+  a.top = top;
+  if (id == null) return a;
+  a.rows = rows.slice(start).filter(function (r) { return r && has(r[id]); });
+  var used = {};
+  for (j = 0; j < width; j++) {
+    var n = clean(top[j]);
+    if (j === id || !n || PIN_RE.test(n)) continue;
+    if (!a.rows.some(function (r) { return has(r[j]); }) && !(a.max && has(a.max[j]))) continue;
+    for (var k = 2, base = n; used[n]; k++) n = base + ' (' + k + ')';
+    used[n] = 1;
+    a.cols.push({ i: [j], name: n, on: !SKIP_RE.test(n) });
+  }
+  // คำนำหน้า / ชื่อ / นามสกุล แยกช่อง: รวมเป็นช่องเดียว
+  var f = function (re) { return a.cols.filter(function (c) { return re.test(c.name); })[0]; };
+  var pre = f(/^คำนำหน้า/), nm = f(/^ชื่อ(จริง)?$/), sur = f(/^(นามสกุล|สกุล)$/);
+  if (nm && (sur || pre)) {
+    nm.i = (pre ? pre.i : []).concat(nm.i, sur ? sur.i : []);
+    nm.glue = pre ? 1 : 0;
+    nm.name = 'ชื่อ-สกุล';
+    a.cols = a.cols.filter(function (c) { return c !== pre && c !== sur; });
+  }
+  var full = f(/^ชื่อ|^(full ?)?name$/i);
+  // Excel มักรวมช่องชื่อกับสกุลไว้ใต้หัวเดียว: ช่องถัดไปไม่มีหัวแต่มีข้อความทุกแถว
+  if (full) {
+    full.isName = true;
+    var c2 = full.i[full.i.length - 1] + 1;
+    if (!has(top[c2]) && a.rows.filter(function (r) { return typeof r[c2] === 'string' && has(r[c2]); }).length > a.rows.length / 2) full.i.push(c2);
+  }
+  return a;
+}
+
+function nameOf(col, r) {
+  var p = col.i.map(function (i) { return clean(r[i]); });
+  if (col.glue) p = [p[0] + p[1]].concat(p.slice(2));
+  return p.filter(Boolean).join(' ');
+}
+
+function payload(c) {
+  var a = c.a, cols = a.cols.filter(function (x) { return x.on; }), nc = -1;
+  cols.forEach(function (x, i) { if (x.isName) nc = i + 1; });
+  return {
+    cls: c.target(), idCol: 0, nameCol: nc,
+    header: ['รหัสนักเรียน'].concat(cols.map(function (x) { return x.name; })),
+    max: a.max ? [''].concat(cols.map(function (x) { var v = a.max[x.i[0]]; return typeof v === 'number' ? v : /^\d+(\.\d+)?$/.test(clean(v)) ? +v : ''; })) : null,
+    rows: a.rows.map(function (r) {
+      return [clean(r[a.id])].concat(cols.map(function (x) {
+        if (x.isName) return nameOf(x, r);
+        var v = r[x.i[0]];
+        return v == null ? '' : typeof v === 'string' && /^-?(0|[1-9]\d{0,8})(\.\d+)?$/.test(v) ? +v : v;
+      }));
+    })
+  };
+}
+
+</script>
+<script>
+var MSG = {"off":"ลิงก์นี้ปิดใช้งานอยู่ ติดต่ออาจารย์ประจำวิชา","down":"เชื่อมต่อชีตของอาจารย์ไม่ได้ ลองใหม่อีกครั้ง","config":"ระบบยังตั้งค่าไม่เสร็จ แจ้งอาจารย์ด้วยนะ","closed":"ตอนนี้อาจารย์ยังไม่เปิดให้ดูคะแนน","noclass":"ไม่พบห้องเรียนนี้ ลองโหลดหน้าใหม่","setup":"แท็บของห้องนี้ตั้งหัวตารางไม่ครบ (ต้องมี \"รหัสนักเรียน\" และ \"PIN\") แจ้งอาจารย์ด้วยนะ","bad":"รหัสนักเรียนหรือ PIN ไม่ถูกต้อง","locked":"ใส่ผิดหลายครั้งเกินไป รอ 10 นาทีแล้วลองใหม่ ถ้ายังเข้าไม่ได้ ให้อาจารย์ล้าง PIN ให้","many":"ตอนนี้มีคนสมัครพร้อมกันเยอะ รอ 1 ชั่วโมงแล้วลองใหม่ หรือทัก LINE @722iomkm","busy":"ตอนนี้ระบบตอบช้า ลองใหม่อีกครั้ง","empty":"กรอกรหัสนักเรียนและ PIN ให้ครบ","badpin":"PIN ใหม่ใช้ไม่ได้ ใช้ได้ 4–30 ตัว ห้ามขึ้นต้นด้วยเครื่องหมาย และห้ามมีช่องว่างหัวท้าย","samepin":"PIN ใหม่ต้องไม่ซ้ำกับ PIN เดิม","defaultpin":"ใช้ PIN ที่อาจารย์ให้ตอนแรกไม่ได้ ตั้งใหม่ที่คนอื่นเดาไม่ได้","mustchange":"เข้าครั้งแรก ตั้ง PIN ใหม่ของตัวเองก่อนดูคะแนน"};
+function norm_(v) {
+  return String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, '');
+}
+function columns_(header) {
+  var h = header.map(function (x) { return String(x == null ? '' : x).trim(); });
+  function find(re) {
+    for (var i = 0; i < h.length; i++) if (re.test(h[i])) return i;
+    return -1;
+  }
+  // มีช่องรวมหลายช่อง (รวมเก็บ แล้วค่อยรวมทั้งหมด) ให้ใช้ช่องสุดท้าย
+  function last(re) {
+    for (var i = h.length - 1; i >= 0; i--) if (re.test(h[i])) return i;
+    return -1;
+  }
+  return {
+    id: find(/รหัสนักเรียน|เลขประจำตัวนักเรียน|^รหัส$|^student ?id$/i),
+    name: find(/ชื่อ/),
+    pin: find(/^(pin|รหัสผ่าน)$/i),
+    total: last(/^((คะแนน)?รวม(คะแนน|ทั้งหมด|ทั้งสิ้น|สุทธิ)*(\s*\(?\s*\d+\s*(คะแนน)?\s*\)?)?|total)$/i),
+    grade: find(/^(เกรด|ผลการเรียน|grade)$/i),
+    note: find(/^(หมายเหตุ|คอมเมนต์|ความคิดเห็น|ข้อความถึงนักเรียน|ข้อความจากครู|ข้อความจากอาจารย์|comments?)$/i)
+  };
+}
+function cell_(v) {
+  if (v == null) return '';
+  if (typeof v === 'number') return Math.round(v * 100) / 100;
+  return String(v).trim();
+}
+function buildResult_(header, row, maxRow, c) {
+  var skip = [c.id, c.name, c.pin, c.total, c.grade, c.note];
+  var scores = [];
+  header.forEach(function (raw, i) {
+    var h = String(raw == null ? '' : raw).trim();
+    if (!h || h.charAt(0) === '_' || skip.indexOf(i) >= 0 || /^(เลขที่|ที่|ลำดับ(ที่)?|no\.?|#)$/i.test(h)) return;
+    scores.push({ label: h, value: cell_(row[i]), max: maxRow ? cell_(maxRow[i]) : '' });
+  });
+
+  var total;
+  if (c.total >= 0) {
+    total = { value: cell_(row[c.total]), max: maxRow ? cell_(maxRow[c.total]) : '' };
+  } else {
+    var sum = 0, maxSum = 0, any = false, maxOk = true;
+    scores.forEach(function (s) {
+      if (/^(คะแนน)?รวม\s*(คะแนน)?\s*(เก็บ|ย่อย|ระหว่าง|ก่อน|หลัง|กลางภาค|ปลายภาค|งาน|\(|\d|$)/.test(s.label)) return; // ช่องรวมย่อย ไม่บวกซ้ำ
+      if (typeof s.value === 'number') { sum += s.value; any = true; }
+      if (typeof s.max === 'number') maxSum += s.max; else maxOk = false;
+    });
+    total = { value: any ? Math.round(sum * 100) / 100 : '', max: maxOk && scores.length ? maxSum : '' };
+  }
+
+  return {
+    name: c.name >= 0 ? cell_(row[c.name]) : '',
+    scores: scores,
+    total: total,
+    grade: c.grade >= 0 ? cell_(row[c.grade]) : '',
+    note: c.note >= 0 ? cell_(row[c.note]) : ''
+  };
+}</script>
+<script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+</script>
+<script>
+{
+  const $ = id => document.getElementById(id), root = document.documentElement;
+  const API = 'https://script.google.com/macros/s/AKfycbzxnl1oKWQaAu2I0sXpSl0ldWbvndXlJnNcmoyVdc5qgnX_VNiyrHi9030l70emcfhI/exec';
+  const SITE = 'https://baoraeng.onrender.com/', BACKUP = 'https://baoraeng-score.baoraeng.workers.dev/s/';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const make = (tag, o, ...kids) => { const e = document.createElement(tag); for (const k in o) if (k.includes('-')) e.setAttribute(k, o[k]); else e[k] = o[k]; e.append(...kids.filter(k => k != null)); return e; };
+  const icon = id => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#' + id); s.append(u); return s; };
+  const box = where => ({
+    get: (k, d) => { try { return JSON.parse(window[where].getItem(k)) ?? d; } catch (e) { return d; } },
+    set: (k, v) => { try { v === undefined ? window[where].removeItem(k) : window[where].setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  });
+  const local = box('localStorage'), session = box('sessionStorage');
+
+  /* ---------- ภาษา ---------- */
+  let L = 'th';
+  try { if (localStorage.getItem('lang') === 'en') L = 'en'; } catch (e) {}
+  const say = (th, en) => L === 'en' ? en : th;
+  const num = n => Number(n).toLocaleString('en-US');
+  const people = n => say(num(n) + ' คน', num(n) + (n === 1 ? ' student' : ' students'));
+  const rooms = n => say(num(n) + ' ห้อง', num(n) + (n === 1 ? ' class' : ' classes'));
+  // ข้อความจากตัวอ่านไฟล์และจากระบบเป็นภาษาไทย หน้าภาษาอังกฤษแปลที่นี่
+  const EN = [
+    [/เบราว์เซอร์นี้เก่าเกินไป/, 'This browser is too old. Please update Chrome and try again.'],
+    [/ไฟล์ใหญ่เกิน/, 'This file is too big (15 MB at most).'],
+    [/รุ่นเก่า \(\.xls\)/, 'This is an old .xls file, or it has a password. Open it in Excel and save it as .xlsx without a password.'],
+    [/บันทึกเป็น \.xlsx ใหม่/, 'We could not open this file. Open it in Excel, save it as a new .xlsx and try again.'],
+    [/ไม่ใช่ Excel แบบ/, 'This is not an .xlsx Excel file.'],
+    [/ใช้ได้เฉพาะไฟล์/, 'Only .xlsx and .csv files work here.'],
+    [/ไฟล์นี้ไม่มีข้อมูล/, 'This file is empty.'],
+    [/มีการแก้จากอีกเครื่อง/, 'Someone changed this from another device. The latest version is loaded, please check again.'],
+    [/ใหญ่เกินไป ทัก LINE/, 'This file is too large. Message us on LINE @722iomkm and we will set it up for you.'],
+    [/ไม่เกิน .* ห้อง/, 'You can have at most 100 classes.'],
+    [/ชื่ออาจารย์/, 'Please check your name. Links are not allowed in it.'],
+    [/อีเมลไม่ถูกต้อง/, 'This email address does not look right.'],
+    [/สมัครพร้อมกันเยอะ/, 'Many people are signing up right now. Try again in an hour or message us on LINE @722iomkm.'],
+    [/ถูกลบแล้ว/, 'The data behind this link has been deleted. Drop your file to start again.'],
+    [/ลิงก์หน้าอาจารย์นี้ใช้ไม่ได้/, 'This teacher link no longer works. Ask for a new one by email, or message us on LINE @722iomkm.']
+  ];
+  const tr = th => L === 'th' ? th : (EN.find(x => x[0].test(th)) || [, 'Something went wrong. Reload the page and try again.'])[1];
+  function language(l) {
+    L = l; root.lang = l;
+    try { localStorage.setItem('lang', l); } catch (e) {}
+    document.title = say('สร้างเว็บดูคะแนนจากไฟล์ Excel', 'Make a score page from an Excel file') + ' | BaoRaeng';
+    for (const e of document.querySelectorAll('[data-ph]')) e.placeholder = e.dataset.ph.split('|')[L === 'en' ? 1 : 0];
+    for (const e of document.querySelectorAll('[data-al]')) e.setAttribute('aria-label', e.dataset.al.split('|')[L === 'en' ? 1 : 0]);
+    for (const id of ['err1', 'err2', 'err3', 'err4', 'err5', 'err6']) $(id).textContent = '';
+    draw();
+  }
+  const day = iso => { const [y, m, d] = String(iso).split('-').map(Number); return new Date(y, m - 1, d); };
+  const date = d => d.toLocaleDateString(say('th-TH', 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
+  function ago(iso) {
+    const d = new Date(iso), t = d.toLocaleTimeString(say('th-TH', 'en-GB'), { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === new Date().toDateString() ? say('วันนี้ ' + t, 'today ' + t) : date(d) + ' ' + t;
+  }
+
+/*<seal>*/
+  // ทุกอย่างคิดจากกุญแจ 16 ไบต์ที่อยู่หลัง # ในลิงก์: ป้าย (HMAC) แทนชื่อห้อง รหัสนักเรียน และ PIN ส่วนคะแนนเข้ารหัสด้วย AES-GCM
+  // ป้ายผูกกับห้องและคน ก้อนคะแนนผูกกับป้าย เซิร์ฟเวอร์สลับของคนหนึ่งไปให้อีกคนไม่ได้
+  async function openSeal(key) {
+    const te = new TextEncoder(), S = crypto.subtle;
+    const b64 = b => { let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+    const raw = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const mac = await S.importKey('raw', raw(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const hmac = async s => new Uint8Array(await S.sign('HMAC', mac, te.encode(s)));
+    const aes = await S.importKey('raw', await hmac('enc'), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const tag = async (...a) => 'x' + b64(await hmac(a.join('\n'))).slice(0, 22);
+    return {
+      cls: name => tag('c', name),
+      sid: (cls, id) => tag('s', cls, id),
+      pin: (cls, sid, pin) => pin === '0' ? '0000' : tag('p', cls, sid, pin), // PIN เริ่มต้น 0000 ไม่ใช่ความลับ ส่งตรงๆ ระบบจะได้รู้ว่าต้องให้ตั้งใหม่
+      async lock(where, value) {
+        const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(where) }, aes, te.encode(JSON.stringify(value))));
+        const all = new Uint8Array(12 + ct.length);
+        all.set(iv); all.set(ct, 12);
+        return b64(all);
+      },
+      async open(where, text) {
+        const all = raw(text);
+        return JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: all.subarray(0, 12), additionalData: te.encode(where) }, aes, all.subarray(12))));
+      }
+    };
+  }
+/*</seal>*/
+
+  /* ---------- กุญแจและของที่จำไว้ ----------
+     k = กุญแจเปิดคะแนน อยู่ในลิงก์นักเรียนด้วย ห้ามส่งไปที่ระบบหรือที่ไหนทั้งนั้น; m = กุญแจอาจารย์ ใช้แก้คะแนน ระบบเก็บแค่แฮช
+     กุญแจ k ใช้แต่ตัวอักษรกับตัวเลข แอปแชทบางตัวตัดลิงก์ตรงขีด */
+  const bytes = n => { let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(n))) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const newKey = () => { let k; do k = bytes(16); while (!/^[A-Za-z0-9]{22}$/.test(k)); return k; };
+  const saved = () => local.get('mine', []).filter(x => x && x.t && x.m);
+  const entry = t => session.get('t_' + t) || saved().find(x => x.t === t) || null;
+  const kept = t => saved().some(x => x.t === t);
+  // จำถาวรเฉพาะเมื่ออาจารย์บอก (เครื่องโรงเรียนใช้ร่วมกันหลายคน) ไม่งั้นจำแค่แท็บนี้
+  function remember(e, forever) {
+    const x = { t: e.t, k: e.k || '', m: e.m, subject: e.subject || '', at: Date.now() };
+    session.set('t_' + e.t, x);
+    const rest = saved().filter(y => y.t !== e.t);
+    if (forever) local.set('mine', [x, ...rest].slice(0, 40)); else local.set('mine', rest);
+    if (e.k && forever) try { localStorage.setItem('k_' + e.t, e.k); } catch (err) {} // หน้านักเรียนในเครื่องนี้เปิดได้แม้ลิงก์ขาดท่อน (ลองแนวแต่งหน้าจากเว็บ)
+  }
+  function forget(t) {
+    session.set('t_' + t); local.set('mine', saved().filter(y => y.t !== t));
+    try { localStorage.removeItem('k_' + t); localStorage.removeItem('info_' + t); } catch (e) {}
+  }
+  const studentLink = (base = SITE + 's/') => `${base}?t=${cur.t}#${cur.k}`;
+  const ownLink = () => `${SITE}t/?t=${cur.t}#${cur.k}.${cur.m}`;
+
+  /* ---------- คุยกับระบบ ---------- */
+  // ทุกคำขอส่งซ้ำได้โดยไม่ทำงานซ้ำ (new จำกุญแจ m, put จำเลข rid) เน็ตสะดุดจึงลองใหม่ให้เอง
+  async function ask(body, tries = 4) {
+    for (let i = 1; ; i++) {
+      const c = new AbortController(), k = setTimeout(() => c.abort(), 100000);
+      try {
+        const r = await fetch(API, { method: 'POST', body: JSON.stringify({ action: 'store', ...body }), credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal: c.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        if (d.code === 'error' && i < tries) throw new Error('busy');
+        return d;
+      } catch (e) {
+        if (i >= tries) throw e;
+      } finally { clearTimeout(k); }
+      await wait(1000 * 2 ** (i - 1) * (0.6 + Math.random()));
+    }
+  }
+  const mine = o => ask({ t: cur.t, m: cur.m, ...o });
+  const OFFLINE = () => say('ส่งไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วกดอีกครั้ง ข้อมูลยังอยู่ครบในหน้านี้', 'That did not go through. Check your connection and press again. Nothing on this page is lost.');
+
+  async function sealRoom(s, r) {
+    const c = r.c;
+    return { c, h: await s.lock('h\n' + c, { h: r.h, m: r.m || null }), r: await Promise.all(r.r.map(async x => [x.tag, await s.lock('r\n' + c + '\n' + x.tag, x.row)])) };
+  }
+  const sealBox = async (s, d) => 'e1.' + await s.lock('info', { v: 1, subject: d.subject, notice: d.notice || '', classes: d.rooms.map(r => [r.c, r.name]), hide: d.hide || [] });
+
+  let cur = null; // วิชาที่เปิดอยู่ {t,k,m,s,ver,open,at,subject,notice,hide,rooms:[{c,name,h,m,r:[{tag,row,pin}]}],name,email,until,trial,on,pay,line,link}
+  async function read(e) {
+    const d = await ask({ fn: 'get', t: e.t, m: e.m });
+    if (!d.ok) return d;
+    const s = await openSeal(e.k), info = await s.open('info', d.box.slice(3)), name = new Map(info.classes);
+    const list = await Promise.all(d.rooms.map(async r => {
+      const h = await s.open('h\n' + r.c, r.h);
+      return { c: r.c, name: name.get(r.c) || '?', h: h.h, m: h.m, r: await Promise.all(r.r.map(async ([tag, ct, pin]) => ({ tag, pin, row: await s.open('r\n' + r.c + '\n' + tag, ct) }))) };
+    }));
+    return { ok: true, cur: { t: e.t, k: e.k, m: e.m, s, ver: d.ver, open: d.open, at: d.at, subject: info.subject || '', notice: info.notice || '', hide: info.hide || [], rooms: list, name: d.name, email: d.email, until: d.until, trial: d.trial, on: d.on, pay: d.pay, line: d.line, link: d.link } };
+  }
+  // บันทึกเฉพาะห้องที่เปลี่ยน; มีคนแก้จากอีกเครื่อง = โหลดของล่าสุดแล้วให้ตรวจใหม่ ไม่ทับของเขา
+  async function put(next, changed) {
+    const d = { ...cur, ...next }, body = { fn: 'put', was: cur.ver, rid: bytes(16), open: d.open, box: await sealBox(cur.s, d), all: d.rooms.map(r => r.c), rooms: await Promise.all(changed.map(r => sealRoom(cur.s, r))) };
+    const r = await mine(body);
+    if (r.ok) { Object.assign(cur, next, { ver: r.ver, at: r.at }); return r; }
+    if (r.code === 'stale') { const n = await read(cur); if (n.ok) cur = n.cur; }
+    return r;
+  }
+
+  /* ---------- อ่านไฟล์ ---------- */
+  ID_RE = /รหัสนักเรียน|รหัสนักศึกษา|รหัสประจำตัว|เลขประจำตัว|^รหัส$|^รหัส\s*(นร|นศ)\.?$|^student ?(id|no\.?|number|code)$|^id$/i;
+  SKIP_RE = /ประชาชน|เลขบัตร|โทร|ที่อยู่|วันเกิด|อีเมล|e-?mail|ผู้ปกครอง|ไลน์|line ?id|phone|mobile|address|birth|parent|citizen|national/i;
+  const ROW_NO = /^(เลขที่|ที่|ลำดับ(ที่)?|no\.?|#)$/i;
+  const LEVEL = /^(ระดับ)?ชั้น(ปี)?(ที่)?$/, ROOM = /^(ห้อง(เรียน)?(ที่)?|กลุ่ม(เรียน)?|section|sec\.?|room)$/i, BOTH = /^(ชั้น\s*[\/\-]?\s*ห้อง(เรียน)?|ชั้นเรียน|class(room)?)$/i;
+  const PLAIN = /^((sheet|ชีต|แผ่น(งาน)?|worksheet|ตารางที่วาง|book|สมุดงาน|export|คะแนน|scores?|report|รายงาน)[\s_\-()\d]*)?$/i;
+  const TOTALS = /เฉลี่ย|รวม|สูงสุด|ต่ำสุด|ส่วนเบี่ยง|คะแนนเต็ม|^เต็ม$|^s\.?d\.?$|mean|average|total|full marks|^max|^min/i;
+  // ไฟล์บางระบบเก็บสระอำเป็น 2 ตัว และใช้เลขไทย
+  const tidyText = v => typeof v === 'string' ? v.replace(/\u0e4d([\u0e48-\u0e4b]?)\u0e32/g, '$1\u0e33').replace(/[\u200b-\u200d\u2060\ufeff]/g, '') : v;
+  const arabic = v => String(v).replace(/[๐-๙]/g, c => c.charCodeAt(0) - 3664);
+  const flat = n => arabic(clean(n)).replace(/มัธยมศึกษาปีที่/g, 'ม').replace(/ประถมศึกษาปีที่/g, 'ป').replace(/ชั้น|ห้อง|[\s.]/g, '').replace(/[\-–_]/g, '/').toLowerCase();
+
+  // หาชื่อห้องในข้อความ เช่น "ใบคะแนน ชั้นมัธยมศึกษาปีที่ ๔/๑" -> ม.4/1 (ไม่ใช้ lookbehind เพราะ iPhone รุ่นเก่าอ่านไม่ได้; "เทอม 1/2569" ต้องไม่ใช่ห้อง)
+  const found = s => { const m = /(?:^|[^ก-๎a-z])((?:ปวช|ปวส|ม|ป|อ|grade)\.?\s*\d{1,2}(?:\s*[\/\-–_.]\s*\d{1,2}(?!\d))?)(?!\d)/i.exec(arabic(s).replace(/มัธยมศึกษาปีที่\s*/g, ' ม.').replace(/ประถมศึกษาปีที่\s*/g, ' ป.').replace(/ชั้น/g, ' ').replace(/([มป]\.)(?=\s*\d)/g, ' $1')); return m ? m[1].replace(/\s+/g, ' ').trim() : ''; };
+  const tabName = sh => sh.name || sh.file;
+
+  async function readFile(f) {
+    if (f.size > LIMIT) throw U('ไฟล์ใหญ่เกิน 15 MB');
+    const buf = await f.arrayBuffer(), b = new Uint8Array(buf);
+    let list, csv = false;
+    if (b[0] === 0xD0 && b[1] === 0xCF) throw U('ไฟล์นี้เป็น Excel รุ่นเก่า (.xls) หรือใส่รหัสผ่านไว้ ให้เปิดใน Excel แล้วบันทึกเป็น .xlsx แบบไม่มีรหัสผ่าน');
+    if (b[0] === 0x50 && b[1] === 0x4B) list = await readXlsx(buf);
+    else if (/\.(csv|tsv|txt)$/i.test(f.name)) { list = readCsv(buf, f.name); csv = true; }
+    else throw U('ใช้ได้เฉพาะไฟล์ .xlsx หรือ .csv');
+    list = list.filter(s => s.rows.some(r => r && r.some(has)));
+    if (!list.length) throw U('ไฟล์นี้ไม่มีข้อมูล');
+    const file = f.name.replace(/\.[^.]*$/, '');
+    return list.map(s => ({ ...s, name: csv ? '' : clean(s.name), rows: s.rows.map(r => r && r.map(tidyText)), file, lone: list.length === 1 }));
+  }
+
+  // แท็บ -> ห้อง: 1 แท็บคือ 1 ห้อง หรือแยกตามช่อง ชั้น/ห้อง ถ้ารวมกันมาในแท็บเดียว
+  function split(sh, h, id) {
+    const a = analyse(sh, h, id), col = re => a.cols.find(x => re.test(x.name)), get = (x, r) => x ? arabic(clean(r[x.i[0]])) : '';
+    a.sh = sh;
+    if (a.h == null || a.id == null) return { a, list: [] };
+    const both = col(BOTH), lv = col(LEVEL), rm = col(ROOM), by = new Map();
+    const nameOfRow = r => {
+      const b = get(both, r), l = get(lv, r), m = get(rm, r);
+      if (b) return b;
+      if (!m) return l;
+      if (/^\d+\s*[\/-]\s*\d+$/.test(m)) return l.replace(/[\d\s\/.-]+$/, '') ? l.replace(/\d+\s*$/, '') + m : m;
+      return !l ? (/^\d+$/.test(m) ? 'ห้อง ' + m : m) : m.includes(l) ? m : l + '/' + m;
+    };
+    a.rows = a.rows.filter(r => { const v = clean(r[a.id]); return !(v === clean(a.top[a.id]) || !/[0-9๐-๙]/.test(v) && TOTALS.test(v)); });
+    // มีชื่อและคะแนนแต่ไม่มีรหัส: นักเรียนคนนั้นจะเข้าดูไม่ได้ ต้องบอกอาจารย์
+    const nm = a.cols.find(x => x.isName);
+    const noId = nm ? sh.rows.slice(a.h + 1).filter(r => r && r !== a.max && !has(r[a.id]) && has(r[nm.i[0]]) && !TOTALS.test(clean(r[nm.i[0]])) && r.some((v, i) => typeof v === 'number' && !nm.i.includes(i))).map(r => nameOf(nm, r)) : [];
+    if (both || lv || rm) for (const r of a.rows) { const n = nameOfRow(r) || ''; by.set(n, [...by.get(n) || [], r]); }
+    for (const x of [both, lv, rm]) if (x) x.cls = true;
+    // ชื่อห้อง: จากช่องในตาราง, ชื่อแท็บ, ข้อความเหนือตาราง หรือชื่อไฟล์
+    const above = sh.rows.slice(0, a.h).flat().map(clean).join(' '), tab = PLAIN.test(sh.name) ? '' : /^\d{1,2}$/.test(sh.name) ? 'ห้อง ' + sh.name : sh.name;
+    if (by.size > 1 && by.size <= Math.max(2, a.rows.length / 2)) return { a, list: [...by].map(([n, rows], i) => ({ a, rows, name: (n || 'ไม่ระบุห้อง').slice(0, 50), sure: !!n, noId: i ? [] : noId })) };
+    const one = by.size === 1 ? [...by.keys()][0] : '', name = tab || one || found(above) || found(sh.file) || (sh.lone && !PLAIN.test(sh.file) ? sh.file : '');
+    return { a, list: [{ a, rows: a.rows, name: name.slice(0, 50), sure: !!(tab || one), noId }] };
+  }
+
+  function subjectOf(tabs) {
+    const cut = s => s.split(/รหัสวิชา|ระดับชั้น|ชั้น|ห้อง|ภาคเรียน|เทอม|ปีการศึกษา|ครูผู้สอน|ผู้สอน|อาจารย์|จำนวน|หน่วยกิต|กลุ่มสาระ/)[0].replace(/[\s:：,|()-]+$/, '').trim();
+    for (const { a } of tabs) for (const r of a.sh.rows.slice(0, a.h || 0)) {
+      const cells = (r || []).map(clean);
+      for (let i = 0; i < cells.length; i++) {
+        const m = /วิชา\s*[:：]?\s*(.*)$/.exec(cells[i].replace(/รหัสวิชา\s*[:：]?\s*\S*/g, ''));
+        if (!m) continue;
+        const s = cut(m[1]) || cut(cells.slice(i + 1).find(Boolean) || '');
+        if (s.length > 1) return s.slice(0, 100);
+      }
+    }
+    return '';
+  }
+
+  // F = ไฟล์ที่กำลังตรวจ {files, tabs:[{a,list}], list:[ห้อง], cols:[ช่อง], demo}
+  let F = null;
+  const live = () => F.list.filter(c => !c.off);
+  async function load(files, demo) {
+    files = [...files];
+    if (!files.length) return;
+    const err = $(cur && !$('room').hidden ? 'err3' : 'err1');
+    for (const id of ['err1', 'err3']) $(id).textContent = '';
+    busy(say('กำลังอ่านไฟล์', 'Reading the file'));
+    try {
+      const sheets = [];
+      for (const f of files) sheets.push(...await readFile(f));
+      const tabs = sheets.map(sh => split(sh));
+      F = { files: files.map(f => f.name), tabs, demo: !!demo, cols: [], list: [] };
+      await collect();
+      if (!F.demo && !cur) {
+        const me = local.get('me', {});
+        $('subject').value = subjectOf(tabs);
+        if (!$('name').value) $('name').value = me.name || '';
+        if (!$('email').value) $('email').value = me.email || '';
+      }
+      see = { c: 0, i: 0 };
+      if (cur) { const i = live().findIndex(c => c.d && (c.d.changed.length || c.d.added.length)); if (i >= 0) { const d = live()[i].d; see = { c: i, i: Math.max(0, live()[i].r.findIndex(x => x.tag === (d.changed[0] || d.added[0]).tag)) }; } }
+      show('check');
+      history.pushState({ v: 'check' }, '');
+    } catch (e) {
+      console.warn(e);
+      F = null;
+      err.textContent = tr(e.user ? e.message : 'เปิดไฟล์นี้ไม่ได้ ลองเปิดใน Excel แล้วบันทึกเป็น .xlsx ใหม่');
+      err.scrollIntoView({ block: 'center' });
+    } finally { busy(); for (const x of document.querySelectorAll('.file')) x.value = ''; }
+  }
+
+  // รวมห้องและช่องจากทุกแท็บ แล้วตรวจ
+  async function collect() {
+    const old = new Map(F.cols.map(c => [c.name, c.on])), used = {};
+    F.list = F.tabs.flatMap(t => t.list);
+    for (const c of F.list) { // ชื่อห้องซ้ำกันในคนละแท็บ เติมชื่อแท็บต่อท้าย
+      if (c.name && used[flat(c.name)] && used[flat(c.name)] !== c) c.name = (c.name + ' ' + tabName(c.a.sh)).slice(0, 50);
+      used[flat(c.name)] = c;
+    }
+    const cols = new Map();
+    for (const t of F.tabs) if (t.list.length) for (const x of t.a.cols) {
+      if (x.cls || ROW_NO.test(x.name)) continue;
+      const name = x.isName && !/ชื่อ/.test(x.name) ? 'ชื่อ-สกุล' : x.name;
+      if (!cols.has(name)) cols.set(name, { name, on: x.on && !/^_/.test(name), auto: !x.on, isName: !!x.isName });
+    }
+    F.cols = [...cols.values()];
+    if (cur) { // ช่องที่อาจารย์เคยปิดไว้ ปิดให้เหมือนเดิม (จำเป็นป้าย ไม่ใช่ชื่อ คนที่มีลิงก์ห้องจะได้ไม่รู้ว่ามีช่องอะไร)
+      const had = new Set(cur.rooms.flatMap(r => r.h));
+      for (const c of F.cols) { const t = await cur.s.cls('-' + c.name); if (cur.hide.includes(t)) c.on = false; else if (had.has(c.name)) c.on = true; }
+    }
+    for (const c of F.cols) if (old.has(c.name)) c.on = old.get(c.name);
+    if (cur) match();
+    await build();
+  }
+
+  // ห้องในไฟล์ใหม่คือห้องไหนของเดิม: ชื่อตรงกันก่อน ไม่ตรงดูจากรหัสนักเรียนที่เหมือนกันเกินครึ่ง
+  function match() {
+    const taken = new Set(), ids = c => new Set(c.rows.map(r => norm_(arabic(clean(r[c.a.id])))));
+    for (const c of F.list) { const r = cur.rooms.find(x => !taken.has(x) && flat(x.name) === flat(c.name)); c.to = r ? r.c : ''; if (r) taken.add(r); }
+    for (const c of F.list) {
+      if (c.to) continue;
+      const have = ids(c);
+      let best = null, top = 0;
+      for (const r of cur.rooms) { if (taken.has(r)) continue; const n = r.r.filter(x => have.has(norm_(x.row[0]))).length / Math.max(1, Math.min(have.size, r.r.length)); if (n > top) { top = n; best = r; } }
+      if (best && top > .5 && !(c.sure && found(c.name) && found(best.name) && top < .9)) { c.to = best.c; taken.add(best); }
+    }
+  }
+
+  // แถวของนักเรียนตามช่องที่เปิดไว้ และจุดที่ต้องแก้
+  async function build() {
+    const on = new Map(F.cols.map(c => [c.name, c.on])), names = {};
+    for (const c of F.list) {
+      const a = c.a, cols = a.cols.map(x => ({ ...x, name: x.isName && !/ชื่อ/.test(x.name) ? 'ชื่อ-สกุล' : x.name })).filter(x => !x.cls && on.get(x.name)), seen = new Map(), cell = v => v == null ? '' : typeof v === 'string' && /^-?(0|[1-9]\d{0,8})(\.\d+)?$/.test(arabic(v)) ? +arabic(v) : v;
+      c.h = ['รหัสนักเรียน', ...cols.map(x => x.name)];
+      c.m = a.max ? ['', ...cols.map(x => { const v = cell(a.max[x.i[0]]); return typeof v === 'number' ? v : ''; })] : null;
+      if (c.m && !c.m.some(v => v !== '')) c.m = null;
+      c.err = ''; c.r = [];
+      const room = cur && c.to ? cur.rooms.find(r => r.c === c.to) : null;
+      c.label = room ? room.name : c.name.trim();
+      let card = 0;
+      for (const r of c.rows) {
+        const id = arabic(clean(r[a.id])), row = [id, ...cols.map(x => x.isName ? nameOf(x, r) : cell(r[x.i[0]]))], k = norm_(id), was = seen.get(k), whole = JSON.stringify(r.map(clean));
+        if (/^\d{13}$/.test(id)) card++;
+        if (id.length > 30 && !c.err) c.err = say(`รหัส ${id.slice(0, 20)}… ยาวเกิน 30 ตัว`, `The ID ${id.slice(0, 20)}… is longer than 30 characters`);
+        if (was) { if (was !== whole && !c.err) c.err = say(`รหัส ${id} ซ้ำกันแต่ข้อมูลไม่เหมือนกัน แก้ในไฟล์ให้เหลือแถวเดียว แล้วเลือกไฟล์ใหม่`, `The ID ${id} appears twice with different data. Keep one row in the file, then choose it again.`); continue; }
+        seen.set(k, whole);
+        c.r.push({ row });
+      }
+      if (card > c.r.length / 2) c.err = say('ช่องนี้เป็นเลขบัตรประชาชน ใช้รหัสนักเรียนแทน เพื่อปกป้องข้อมูลของนักเรียน', 'These look like national ID numbers. Use school student IDs instead, to protect your students.');
+      if (!c.r.length) c.err = say('ไม่พบนักเรียนในแท็บนี้', 'No students found in this tab');
+      if (!c.off && !c.err) {
+        if (!c.label) c.err = say('ใส่ชื่อห้องก่อน เช่น ม.4/1', 'Give this class a name, e.g. 10A');
+        else if (names[flat(c.label)]) c.err = say('ชื่อห้องซ้ำกับอีกห้อง เปลี่ยนชื่อก่อน', 'Another class has the same name. Please rename one.');
+        names[flat(c.label)] = 1;
+      }
+    }
+    if (cur) await compare();
+  }
+
+  // เทียบกับของที่นักเรียนเห็นอยู่ตอนนี้
+  async function compare() {
+    for (const c of F.list) {
+      const room = cur.rooms.find(r => r.c === c.to), tag = room ? room.c : await cur.s.cls(c.label);
+      c.tag = tag;
+      for (const x of c.r) x.tag = await cur.s.sid(tag, norm_(x.row[0]));
+      const d = c.d = { added: [], changed: [], gone: [], newCols: [], lostCols: [], head: false };
+      if (!room) { d.fresh = true; d.added = c.r; continue; }
+      const was = new Map(room.r.map(x => [x.tag, x])), cell = (h, x) => Object.fromEntries(h.map((n, i) => [n, x.row[i]]).filter(p => p[1] !== '' && p[1] != null));
+      d.newCols = c.h.filter(n => !room.h.includes(n)); d.lostCols = room.h.filter(n => !c.h.includes(n));
+      d.head = JSON.stringify([c.h, c.m]) !== JSON.stringify([room.h, room.m]);
+      for (const x of c.r) {
+        const o = was.get(x.tag);
+        x.pin = o ? o.pin : 0;
+        if (!o) d.added.push(x); else if (JSON.stringify(Object.entries(cell(c.h, x)).sort()) !== JSON.stringify(Object.entries(cell(room.h, o)).sort())) d.changed.push(x);
+        was.delete(x.tag);
+      }
+      d.gone = [...was.values()];
+      d.same = !d.head && !d.added.length && !d.changed.length && !d.gone.length;
+    }
+  }
+
+  /* ---------- หน้าจอ: ตรวจก่อนสร้างหรืออัปเดต ---------- */
+  let see = { c: 0, i: 0 };
+  const nameIn = (h, row) => { const c = columns_(h); return c.name >= 0 ? String(row[c.name] || '') : ''; };
+  const who = (c, x) => nameIn(c.h, x.row) || x.row[0];
+  const few = (a, n) => a.slice(0, n).join(', ') + (a.length > n ? say(` และอีก ${num(a.length - n)}`, ` and ${num(a.length - n)} more`) : '');
+
+  function drawCheck() {
+    if (!F) return;
+    const list = live(), total = list.reduce((n, c) => n + c.r.length, 0), up = !!cur;
+    $('checkT').textContent = F.demo ? say('นี่คือไฟล์ตัวอย่าง', 'This is the sample file') : up ? say('ตรวจก่อนอัปเดต ', 'Check before updating ') + cur.subject : say('ตรวจก่อนสร้างลิงก์', 'Check before creating the link');
+    $('checkS').textContent = [few(F.files, 2), list.length && rooms(list.length), total && people(total)].filter(Boolean).join(' · ');
+    $('clsT').textContent = say('ห้องในไฟล์นี้', 'Classes in this file');
+    $('clsN').textContent = '';
+    $('cls').replaceChildren(...F.list.map(c => classRow(c, up)));
+    // แท็บที่หาช่องรหัสไม่เจอ: มีห้องอื่นแล้วบอกแค่บรรทัดเดียว ไม่มีเลยให้กดชี้
+    const lost = F.tabs.filter(t => !t.list.length);
+    $('skip').replaceChildren(...lost.length && !(F.list.length && lost.every(t => !t.open)) ? lost.filter(t => t.open || !F.list.length).slice(0, 1).map(tapTable) : lost.length ? [make('p', { className: 'small mute', style: 'margin-top:12px' }, say('ไม่ได้ใช้แท็บที่ไม่มีช่องรหัสนักเรียน: ', 'Tabs without a student ID column are not used: '), ...lost.flatMap((t, i) => [i ? ', ' : null, make('button', { type: 'button', className: 'lk', style: 'min-height:0;padding:4px 0', onclick: () => { t.open = true; drawCheck(); } }, tabName(t.a.sh))]))] : []);
+    drawDiff(up);
+    const off = F.cols.filter(c => !c.on);
+    $('colBox').hidden = !F.cols.length || !F.list.length;
+    $('chips').replaceChildren(...F.cols.map(c => make('button', { type: 'button', 'aria-pressed': String(c.on), onclick: async e => { c.on = !c.on; await build(); drawCheck(); [...$('chips').children][F.cols.indexOf(c)].focus(); } }, icon('t-ok'), c.name)));
+    $('chipsS').textContent = say('กดชื่อช่องเพื่อเปิดหรือปิด ช่องที่ปิดไว้ไม่ถูกส่งออกจากเครื่องนี้', 'Press a column to turn it on or off. Columns that are off never leave this device.') + (off.some(c => c.auto) ? say(' ช่องที่ดูเป็นข้อมูลส่วนตัวปิดไว้ให้แล้ว', ' Columns that look personal are already off.') : '') + (F.tabs.some(t => (t.a.top || []).some(x => PIN_RE.test(clean(x)))) ? say(' ช่อง PIN ในไฟล์ไม่ได้ใช้ นักเรียนเริ่มที่ 0000 แล้วตั้งเอง', ' The PIN column in the file is not used. Students start with 0000 and set their own.') : '');
+    $('make').hidden = $('look').hidden = !F.list.length; // ยังหาช่องรหัสไม่เจอ ให้ทำเรื่องนั้นอย่างเดียวก่อน
+    $('fields').hidden = up || F.demo;
+    $('makeS').hidden = up || F.demo;
+    const change = up && list.some(c => c.d && !c.d.same), bad = F.list.some(c => !c.off && c.err) || !list.length;
+    $('makeGo').textContent = F.demo ? say('เลือกไฟล์ของตัวเอง', 'Choose your own file') : up ? change || !list.length ? say('อัปเดตคะแนน', 'Update the scores') : say('คะแนนตรงกันอยู่แล้ว ไม่ต้องอัปเดต', 'Already up to date') : say('สร้างลิงก์ให้นักเรียน', 'Create the student link');
+    $('makeGo').disabled = !F.demo && (bad || up && !change);
+    drawPhone();
+  }
+
+  function classRow(c, up) {
+    const off = !!c.off, li = make('li', { className: off ? 'off' : '' }), room = up && cur.rooms.find(r => r.c === c.to);
+    if (room) li.append(make('b', { className: 'nm' }, room.name, flat(room.name) !== flat(c.name) && c.name ? make('small', { className: 'mute' }, say(` (ในไฟล์ชื่อ ${c.name})`, ` (${c.name} in the file)`)) : null));
+    else {
+      const i = make('input', { type: 'text', value: c.name, maxLength: 50, disabled: off, placeholder: say('ชื่อห้อง เช่น ม.4/1', 'Class name, e.g. 10A'), 'aria-label': say('ชื่อห้อง', 'Class name') });
+      i.onchange = async () => { c.name = i.value.trim(); if (cur) match1(c); await build(); drawCheck(); };
+      li.append(i);
+    }
+    li.append(make('span', { className: 'n' }, people(c.r.length)));
+    if (F.list.length > 1) li.append(make('button', { type: 'button', className: 'lk', onclick: async () => { c.off = !c.off; await build(); if (see.c >= live().length) see = { c: 0, i: 0 }; drawCheck(); } }, off ? say('ใช้ห้องนี้', 'Use this class') : say('ไม่ใช้ห้องนี้', 'Leave out')));
+    if (up && !room && !off && cur.rooms.some(r => !F.list.some(x => x.to === r.c))) {
+      const s = make('select', { 'aria-label': say('ใส่แทนห้องเดิม', 'Replace a class') }, make('option', { value: '' }, say('เพิ่มเป็นห้องใหม่', 'Add as a new class')), ...cur.rooms.filter(r => !F.list.some(x => x.to === r.c)).map(r => make('option', { value: r.c }, say('ใส่แทน ', 'Replace ') + r.name)));
+      s.onchange = async () => { c.to = s.value; await build(); drawCheck(); };
+      li.insertBefore(s, li.children[1]);
+    }
+    if (c.err && !off) li.append(make('p', { className: 'say bad' }, c.err));
+    if (c.noId.length && !off) li.append(make('p', { className: 'say' }, say(`ไม่มีรหัสนักเรียน จึงไม่ได้ใส่ให้ ${people(c.noId.length)}: `, `${people(c.noId.length)} left out, no student ID: `) + few(c.noId, 4)));
+    return li;
+  }
+  function match1(c) { const r = cur.rooms.find(x => flat(x.name) === flat(c.name) && !F.list.some(y => y !== c && y.to === x.c)); c.to = r ? r.c : ''; }
+
+  // หาหัวตารางเองไม่เจอ ให้อาจารย์กดที่ช่องหัว "รหัสนักเรียน"
+  function tapTable(t) {
+    const rows = t.a.sh.rows.slice(0, 14), w = Math.min(10, Math.max(...rows.map(r => (r || []).length))), use = async (i, j) => { const n = split(t.a.sh, i, j); if (!n.a.rows.length) return toast(say('ใต้ช่องนี้ไม่มีข้อมูล กดช่องหัวตารางของรหัสนักเรียน', 'Nothing below this cell. Press the header of the student ID column.')); Object.assign(t, n); await collect(); drawCheck(); };
+    return make('div', { style: 'margin-top:14px' }, make('p', {}, make('b', { style: 'font-weight:600' }, say(`แท็บ ${tabName(t.a.sh)}: `, `Tab ${tabName(t.a.sh)}: `)), say('หาช่องรหัสนักเรียนไม่เจอ กดที่หัวช่องรหัสนักเรียนในตารางนี้', 'We could not find the student ID column. Press its header cell in this table.')),
+      make('div', { className: 'scroll tap' }, make('table', { className: 'grid' }, make('tbody', {}, ...rows.map((r, i) => make('tr', {}, ...Array.from({ length: w }, (_, j) => { const v = clean((r || [])[j]), c = make('td', { title: v }, v); if (v) { c.tabIndex = 0; c.setAttribute('role', 'button'); c.onclick = () => use(i, j); c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); use(i, j); } }; } return c; })))))));
+  }
+
+  function drawDiff(up) {
+    $('diffBox').hidden = !up;
+    if (!up) return;
+    const out = [], li = (t, k) => out.push(make('li', { className: k || '' }, t));
+    for (const c of live()) {
+      const d = c.d, n = c.label;
+      if (!d || c.err) continue;
+      if (d.fresh) { li(say(`${n}: ห้องใหม่ ${people(c.r.length)}`, `${n}: new class, ${people(c.r.length)}`)); continue; }
+      if (d.same) { li(say(`${n}: เหมือนเดิม`, `${n}: no change`)); continue; }
+      const p = [];
+      if (d.changed.length) p.push(say(`คะแนนเปลี่ยน ${people(d.changed.length)}`, `scores change for ${people(d.changed.length)}`));
+      if (d.newCols.length) p.push(say('ช่องใหม่ ', 'new columns ') + few(d.newCols, 6));
+      if (d.added.length) p.push(say('เพิ่มนักเรียน ', 'added ') + few(d.added.map(x => who(c, x)), 4));
+      li(`${n}: ${p.join(' · ') || say('ปรับหัวตาราง', 'header updated')}`);
+      if (d.lostCols.length) li(say(`${n}: ช่องที่จะหายไป `, `${n}: columns that go away: `) + few(d.lostCols, 6), 'warn');
+      const old = cur.rooms.find(r => r.c === c.to);
+      if (d.gone.length) li(say(`${n}: ไม่อยู่ในไฟล์นี้ จะเข้าดูไม่ได้ ${people(d.gone.length)} `, `${n}: not in this file, will lose access: `) + few(d.gone.map(x => nameIn(old.h, x.row) || x.row[0]), 6), 'warn');
+    }
+    const stay = cur.rooms.filter(r => !live().some(c => c.to === r.c));
+    if (stay.length) li(say('ห้องที่ไม่อยู่ในไฟล์นี้ คงไว้ตามเดิม: ', 'Classes not in this file stay as they are: ') + few(stay.map(r => r.name), 8));
+    if (stay.length === cur.rooms.length && live().length) li(make('span', {}, say('ไฟล์นี้ไม่มีห้องเดิมของวิชานี้เลย ถ้าเป็นคนละวิชา ', 'None of the classes in this file belong to this subject. If it is another subject, '), make('button', { type: 'button', className: 'lk', style: 'min-height:0;padding:0', onclick: asNew }, say('สร้างเป็นวิชาใหม่', 'create a new subject'))), 'warn');
+    $('diff').replaceChildren(...out);
+  }
+  async function asNew() { cur = null; history.replaceState({ v: 'check' }, '', location.pathname); const me = local.get('me', {}); $('subject').value = subjectOf(F.tabs); $('name').value = me.name || ''; $('email').value = me.email || ''; for (const c of F.list) { delete c.to; delete c.d; } await build(); drawCheck(); }
+
+  const cellView = (v, max) => { const w = /[^\d\s.,/%+-]/.test(v), e = make('span', { className: has(v) ? w && String(v).length > 6 ? 'w' : '' : 'w' }, has(v) ? String(v) : 'ยังไม่มีคะแนน'); if (has(v) && has(max)) e.append(make('small', {}, ' /\u00a0' + max)); return e; };
+  function phoneOf(h, m, row, cls, subject) {
+    const d = buildResult_(h, row, m, columns_(h));
+    return [make('header', {}, make('b', {}, d.name || 'ดูคะแนน'), make('span', {}, [subject, cls].filter(Boolean).join(' · '))),
+      make('ul', {}, ...d.scores.map(s => make('li', {}, make('span', {}, s.label), cellView(s.value, s.max))), make('li', { className: 'sum' }, make('span', {}, 'รวมตอนนี้'), cellView(d.total.value, d.total.max)), has(d.grade) ? make('li', { className: 'sum' }, make('span', {}, 'เกรด'), cellView(d.grade)) : null),
+      has(d.note) ? make('p', { className: 'note' }, 'ครูฝากบอก: ' + d.note) : null].filter(Boolean);
+  }
+  function drawPhone() {
+    const c = live()[see.c], x = c && c.r[see.i];
+    $('scr').replaceChildren(...x ? phoneOf(c.h, c.m, x.row, c.label, cur ? cur.subject : F.demo ? 'คณิตศาสตร์' : $('subject').value.trim()) : []);
+    $('scr').scrollTop = 0;
+    $('whoT').textContent = x ? say('ตัวอย่างของ ', 'Preview for ') + who(c, x) : say('ยังไม่มีนักเรียนให้ดูตัวอย่าง', 'No student to preview yet');
+  }
+  function step(k) {
+    const list = live(), all = list.reduce((n, c) => n + c.r.length, 0);
+    if (!all) return;
+    do {
+      see.i += k;
+      if (see.i < 0) { see.c = (see.c + list.length - 1) % list.length; see.i = list[see.c].r.length - 1; }
+      else if (see.i >= list[see.c].r.length) { see.c = (see.c + 1) % list.length; see.i = 0; }
+    } while (!list[see.c].r[see.i]);
+    drawPhone();
+  }
+
+  /* ---------- สร้าง และอัปเดต ---------- */
+  let pending = null; // คำขอสร้างที่ส่งไปแล้วยังไม่ได้คำตอบ กดซ้ำส่งของเดิม จะได้ไม่เกิดวิชาซ้ำ
+  async function create() {
+    const subject = $('subject').value.trim(), name = $('name').value.trim(), email = $('email').value.trim(), miss = [[!subject, 'subject', say('ใส่ชื่อวิชาก่อน', 'Enter the subject first')], [!name, 'name', say('ใส่ชื่ออาจารย์ก่อน', 'Enter your name first')], [email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 'email', say('อีเมลไม่ถูกต้อง', 'This email address does not look right')]].find(x => x[0]);
+    if (miss) { $('err2').textContent = miss[2]; $(miss[1]).focus(); return; }
+    busy(say('กำลังเข้ารหัสและสร้างลิงก์', 'Encrypting and creating your link'));
+    try {
+      const list = live(), what = JSON.stringify([subject, name, email, list.map(c => [c.label, c.h, c.m, c.r.map(x => x.row)])]);
+      if (!pending || pending.what !== what) {
+        const k = newKey(), s = await openSeal(k), hide = await Promise.all(F.cols.filter(c => !c.on).map(c => s.cls('-' + c.name)));
+        const made = await Promise.all(list.map(async c => { const t = await s.cls(c.label); return { c: t, name: c.label, h: c.h, m: c.m, r: await Promise.all(c.r.map(async x => ({ tag: await s.sid(t, norm_(x.row[0])), row: x.row, pin: 0 }))) }; }));
+        const d = { subject, notice: '', hide, rooms: made };
+        pending = { what, k, m: bytes(24), s, d, body: { fn: 'new', name, email, box: await sealBox(s, d), all: made.map(r => r.c), rooms: await Promise.all(made.map(r => sealRoom(s, r))) } };
+      }
+      const p = pending, r = await ask({ ...p.body, m: p.m });
+      if (!r.ok) { $('err2').textContent = tr(r.msg); return; }
+      pending = null;
+      cur = { t: r.code, k: p.k, m: p.m, s: p.s, ver: r.ver, open: true, at: new Date().toISOString(), ...p.d, name, email, until: r.until, trial: true, on: true, pay: `${API}?pay=${r.code}`, line: false, link: '' };
+      remember(cur, $('keep').checked);
+      if ($('keep').checked) local.set('me', { name, email });
+      F = null;
+      flag = { new: true, mailed: r.mailed };
+      history.replaceState(null, '', location.pathname + '?t=' + cur.t);
+      show('room');
+      quiet();
+    } catch (e) { console.warn(e); $('err2').textContent = OFFLINE(); } finally { busy(); }
+  }
+  // เติมรหัสผูก LINE และวันครบกำหนดจากระบบ โดยไม่บังหน้าจอ
+  async function quiet() { try { const t = cur.t, d = await read(cur); if (d.ok && cur && cur.t === t) { cur = d.cur; if (!$('room').hidden) drawRoom(); } } catch (e) {} }
+
+  async function update() {
+    busy(say('กำลังอัปเดตคะแนน', 'Updating the scores'));
+    try {
+      const list = live(), by = new Map(list.map(c => [c.tag, { c: c.tag, name: c.label, h: c.h, m: c.m, r: c.r.map(x => ({ tag: x.tag, row: x.row, pin: x.pin || 0 })) }]));
+      const next = [...cur.rooms.map(r => by.get(r.c) || r), ...list.filter(c => !cur.rooms.some(r => r.c === c.tag)).map(c => by.get(c.tag))];
+      const tags = await Promise.all(F.cols.map(async c => [await cur.s.cls('-' + c.name), c.on])), hide = [...new Set([...cur.hide.filter(t => !tags.some(x => x[0] === t)), ...tags.filter(x => !x[1]).map(x => x[0])])];
+      const n = list.reduce((a, c) => a + c.d.changed.length + c.d.added.length, 0), r = await put({ rooms: next, hide }, list.filter(c => !c.d.same).map(c => by.get(c.tag)));
+      if (r.ok) { F = null; flag = { up: true, n }; show('room'); history.replaceState(null, ''); quiet(); return; }
+      if (r.code === 'stale') { await collect(); drawCheck(); }
+      if (r.code === 'gone' || r.code === 'auth') return lost(r);
+      $('err2').textContent = tr(r.msg);
+    } catch (e) { console.warn(e); $('err2').textContent = OFFLINE(); } finally { busy(); }
+  }
+
+  /* ---------- หน้าจอ: จัดการ ---------- */
+  let flag = null, room = '', find = '', shown = 60;
+  function drawRoom() {
+    if (!cur) return;
+    const total = cur.rooms.reduce((n, r) => n + r.r.length, 0), left = cur.until ? Math.round((day(cur.until) - new Date().setHours(0, 0, 0, 0)) / 864e5) : null;
+    const f = [];
+    if (flag && flag.new) f.push(make('div', { className: 'yes' }, icon('t-ok'), make('div', {}, make('b', {}, say('พร้อมแล้ว ส่งลิงก์ให้นักเรียนได้เลย', 'Ready. You can send the link to your students now.')), make('p', {}, flag.mailed ? say(`ส่งลิงก์ของอาจารย์ไปที่ ${cur.email} แล้ว เก็บไว้ใช้อัปเดตคะแนน`, `Your teacher link was sent to ${cur.email}. Keep it for updating scores.`) : kept(cur.t) ? say('เครื่องนี้จำวิชานี้ไว้ให้แล้ว ถ้าจะแก้จากเครื่องอื่น คัดลอกลิงก์อาจารย์ด้านล่างเก็บไว้', 'This device remembers the subject. To edit from another device, copy your teacher link below.') : say('เครื่องนี้ไม่ได้จำวิชาไว้ คัดลอกลิงก์อาจารย์ด้านล่างเก็บไว้ก่อนปิดหน้านี้ ไม่งั้นจะกลับมาแก้คะแนนไม่ได้', 'This device does not remember the subject. Copy your teacher link below before you close this page, or you will not be able to edit later.')))));
+    if (flag && flag.up) f.push(make('div', { className: 'yes' }, icon('t-ok'), make('div', {}, make('b', {}, say('อัปเดตแล้ว', 'Updated')), make('p', {}, say('นักเรียนเห็นคะแนนใหม่ภายในราว 1 นาที ลิงก์และ PIN ใช้ของเดิม', 'Students see the new scores within about a minute. The link and PINs are the same.')))));
+    if (cur.on === false) f.push(make('div', { className: 'yes no' }, icon('t-lock'), make('div', {}, make('b', {}, cur.trial ? say('ครบช่วงทดลองแล้ว หน้านักเรียนปิดอยู่', 'The trial has ended and the student page is closed') : say('ครบกำหนดแล้ว หน้านักเรียนปิดอยู่', 'The due date has passed and the student page is closed')), make('p', {}, say('จ่ายเงินแล้วเปิดต่อทันที ลิงก์และ PIN ใช้ของเดิม', 'Pay and it opens again right away, with the same link and PINs.')))));
+    $('flag').replaceChildren(...f);
+    $('roomT').textContent = cur.subject;
+    $('roomS').textContent = [rooms(cur.rooms.length), people(total), say('อัปเดตล่าสุด ', 'last updated ') + ago(cur.at)].join(' · ');
+    $('open').checked = cur.open;
+    $('openT').textContent = cur.open ? say('เปิดให้นักเรียนดูอยู่', 'Open to students') : say('ปิดไว้ นักเรียนดูไม่ได้', 'Closed to students');
+    $('link').value = studentLink(); $('link2').value = studentLink(BACKUP); $('view').href = studentLink();
+    $('share').hidden = !navigator.share;
+    drawQr();
+    $('ownS').textContent = say('ใช้เปิดหน้านี้จากเครื่องอื่นเพื่ออัปเดตคะแนนหรือล้าง PIN อย่าส่งให้นักเรียน', 'Opens this page on another device, to update scores or reset PINs. Never give it to students.') + (cur.email ? '' : say(' อาจารย์ไม่ได้ใส่อีเมลไว้ ถ้าลิงก์นี้หาย เราส่งให้ใหม่ไม่ได้', ' You did not add an email, so we cannot send it again if you lose it.'));
+    $('keep2').checked = kept(cur.t);
+    for (const [id, v] of [['s1', cur.subject], ['s2', cur.notice], ['s3', cur.name], ['s4', cur.email]]) if (document.activeElement !== $(id)) $(id).value = v || '';
+    $('planT').textContent = cur.trial ? say('ช่วงทดลองฟรี', 'Free trial') : say('ใช้งานอยู่', 'Active plan');
+    $('days').textContent = left == null ? '' : left >= 0 ? say(`เหลือ ${num(left)} วัน`, `${num(left)} ${left === 1 ? 'day' : 'days'} left`) : say('ครบกำหนดแล้ว', 'Past the due date');
+    $('planS').textContent = (cur.until ? say('ใช้ได้ถึง ', 'Works until ') + date(day(cur.until)) + ' ' : '') + say('ปีละ 990 บาท หรือเดือนละ 300 บาท ไม่มีการหักเงินเอง', '990 baht a year or 300 baht a month. Nothing is charged automatically.');
+    $('pay').href = cur.pay;
+    $('line').hidden = !cur.link || cur.line;
+    if (cur.link) $('line').href = 'https://line.me/R/oaMessage/%40722iomkm/?' + encodeURIComponent('รับเตือน ' + cur.link);
+    if (!cur.rooms.some(r => r.c === room)) room = cur.rooms[0] ? cur.rooms[0].c : '';
+    $('pick').replaceChildren(...cur.rooms.map(r => make('option', { value: r.c }, `${r.name} (${num(r.r.length)})`)));
+    $('pick').value = room; $('pick').hidden = cur.rooms.length < 2; $('tools').classList.toggle('one', cur.rooms.length < 2);
+    drawRows();
+  }
+  function drawRows() {
+    const r = cur.rooms.find(x => x.c === room);
+    if (!r) return;
+    const c = columns_(r.h), q = find.trim().toLowerCase(), hit = r.r.filter(x => !q || (x.row[0] + ' ' + (c.name >= 0 ? x.row[c.name] : '')).toLowerCase().includes(q)), set = r.r.filter(x => x.pin).length;
+    $('pinS').textContent = say(`ตั้ง PIN แล้ว ${num(set)} จาก ${num(r.r.length)} คน`, `${num(set)} of ${num(r.r.length)} students have set a PIN`);
+    $('rows').replaceChildren(...hit.slice(0, shown).map(x => make('tr', {}, make('td', {}, String(x.row[0])), make('td', {}, c.name >= 0 ? String(x.row[c.name]) : ''), make('td', { className: 'num hid' }, String(buildResult_(r.h, x.row, r.m, c).total.value)), make('td', { className: 'hid' }, make('span', { className: x.pin ? 'dot' : 'dot z' }, x.pin ? say('ตั้งแล้ว', 'Set') : '0000')), make('td', {}, make('button', { type: 'button', className: 'lk', onclick: () => one(r, x) }, say('แก้หรือล้าง PIN', 'Edit or reset PIN'))))));
+    $('more').replaceChildren(...hit.length > shown ? [make('button', { type: 'button', className: 'lk', onclick: () => { shown += 200; drawRows(); } }, say(`แสดงเพิ่ม (อีก ${num(hit.length - shown)} คน)`, `Show more (${num(hit.length - shown)} left)`))] : hit.length ? [] : [say('ไม่พบนักเรียน', 'No student found')]);
+    $('dropCls').hidden = cur.rooms.length < 2;
+    $('dropCls').textContent = say(`ลบห้อง ${r.name}`, `Delete class ${r.name}`);
+  }
+
+  // หน้าต่างของนักเรียน 1 คน: แก้คะแนนโดยไม่ต้องลากไฟล์ และล้าง PIN
+  let on1 = null;
+  function one(r, x) {
+    on1 = { r: r.c, tag: x.tag };
+    const c = columns_(r.h);
+    $('oneT').textContent = (c.name >= 0 && x.row[c.name]) || x.row[0];
+    $('oneS').textContent = [r.name, say('รหัส ', 'ID ') + x.row[0], x.pin ? say('ตั้ง PIN แล้ว', 'PIN is set') : say('ยังใช้ PIN 0000', 'Still on PIN 0000')].join(' · ');
+    $('ed').replaceChildren(...r.h.map((h, i) => i ? make('div', { className: i === c.note || i === c.name ? 'f w' : 'f' }, make('label', { className: 't', htmlFor: 'e' + i }, h, r.m && has(r.m[i]) ? make('small', {}, say(` เต็ม ${r.m[i]}`, ` out of ${r.m[i]}`)) : null), make('input', { type: 'text', id: 'e' + i, value: x.row[i] == null ? '' : String(x.row[i]), maxLength: 500, autocomplete: 'off' })) : null).filter(Boolean));
+    $('err6').textContent = '';
+    $('one').showModal();
+  }
+  async function saveOne() {
+    const r = cur.rooms.find(q => q.c === on1.r), x = r && r.r.find(q => q.tag === on1.tag);
+    if (!x) return $('one').close();
+    const row = x.row.map((v, i) => { if (!i) return v; const s = $('e' + i).value.trim(); return /^-?(0|[1-9]\d{0,8})(\.\d+)?$/.test(arabic(s)) ? +arabic(s) : s; });
+    if (JSON.stringify(row) === JSON.stringify(x.row)) return $('one').close();
+    await working($('oneGo'), $('err6'), async () => {
+      const nr = { ...r, r: r.r.map(q => q === x ? { ...x, row } : q) }, d = await put({ rooms: cur.rooms.map(q => q === r ? nr : q) }, [nr]);
+      if (!d.ok) return d;
+      $('one').close(); toast(say('บันทึกแล้ว นักเรียนเห็นภายในราว 1 นาที', 'Saved. The student sees it within about a minute.')); drawRoom();
+    });
+  }
+  async function resetPin() {
+    await working($('onePin'), $('err6'), async () => {
+      const d = await mine({ fn: 'pin0', c: on1.r, s: on1.tag });
+      if (!d.ok) return d;
+      const x = (cur.rooms.find(q => q.c === on1.r) || { r: [] }).r.find(q => q.tag === on1.tag);
+      if (x) x.pin = 0;
+      $('one').close(); toast(say('ล้างแล้ว ให้นักเรียนเข้าด้วย PIN 0000 แล้วตั้งใหม่', 'Done. The student can sign in with 0000 and set a new PIN.')); drawRows();
+    });
+  }
+  // ปุ่มที่กำลังทำงาน + ที่แสดงข้อผิดพลาด; งานคืนคำตอบที่ไม่สำเร็จ หรือไม่คืนอะไรถ้าเรียบร้อย
+  async function working(b, err, job) {
+    b.disabled = true; err.textContent = '';
+    try {
+      const d = await job();
+      if (d && (d.code === 'gone' || d.code === 'auth')) { for (const x of document.querySelectorAll('dialog[open]')) x.close(); return lost(d); }
+      if (d) { err.textContent = tr(d.msg); if (d.code === 'stale') drawRoom(); }
+    } catch (e) { console.warn(e); err.textContent = OFFLINE(); } finally { b.disabled = false; }
+  }
+
+  function drawQr() {
+    const q = qrcode(0, 'M'); q.addData(studentLink()); q.make();
+    const n = q.getModuleCount();
+    let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    s.setAttribute('viewBox', `0 0 ${n} ${n}`); s.setAttribute('role', 'img'); s.setAttribute('aria-label', say('QR สำหรับนักเรียน', 'QR code for students')); p.setAttribute('d', d); p.setAttribute('fill', '#10131f'); s.append(p);
+    $('qr').replaceChildren(s);
+    return q;
+  }
+  // การ์ด QR หน้าตาเดียวกับที่ได้จากชีต (connector/Activate.html)
+  function qrCard() {
+    const q = drawQr(), n = q.getModuleCount(), k = Math.floor(800 / n), W = 1080, c = make('canvas'), x = c.getContext('2d'), at = (W - n * k) / 2;
+    const txt = (s, y, w, z, col) => { do x.font = `${w} ${z}px Anuphan,"Noto Sans Thai",Tahoma,sans-serif`; while (x.measureText(s).width > W - 120 && z-- > 20); x.fillStyle = col; x.fillText(s, W / 2, y); };
+    c.width = W; c.height = 1300;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, c.height); x.fillStyle = '#17234f'; x.fillRect(0, 0, W, 250); x.textAlign = 'center';
+    txt('ดูคะแนน', 118, 600, 66, '#fff'); txt(cur.subject, 196, 400, 42, '#d5d9e6');
+    x.fillStyle = '#10131f'; for (let r = 0; r < n; r++) for (let j = 0; j < n; j++) if (q.isDark(r, j)) x.fillRect(at + j * k, 290 + r * k, k, k);
+    txt('สแกนแล้วใส่รหัสนักเรียนและ PIN', 1170, 600, 56, '#10131f'); txt('ครั้งแรกใช้ PIN 0000 แล้วตั้งใหม่เอง', 1240, 400, 38, '#555a69');
+    return c;
+  }
+  function download(blob, name) {
+    const f = (() => { try { return new File([blob], name, { type: blob.type }); } catch (e) { return null; } })(), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    const save = () => { const u = URL.createObjectURL(blob), a = make('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+    if (ios && f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(e => { if (e.name !== 'AbortError') save(); }); else save();
+  }
+
+  // เขียน .xlsx เอง (ไม่บีบอัด) ห้องละแท็บ ลากกลับมาวางได้
+  function xlsx(list) {
+    const te = new TextEncoder(), esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ''), head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const col = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+    const cell = (v, r, c, text) => v === '' || v == null ? '' : typeof v === 'number' && !text ? `<c r="${col(c)}${r}"><v>${v}</v></c>` : `<c r="${col(c)}${r}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+    const used = {}, tabs = list.map(r => { let n = r.name.replace(/[\\\/?*\[\]:]/g, '-').slice(0, 28) || 'ห้อง', b = n; for (let i = 2; used[n.toLowerCase()]; i++) n = `${b} ${i}`; used[n.toLowerCase()] = 1; return n; });
+    const sheet = r => { const c = columns_(r.h), max = r.m && r.m.map((v, i) => i === c.name ? 'คะแนนเต็ม' : v), rows = [r.h, ...max ? [max] : [], ...r.r.map(x => x.row)]; return head + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + rows.map((w, i) => `<row r="${i + 1}">${w.map((v, j) => cell(v, i + 1, j, !j)).join('')}</row>`).join('') + '</sheetData></worksheet>'; };
+    const files = { '[Content_Types].xml': head + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + tabs.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>',
+      '_rels/.rels': head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml': head + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + tabs.map((n, i) => `<sheet name="${esc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>',
+      'xl/_rels/workbook.xml.rels': head + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + tabs.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + '</Relationships>' };
+    list.forEach((r, i) => { files[`xl/worksheets/sheet${i + 1}.xml`] = sheet(r); });
+    const crcs = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0; }), crc = b => { let c = ~0; for (const x of b) c = crcs[(c ^ x) & 255] ^ c >>> 8; return ~c >>> 0; };
+    const out = [], dir = []; let at = 0;
+    for (const [n, text] of Object.entries(files)) {
+      const name = te.encode(n), data = te.encode(text), h = new DataView(new ArrayBuffer(30)), d = new DataView(new ArrayBuffer(46)), sum = crc(data);
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x800, true); h.setUint16(12, 0x21, true); h.setUint32(14, sum, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x800, true); d.setUint16(14, 0x21, true); d.setUint32(16, sum, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, name.length, true); d.setUint32(42, at, true);
+      out.push(h, name, data); dir.push(d, name); at += 30 + name.length + data.length;
+    }
+    const size = dir.reduce((n, x) => n + x.byteLength, 0), e = new DataView(new ArrayBuffer(22)), n = Object.keys(files).length;
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, n, true); e.setUint16(10, n, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
+    return new Blob([...out, ...dir, e], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  /* ---------- สลับหน้าจอ ---------- */
+  const VIEWS = ['start', 'check', 'room', 'lost'];
+  function show(v) {
+    for (const x of VIEWS) $(x).hidden = x !== v;
+    draw();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (v !== 'start') $(v === 'check' ? 'checkT' : v === 'room' ? 'roomT' : 'lostT').focus({ preventScroll: true });
+  }
+  function draw() {
+    if (!$('start').hidden) {
+      const list = saved();
+      $('mine').hidden = !list.length;
+      $('mineList').replaceChildren(...list.map(e => make('li', {}, make('button', { type: 'button', onclick: () => { history.pushState(null, '', '?t=' + e.t); route(); } }, e.subject || e.t, make('small', {}, say('เปิดดู อัปเดตคะแนน หรือล้าง PIN', 'Open, update scores or reset PINs'))))));
+    }
+    if (!$('check').hidden) drawCheck();
+    if (!$('room').hidden) drawRoom();
+    if (!$('lost').hidden && why) drawLost();
+  }
+  function busy(t) { $('busy').hidden = !t; if (t) $('busyT').textContent = t; document.querySelector('main').inert = !!t; }
+  let bye;
+  function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(bye); bye = setTimeout(() => { $('toast').hidden = true; }, 5000); }
+  function sure(title, text, yes, red) {
+    $('askT').textContent = title; $('askS').textContent = text; $('askY').textContent = yes; $('askY').style.background = red ? 'var(--red)' : '';
+    $('ask').returnValue = 'no'; $('ask').showModal();
+    return new Promise(ok => { $('ask').onclose = () => ok($('ask').returnValue === 'yes'); });
+  }
+
+  let why = null; // {t, kind: 'none' ไม่มีกุญแจ | 'key' ขาดกุญแจคะแนน | 'gone' | 'auth' | 'net'}
+  function lost(r, t = cur && cur.t) {
+    why = { t, kind: r.code || r.kind, e: r.e };
+    if (why.kind === 'gone') forget(t);
+    cur = null; F = null;
+    show('lost');
+  }
+  function drawLost() {
+    const k = why.kind;
+    $('lostT').textContent = k === 'key' ? say('ขอลิงก์ที่ส่งให้นักเรียน 1 ครั้ง', 'Paste the link you gave your students, once') : k === 'gone' ? say('ข้อมูลของลิงก์นี้ถูกลบแล้ว', 'The data behind this link has been deleted') : k === 'net' ? say('ยังเชื่อมต่อไม่ได้', 'We could not connect') : say('หน้านี้สำหรับอาจารย์เจ้าของวิชา', 'This page is for the teacher of this subject');
+    $('lostS').textContent = k === 'key' ? say('กุญแจเปิดคะแนนอยู่ท้ายลิงก์ของนักเรียน เราไม่ได้เก็บไว้ จึงต้องขอจากอาจารย์เมื่อเปิดในเครื่องใหม่', 'The key that opens the scores is at the end of the student link. We do not keep it, so we need it from you on a new device.') : k === 'gone' ? say('ลากไฟล์มาสร้างใหม่ได้เลย นักเรียนจะได้ลิงก์ใหม่', 'Drop your file to start again. Your students will get a new link.') : k === 'net' ? say('เช็กอินเทอร์เน็ต แล้วโหลดหน้านี้ใหม่', 'Check your connection, then reload this page.') : say('เครื่องนี้ไม่มีกุญแจของวิชานี้ เปิดจากลิงก์อาจารย์ที่คัดลอกเก็บไว้ หรือให้เราส่งลิงก์ใหม่ไปที่อีเมลที่ลงไว้ ถ้าเป็นนักเรียน ให้เปิดจากลิงก์ที่อาจารย์ส่งให้ในห้อง', 'This device does not have the key for this subject. Open the teacher link you saved, or let us send a new one to the email you added. If you are a student, use the link your teacher gave your class.');
+    $('askKey').hidden = k !== 'key';
+    $('askMail').hidden = !(k === 'none' || k === 'auth') || !why.t;
+  }
+  async function open1(e) {
+    busy(say('กำลังเปิดวิชา', 'Opening the subject'));
+    try {
+      const d = await read(e);
+      if (!d.ok) return lost(d, e.t);
+      cur = d.cur;
+      remember(cur, kept(e.t));
+      show('room');
+    } catch (err) {
+      console.warn(err);
+      if (err.name === 'OperationError' || err.name === 'InvalidCharacterError' || err.name === 'DataError') return lost({ kind: 'key', e: { ...e, k: '' } }, e.t); // กุญแจคะแนนไม่ใช่ของวิชานี้
+      lost({ kind: 'net' }, e.t);
+    } finally { busy(); }
+  }
+  // ลิงก์อาจารย์: /t/?t=รหัส#กุญแจคะแนน.กุญแจอาจารย์ (ในอีเมลไม่มีกุญแจคะแนน) อ่านแล้วเอาออกจากช่องที่อยู่ทันที อาจารย์อาจคัดลอกช่องนี้ไปให้นักเรียน
+  function route() {
+    const q = new URLSearchParams(location.search), t = (/^[\w-]{1,40}$/.exec(q.get('t') || '') || [''])[0], h = /^#([\w-]{22})?\.([\w-]{22,64})$/.exec(location.hash);
+    flag = null; cur = null; F = null; room = ''; find = ''; $('find').value = '';
+    if (t && h) {
+      const had = entry(t), k = h[1] || had && had.k || (() => { try { return localStorage.getItem('k_' + t) || ''; } catch (e) { return ''; } })();
+      session.set('t_' + t, { t, k, m: h[2], subject: had ? had.subject : '' });
+      if (kept(t)) remember({ t, k, m: h[2], subject: had.subject }, true);
+      history.replaceState(null, '', location.pathname + '?t=' + t);
+    }
+    if (!t) { show('start'); return; }
+    const e = entry(t);
+    if (!e) return lost({ kind: 'none' }, t);
+    if (!/^[\w-]{22}$/.test(e.k)) return lost({ kind: 'key', e }, t);
+    open1(e);
+  }
+
+  /* ---------- ปุ่ม ---------- */
+  const copy = async (text, note) => {
+    try { await navigator.clipboard.writeText(text); } catch (e) {
+      const i = make('textarea', { value: text, style: 'position:fixed;opacity:0' });
+      document.body.append(i); i.select();
+      const ok = document.execCommand('copy'); i.remove();
+      if (!ok) return toast(say('คัดลอกไม่ได้ กดค้างที่ลิงก์แล้วเลือกคัดลอก', 'Could not copy. Press and hold the link to copy it.'));
+    }
+    toast(note);
+  };
+  const message = () => `ดูคะแนน ${cur.subject}\n${studentLink()}\n\n1. ${cur.rooms.length > 1 ? 'เลือกห้อง แล้วใส่รหัสนักเรียนของตัวเอง' : 'ใส่รหัสนักเรียนของตัวเอง'}\n2. ครั้งแรกใช้ PIN 0000 แล้วตั้ง PIN ใหม่ที่คนอื่นเดาไม่ได้\nลืม PIN บอกอาจารย์ ลิงก์นี้ใช้เฉพาะในห้อง อย่าส่งต่อ`;
+  $('lang').onclick = () => language(L === 'en' ? 'th' : 'en');
+  for (const i of document.querySelectorAll('.file')) i.onchange = () => load(i.files);
+  $('sample').onclick = async () => {
+    busy(say('กำลังเปิดไฟล์ตัวอย่าง', 'Opening the sample file'));
+    try { const b = await (await fetch('score-example.xlsx')).blob(); await load([new File([b], 'score-example.xlsx')], true); } catch (e) { busy(); $('err1').textContent = OFFLINE(); }
+  };
+  $('pasteBtn').onclick = () => { const h = $('paste').hidden; $('paste').hidden = !h; $('pasteBtn').setAttribute('aria-expanded', String(h)); if (h) $('pasteText').focus(); };
+  const table = text => load([new File([text], 'ตารางที่วาง.tsv')]);
+  $('pasteGo').onclick = () => { if ($('pasteText').value.trim()) table($('pasteText').value); };
+  // กด Ctrl+V ที่ไหนก็ได้ในหน้าแรกหรือหน้าจัดการ
+  document.addEventListener('paste', e => {
+    if (/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName) || $('start').hidden && $('room').hidden || document.querySelector('dialog[open]')) return;
+    const d = e.clipboardData;
+    if (d.files.length) load(d.files); else if (/\t[^]*\n/.test(d.getData('text/plain'))) table(d.getData('text/plain')); else return;
+    e.preventDefault();
+  });
+  let deep = 0;
+  const files = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files') && $('busy').hidden && $('lost').hidden && !document.querySelector('dialog[open]');
+  addEventListener('dragenter', e => { if (files(e)) { e.preventDefault(); deep++; $('air').hidden = false; } });
+  addEventListener('dragleave', () => { if (deep && !--deep) $('air').hidden = true; });
+  addEventListener('dragover', e => { if (files(e)) e.preventDefault(); });
+  addEventListener('drop', e => { deep = 0; $('air').hidden = true; if (files(e)) { e.preventDefault(); load(e.dataTransfer.files); } });
+
+  $('back').onclick = () => history.back();
+  $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+  $('subject').oninput = () => { if (F) drawPhone(); };
+  $('make').onsubmit = e => {
+    e.preventDefault(); $('err2').textContent = '';
+    if (F.demo) { F = null; history.back(); setTimeout(() => document.querySelector('#start .file').click(), 60); return; }
+    if ($('makeGo').disabled) return;
+    if (cur) update(); else create();
+  };
+  $('open').onchange = async () => {
+    const to = $('open').checked;
+    if (!to && !await sure(say('ปิดไม่ให้นักเรียนดูคะแนน?', 'Close the page to students?'), say('คะแนนและ PIN ยังอยู่ครบ เปิดกลับได้ทุกเมื่อ', 'Scores and PINs are kept. You can open it again any time.'), say('ปิดไว้ก่อน', 'Close it'))) { $('open').checked = true; return; }
+    await working($('open'), $('err3'), async () => { const d = await put({ open: to }, []); if (!d.ok) return d; toast(to ? say('เปิดให้นักเรียนดูแล้ว', 'Open to students') : say('ปิดแล้ว', 'Closed')); });
+    if (cur) drawRoom();
+  };
+  $('copy').onclick = () => copy(studentLink(), say('คัดลอกลิงก์แล้ว วางในกลุ่มห้องได้เลย', 'Link copied. Paste it in your class group.'));
+  $('copy2').onclick = () => copy(studentLink(BACKUP), say('คัดลอกลิงก์สำรองแล้ว', 'Backup link copied'));
+  $('copyMsg').onclick = () => copy(message(), say('คัดลอกข้อความแล้ว วางในกลุ่มห้องได้เลย', 'Message copied. Paste it in your class group.'));
+  $('share').onclick = () => navigator.share({ text: message() }).catch(() => {});
+  $('copyOwn').onclick = () => copy(ownLink(), say('คัดลอกลิงก์อาจารย์แล้ว เก็บไว้กับตัว อย่าส่งให้นักเรียน', 'Teacher link copied. Keep it to yourself, never give it to students.'));
+  $('qrdl').onclick = async () => { try { await document.fonts.load('600 40px Anuphan', 'ดูคะแนน'); } catch (e) {} qrCard().toBlob(b => download(b, 'QR-scores.png'), 'image/png'); };
+  $('link').onfocus = $('link2').onfocus = e => e.target.select();
+  $('keep2').onchange = () => { remember(cur, $('keep2').checked); toast($('keep2').checked ? say('เครื่องนี้จำวิชานี้ไว้แล้ว', 'Saved on this device') : say('เครื่องนี้จะลืมวิชานี้เมื่อปิดแท็บ', 'This device forgets the subject when you close the tab')); };
+  $('pick').onchange = () => { room = $('pick').value; shown = 60; drawRows(); };
+  $('find').oninput = () => { find = $('find').value; shown = 60; drawRows(); };
+  $('reload').onclick = async () => { busy(say('กำลังโหลด', 'Loading')); try { const d = await read(cur); if (!d.ok) return lost(d); cur = d.cur; drawRoom(); } catch (e) { toast(OFFLINE()); } finally { busy(); } };
+  $('save').onclick = () => download(xlsx(cur.rooms), (cur.subject.replace(/[\\/:*?"<>|]/g, '-') || 'scores') + '.xlsx');
+  $('dropCls').onclick = async () => {
+    const r = cur.rooms.find(x => x.c === room);
+    if (!await sure(say(`ลบห้อง ${r.name}?`, `Delete class ${r.name}?`), say(`นักเรียน ${people(r.r.length)} จะดูคะแนนไม่ได้ ห้องอื่นไม่เปลี่ยน`, `${people(r.r.length)} will lose access. Other classes do not change.`), say('ลบห้องนี้', 'Delete this class'), true)) return;
+    await working($('dropCls'), $('err3'), async () => { const d = await put({ rooms: cur.rooms.filter(x => x !== r) }, []); if (!d.ok) return d; toast(say('ลบห้องแล้ว', 'Class deleted')); drawRoom(); });
+  };
+  $('oneF').onsubmit = e => { e.preventDefault(); saveOne(); };
+  $('onePin').onclick = resetPin; $('oneX').onclick = () => $('one').close();
+  $('set').onsubmit = async e => {
+    e.preventDefault();
+    const subject = $('s1').value.trim(), notice = $('s2').value.trim(), name = $('s3').value.trim(), email = $('s4').value.trim();
+    if (!subject || !name) { $('err4').textContent = say('ใส่ชื่อวิชาและชื่ออาจารย์ก่อน', 'Enter the subject and your name first'); return; }
+    await working($('setGo'), $('err4'), async () => {
+      if (name !== cur.name || email !== cur.email) { const d = await mine({ fn: 'who', name, email }); if (!d.ok) return d; cur.name = d.name; cur.email = d.email; }
+      if (subject !== cur.subject || notice !== cur.notice) { const d = await put({ subject, notice }, []); if (!d.ok) return d; remember(cur, kept(cur.t)); }
+      toast(say('บันทึกแล้ว', 'Saved')); drawRoom();
+    });
+  };
+  $('leave').onclick = async () => {
+    if (!await sure(say('ออกจากวิชานี้ในเครื่องนี้?', 'Forget this subject on this device?'), say('หน้านักเรียนยังใช้ได้ตามปกติ ถ้าจะกลับมาแก้คะแนน ต้องใช้ลิงก์อาจารย์ที่คัดลอกเก็บไว้หรือในอีเมล', 'The student page keeps working. To edit again you need the teacher link you copied or the one in your email.'), say('ออก', 'Forget'))) return;
+    forget(cur.t); history.replaceState(null, '', location.pathname); route();
+  };
+  $('wipe').onclick = async () => {
+    if (!await sure(say('ลบข้อมูลทั้งหมดของวิชานี้?', 'Delete everything in this subject?'), say('คะแนน รายชื่อ และ PIN ทุกห้องจะหายถาวร กู้คืนไม่ได้ และลิงก์ของนักเรียนจะใช้ไม่ได้อีก', 'All scores, names and PINs are deleted for good and cannot be recovered. The student link stops working.'), say('ลบถาวร', 'Delete for good'), true)) return;
+    const t = cur.t;
+    await working($('wipe'), $('err4'), async () => { const d = await mine({ fn: 'del' }); if (!d.ok && d.code !== 'gone') return d; forget(t); history.replaceState(null, '', location.pathname); route(); toast(say('ลบข้อมูลแล้ว', 'Everything has been deleted')); });
+  };
+  $('askKey').onsubmit = e => {
+    e.preventDefault();
+    const k = /#([\w-]{22})(?![\w-])/.exec($('stud').value);
+    if (!k) { $('err5').textContent = say('ลิงก์นี้ไม่มีส่วนท้ายหลังเครื่องหมาย # วางลิงก์ที่ส่งให้นักเรียนทั้งเส้น', 'This link is missing the part after #. Paste the whole student link.'); return; }
+    $('err5').textContent = '';
+    const x = { ...why.e, k: k[1] };
+    session.set('t_' + x.t, x);
+    open1(x);
+  };
+  $('askMail').onsubmit = async e => {
+    e.preventDefault();
+    const b = e.submitter || $('askMail').firstElementChild; b.disabled = true;
+    try { await ask({ fn: 'mail', t: why.t }, 1); $('err5').textContent = ''; $('lostS').textContent = say('ถ้าวิชานี้ลงอีเมลไว้ ลิงก์จะไปถึงภายในไม่กี่นาที ดูในกล่องจดหมายขยะด้วย ถ้าไม่ได้รับ ทัก LINE @722iomkm', 'If this subject has an email, the link arrives in a few minutes. Check the spam folder too. If nothing comes, message us on LINE @722iomkm.'); $('askMail').hidden = true; } catch (err) { $('err5').textContent = OFFLINE(); } finally { b.disabled = false; }
+  };
+  addEventListener('popstate', () => { if (!$('check').hidden && cur) { F = null; show('room'); } else route(); });
+
+  /* ---------- เริ่ม ---------- */
+  // ไฟล์ที่ลากมาวางบนหน้าเว็บหลัก ฝากไว้ใน IndexedDB แล้วเปิดหน้านี้ต่อ (?drop=1)
+  async function handed() {
+    try {
+      const db = await new Promise((ok, no) => { const r = indexedDB.open('baoraeng', 1); r.onupgradeneeded = () => r.result.createObjectStore('drop'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+      const s = db.transaction('drop', 'readwrite').objectStore('drop'), got = await new Promise((ok, no) => { const r = s.get('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+      s.delete('files'); db.close();
+      return got || [];
+    } catch (e) { return []; }
+  }
+  language(L);
+  if (/[?&]drop=1/.test(location.search)) { history.replaceState(null, '', location.pathname); show('start'); handed().then(f => load(f)); }
+  else route();
+}
+</script>
+</body>
+</html>
