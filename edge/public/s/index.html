@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-3LohvEoGJigrYSekpQ3aB7F4R1labCbX8cQ0/bxbrUk=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-RdP85nHA3ebuZB32frP3THL+FLjElaelfrSEHssNDcw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-f9rR4A2UPVW1iz5+dQgrwbRs5x9xWGNtMUg+/5jc7iA=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-RdP85nHA3ebuZB32frP3THL+FLjElaelfrSEHssNDcw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -278,13 +278,15 @@ function buildResult_(header, row, maxRow, c) {
   if (only) document.addEventListener('DOMContentLoaded', () => {
     const all = Object.keys(LOOKS), T = window.TEACHER, demo = T === 'k42be50', at = id => document.getElementById(id);
     const el = (tag, text, o) => Object.assign(document.createElement(tag), { textContent: text }, o);
+    const pc = !/Android|iPhone|iPad|iPod|Mobile|\bLine\//i.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     const bar = el('div', '', { className: 'try' }), name = el('b', ''), use = el('a', 'ใช้แนวนี้', { target: '_blank', rel: 'noopener' });
     const go = k => {
       const i = (all.indexOf(only) + k + all.length) % all.length;
       only = all[i];
       LOOK.set('');
       name.replaceChildren(THAI[i], el('small', `แนวที่ ${i + 1} จาก ${all.length}`));
-      use.href = 'https://line.me/R/oaMessage/%40722iomkm/?' + encodeURIComponent(`อยากใช้แนว ${THAI[i]} (${only}) กับหน้าดูคะแนนของนักเรียน\nลิงก์เว็บนักเรียน: ${demo ? '' : 'https://baoraeng.onrender.com/s/?t=' + T}`);
+      // คอมเปิดแชตจากลิงก์นี้ไม่ได้ ให้ไปหน้าที่มี QR กับปุ่มคัดลอกแทน
+      use.href = (pc ? 'https://baoraeng.onrender.com/line/#' : 'https://line.me/R/oaMessage/%40722iomkm/?') + encodeURIComponent(`อยากใช้แนว ${THAI[i]} (${only}) กับหน้าดูคะแนนของนักเรียน\nลิงก์เว็บนักเรียน: ${demo ? '' : 'https://baoraeng.onrender.com/s/?t=' + T}`);
       if (k) history.replaceState(null, '', `?t=${T}&look=${only}`);
     };
     bar.append(el('button', '‹', { type: 'button', ariaLabel: 'แนวก่อนหน้า', onclick: () => go(-1) }), name, el('button', '›', { type: 'button', ariaLabel: 'แนวถัดไป', onclick: () => go(1) }), use);
@@ -293,7 +295,7 @@ function buildResult_(header, row, maxRow, c) {
     go(0);
     // หน้าตัวอย่างของเรา กรอกให้เลย เหลือแค่กดดูคะแนน
     const k = demo && setInterval(() => {
-      if (at('cls').options.length < 2) return;
+      if (![...at('cls').options].some(o => o.value === 'ม.4-1')) return; // ชีตตัวอย่างอาจมีห้องเดียวหรือหลายห้อง
       clearInterval(k);
       if (!at('sid').value) { at('cls').value = 'ม.4-1'; at('sid').value = '10001'; at('pin').value = '1234'; }
     }, 150);
