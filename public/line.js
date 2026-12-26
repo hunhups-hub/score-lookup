@@ -1,0 +1,33 @@
+/* หน้าต่าง "ส่งข้อความนี้ทาง LINE" สำหรับคนที่กดจากคอม
+   ลิงก์ line.me/R/oaMessage ของ LINE เปิดแชตพร้อมข้อความได้เฉพาะในมือถือ บนคอมขึ้นหน้าโฆษณาของ LINE แทน (เจอ 26 ธ.ค. 2026)
+   มือถือ: ลิงก์ทำงานเองตามเดิม / คอม: ขึ้น QR ที่มีข้อความเดียวกัน พร้อมปุ่มคัดลอก
+   ใช้ใน index.html และหน้า /line/ (ลิงก์จาก /t/ และ /s/ ชี้ไปที่ /line/#ข้อความ) ตัวทำ QR คือ /qr.js โหลดเมื่อต้องใช้ */
+(() => {
+const D = document, N = navigator, UA = N.userAgent, OA = 'https://line.me/R/oaMessage/%40722iomkm/?', AT = '@722iomkm';
+const pc = !/Android|iPhone|iPad|iPod|Mobile|\bLine\//i.test(UA) && !(/Macintosh/.test(UA) && N.maxTouchPoints > 1);
+const t = (a, b) => D.documentElement.lang === 'en' ? b : a, esc = s => s.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+const css = `.bl{width:min(820px,100vw - 28px);max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;border:0;border-radius:4px;background:#fff;color:#10131f;overflow:auto;font:17px/1.7 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;box-shadow:0 40px 90px -30px #04060f}.bl::backdrop{background:rgba(9,12,24,.74)}
+.blw{position:relative;display:grid;grid-template-columns:minmax(0,10fr) minmax(0,12fr)}.blq{display:grid;place-content:center;justify-items:center;gap:16px;padding:38px 26px;background:#d9d7d3 url(/img/light.webp) 50% 50%/cover;text-align:center}.blq svg{display:block;width:min(100%,304px);height:auto;background:#fff;border-radius:6px;box-shadow:0 26px 38px -22px #1c2550}.blq p{margin:0;font-weight:500;line-height:1.5}
+.blt{padding:46px clamp(22px,4vw,44px) 38px}.blt h2{margin:0;font:300 clamp(26px,3vw,34px)/1.4 "Noto Serif Thai","Noto Serif",Georgia,serif;text-wrap:balance}.blt p{margin:10px 0 0;color:#454a59}.blt .blm{margin:18px 0 20px;color:#10131f;padding:14px 18px;border-radius:16px 16px 4px 16px;background:#d5f2c1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.blb{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 28px;border:0;border-radius:3px;background:#d8a94f;color:#10131f;font:500 17px/1.35 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;text-decoration:none;cursor:pointer}.blb:hover{background:#e6bd6c}.blt a:not(.blb){color:#22336f;text-underline-offset:4px}.blt .bls{margin-top:20px;font-size:16px}
+.blx{position:absolute;right:8px;top:8px;width:48px;height:48px;border:0;background:none;color:inherit;cursor:pointer}.blx svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.bl :focus-visible,.blw :focus-visible{outline:3px solid #b9852c;outline-offset:3px}
+@media(max-width:640px){.blw{grid-template-columns:minmax(0,1fr)}.blt{padding:26px 20px 28px;order:-1}.blq{padding:28px 20px}.blb{width:100%}}`;
+const style = () => { if (!D.getElementById('blcss')) { const e = D.createElement('style'); e.id = 'blcss'; e.textContent = css; D.head.append(e); } };
+const lib = () => window.qrcode ? Promise.resolve() : new Promise((y, n) => { const s = D.createElement('script'); s.src = '/qr.js'; s.onload = y; s.onerror = n; D.head.append(s); });
+// ข้อความยาวใช้ระดับ L ให้จุดใหญ่ขึ้น สแกนง่ายกว่า
+const draw = url => { const q = qrcode(0, url.length > 230 ? 'L' : 'M'); q.addData(url); q.make(); const k = q.getModuleCount(); let d = '';
+  for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) if (q.isDark(y, x)) { let w = 1; while (x + w < k && q.isDark(y, x + w)) w++; d += `M${x + 4} ${y + 4}h${w}v1h-${w}z`; x += w; }
+  return `<svg viewBox="0 0 ${k + 8} ${k + 8}" shape-rendering="crispEdges" role="img" aria-label="${t('QR เปิดแชต LINE พร้อมข้อความ', 'QR code that opens the LINE chat with the message')}"><path fill="#fff" d="M0 0h${k + 8}v${k + 8}H0z"/><path fill="#10131f" d="${d}"/></svg>`; };
+const panel = (box, text) => { style(); const url = OA + encodeURIComponent(text);
+  box.innerHTML = `<div class="blw"><div class="blq"${pc ? '' : ' hidden'}><p></p></div><div class="blt"><h2 id="blh">${t('ส่งข้อความนี้ทาง LINE', 'Send this message on LINE')}</h2><p>${pc ? t('สแกนด้วยมือถือ แชต BaoRaeng จะเปิดพร้อมข้อความนี้ แค่กดส่ง', 'Scan with your phone. The BaoRaeng chat opens with this message ready to send.') : t('กดปุ่ม แชต BaoRaeng จะเปิดพร้อมข้อความนี้ แค่กดส่ง', 'Tap the button. The BaoRaeng chat opens with this message ready to send.')}</p><p class="blm">${esc(text)}</p>${pc ? `<button type="button" class="blb">${t('คัดลอกข้อความ', 'Copy the message')}</button><p class="bls">${t(`ใช้ LINE ในคอมอยู่ คัดลอกข้อความแล้วส่งให้ <b>${AT}</b>`, `Using LINE on this computer? Copy the message and send it to <b>${AT}</b>`)} <a target="_blank" rel="noopener" href="https://line.me/R/ti/p/${AT}">${t('เพิ่มเพื่อนก่อน', 'Add us first')}</a></p>` : `<a class="blb" href="${url}">${t('เปิดแชต LINE', 'Open the LINE chat')}</a>`}</div></div>`;
+  if (!pc) return;
+  const c = box.querySelector('.blb'), q = box.querySelector('.blq');
+  c.addEventListener('click', async () => { let ok = true; try { await N.clipboard.writeText(text); } catch (e) { const a = D.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; c.after(a); a.select(); ok = D.execCommand('copy'); a.remove(); } c.textContent = ok ? t('คัดลอกแล้ว', 'Copied') : t('คัดลอกไม่ได้ ลากคลุมข้อความด้านบนแทน', 'Could not copy. Select the text above instead'); });
+  lib().then(() => { q.insertAdjacentHTML('afterbegin', draw(url)); q.lastElementChild.textContent = t('ใช้กล้องมือถือสแกน', 'Scan with your phone camera'); }).catch(() => { q.lastElementChild.textContent = t('ขึ้น QR ไม่ได้ ใช้ปุ่มคัดลอกแทน', 'The QR code could not load. Use the copy button instead.'); }); };
+let box = null;
+const open = text => { style(); if (!box) { box = D.createElement('dialog'); box.className = 'bl'; box.setAttribute('aria-labelledby', 'blh'); box.addEventListener('click', e => { if (e.target === box || e.target.closest('.blx')) box.close(); }); D.body.append(box); }
+  panel(box, text); box.firstElementChild.insertAdjacentHTML('beforeend', `<button type="button" class="blx" aria-label="${t('ปิด', 'Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`); if (!box.open) box.showModal(); };
+if (pc) D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="https://line.me/R/oaMessage/"]'); if (!a || e.defaultPrevented || a.closest('.blw')) return; e.preventDefault(); let m = 'อยากได้ระบบ'; try { m = decodeURIComponent(a.href.split('/?')[1] || '') || m; } catch (x) {} open(m); });
+const page = D.getElementById('linepage');
+if (page) { let m = 'สวัสดี'; const go = () => { try { m = decodeURIComponent(location.hash.slice(1)) || m; } catch (x) {} panel(page, m.slice(0, 600)); }; go(); addEventListener('hashchange', go); }
+})();

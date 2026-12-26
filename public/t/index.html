@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-Eoz9jMVI/jXf4YEvbcCTOJSrRYlQCog6DN3aCzRI75E='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-spx39eyXCuIHoh1oLMIYHbaln9NLOs7J14wvwYuS0wA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>สร้างเว็บดูคะแนนจากไฟล์ Excel | BaoRaeng</title>
 <script>if(localStorage.lang==='en')document.documentElement.lang='en'</script>
@@ -2827,6 +2827,7 @@ var qrcode = function() {
   const API = 'https://script.google.com/macros/s/AKfycbzxnl1oKWQaAu2I0sXpSl0ldWbvndXlJnNcmoyVdc5qgnX_VNiyrHi9030l70emcfhI/exec';
   const SITE = 'https://baoraeng.onrender.com/', BACKUP = 'https://baoraeng-score.baoraeng.workers.dev/s/';
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const PC = !/Android|iPhone|iPad|iPod|Mobile|\bLine\//i.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const make = (tag, o, ...kids) => { const e = document.createElement(tag); for (const k in o) if (k.includes('-')) e.setAttribute(k, o[k]); else e[k] = o[k]; e.append(...kids.filter(k => k != null)); return e; };
   const icon = id => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#' + id); s.append(u); return s; };
   const box = where => ({
@@ -3346,7 +3347,8 @@ var qrcode = function() {
     $('planS').textContent = (cur.until ? say('ใช้ได้ถึง ', 'Works until ') + date(day(cur.until)) + say(' ', '. ') : '') + say('ปีละ 990 บาท หรือเดือนละ 300 บาท ไม่มีการหักเงินเอง', '990 baht a year or 300 baht a month. Nothing is charged automatically.');
     $('pay').href = cur.pay;
     $('line').hidden = !cur.link || cur.line;
-    if (cur.link) $('line').href = 'https://line.me/R/oaMessage/%40722iomkm/?' + encodeURIComponent('รับเตือน ' + cur.link);
+    // ลิงก์เปิดแชตของ LINE ใช้ได้เฉพาะในมือถือ คอมไปหน้า /line/ ที่มี QR กับปุ่มคัดลอกแทน (ดู line.js)
+    if (cur.link) $('line').href = (PC ? '/line/#' : 'https://line.me/R/oaMessage/%40722iomkm/?') + encodeURIComponent('รับเตือน ' + cur.link);
     if (!cur.rooms.some(r => r.c === room)) room = cur.rooms[0] ? cur.rooms[0].c : '';
     $('pick').replaceChildren(...cur.rooms.map(r => make('option', { value: r.c }, `${r.name} (${num(r.r.length)})`)));
     $('pick').value = room; $('pick').hidden = cur.rooms.length < 2; $('tools').classList.toggle('one', cur.rooms.length < 2);
