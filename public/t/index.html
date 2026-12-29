@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-spx39eyXCuIHoh1oLMIYHbaln9NLOs7J14wvwYuS0wA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AahK9Ma69TPjnqz8FxyD0syW6njjhaOBcYTDmt7aLj4=' 'sha256-FW9bjsYtPNFqoe+oHfgqYuBVpQ5xJojZnje2USQY6ns=' 'sha256-nYO/8hqbmzYK/dRqV5vKGdV3i0D7qcF13xSVN3O3o0g=' 'sha256-MgX1+jUrqBOHbMupTrRRVl8GIdzQqtB49qVNGjtGu8Y=' 'sha256-vvg9CcCEYjriwX7iiu4WhoDbv1lBHMkU4UxeXe4pHTY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>สร้างเว็บดูคะแนนจากไฟล์ Excel | BaoRaeng</title>
 <script>if(localStorage.lang==='en')document.documentElement.lang='en'</script>
@@ -79,13 +79,21 @@ input::placeholder,textarea::placeholder{color:#676c7c;opacity:1}
 @media(min-width:861px) and (max-width:1535px){#start .pic img{height:auto;aspect-ratio:16/9;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}}
 #start .lead{font-size:19px;color:#262a35;margin:12px 0 24px;max-width:27em;text-wrap:balance}
 .col{width:min(44%,540px)}
-.drop{position:relative;display:block;background:#fffffff2;border-radius:3px;padding:30px 28px 24px;text-align:center;cursor:pointer;box-shadow:0 34px 60px -40px #1c2550;transition:background .18s}
-.drop::before{content:"";position:absolute;inset:8px;border:2px dashed #b9852c;border-radius:2px;pointer-events:none;transition:inset .18s}
-.drop:hover{background:#fff}.drop:hover::before{inset:5px}
+/* กรอบวางไฟล์: รับไฟล์ที่ลากมาเฉพาะในกรอบนี้ ที่อื่นบนหน้าไม่รับและไม่ขึ้นอะไร คำว่า ลาก ขึ้นเฉพาะเครื่องที่ใช้เมาส์ มือถือเห็นแค่ปุ่ม */
+.drop{--c:#b9852c;position:relative;display:block;width:100%;background:#fffffff2;border-radius:4px;padding:30px 28px 24px;text-align:center;cursor:pointer;box-shadow:0 34px 60px -40px #1c2550;transition:background .2s,box-shadow .2s}
+.drop::before,.drop::after{content:"";position:absolute;pointer-events:none;transition:inset .2s}
+.drop::before{inset:9px;background:linear-gradient(90deg,var(--c) 56%,#0000 0) 0 0/18px 2px repeat-x,linear-gradient(90deg,var(--c) 56%,#0000 0) 0 100%/18px 2px repeat-x,linear-gradient(var(--c) 56%,#0000 0) 0 0/2px 18px repeat-y,linear-gradient(var(--c) 56%,#0000 0) 100% 0/2px 18px repeat-y}
+.drop::after{--l:linear-gradient(var(--c),var(--c));inset:8px;background:var(--l) 0 0/28px 4px,var(--l) 0 0/4px 28px,var(--l) 100% 0/28px 4px,var(--l) 100% 0/4px 28px,var(--l) 0 100%/28px 4px,var(--l) 0 100%/4px 28px,var(--l) 100% 100%/28px 4px,var(--l) 100% 100%/4px 28px;background-repeat:no-repeat}
+.drop:hover{background:#fff}.drop:hover::after{inset:5px}
 .drop input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .drop:focus-within{outline:3px solid #b9852c;outline-offset:3px}
 .drop .btn{min-height:66px;font-size:20px;padding:12px 34px;width:100%;max-width:340px;pointer-events:none}.drop:hover .btn{background:#e6bd6c}
-.drop p{margin-top:12px}.drop .small{color:var(--mute);margin-top:4px}
+.dsay,.dor{display:none}.drow{display:flex;align-items:center;justify-content:center;gap:16px}.drow,.drop .small,.xl{transition:opacity .2s,transform .2s}
+@media(hover:hover) and (pointer:fine){.dsay{display:grid;justify-items:center;font:300 clamp(23px,2vw,28px)/1.45 var(--serif);margin-bottom:12px}.dsay>span{grid-area:1/1;transition:opacity .16s}.dsay>.z{opacity:0}.dor{display:block}.drop .btn{width:auto;min-height:54px;font-size:18px;padding:10px 32px}}
+/* มีไฟล์ลอยอยู่ในกรอบ */
+.drop.over{background:#fff3d3;box-shadow:0 34px 60px -36px #1c2550,0 0 0 2px var(--gold)}.drop.over::before{animation:ants .55s linear infinite}.drop.over::after{inset:3px}.over .xl{transform:translateY(-6px)}.over .drow,.drop.over .small{opacity:.28}.over .dsay>.y{opacity:0}.over .dsay>.z{opacity:1}
+@keyframes ants{to{background-position:18px 0,-18px 100%,0 -18px,100% 18px}}
+.drop p{margin-top:12px}.drop .small{color:var(--mute);margin-top:10px}
 .xl{width:38px;height:46px;display:block;margin:0 auto 14px}
 .facts{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px}
 .facts li{display:flex;gap:8px;align-items:center;white-space:nowrap}.facts .i{width:19px;height:19px;stroke-width:2.4}
@@ -137,8 +145,8 @@ input::placeholder,textarea::placeholder{color:#676c7c;opacity:1}
 .give h2{margin-bottom:16px}.row{display:flex;gap:10px}.row input{flex:1;font-size:16px;text-overflow:ellipsis}.row .btn{flex:none}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .qr{text-align:center}.qr svg{display:block;width:100%;background:#fff;padding:14px;border-radius:3px;shape-rendering:crispEdges}.qr .lk{text-align:center}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;margin-top:44px}
-.drop.up{border:0;box-shadow:none;background:#fbf6ea;padding:26px 22px 20px;margin-top:14px}.drop.up:hover{background:#fff8e6}.drop.up .btn{min-height:54px;font-size:18px;max-width:280px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;margin-top:44px}.hd+.pair{margin-top:0}.pair+.give{margin:14px 0 44px}
+.drop.up{box-shadow:none;background:#fbf6ea;padding:26px 22px 20px;margin-top:14px}.drop.up:hover{background:#fff8e6}.drop.up.over{background:#ffeec2;box-shadow:0 0 0 2px var(--gold)}.drop.up .btn{min-height:54px;font-size:18px;max-width:280px}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;margin:14px 0 6px}.tools.one{grid-template-columns:minmax(0,1fr)}
 .list{width:100%;border-collapse:collapse}.list th{font-weight:500;color:var(--mute);font-size:15px;text-align:left;padding:8px 10px 8px 0}.list td{border-top:1px solid var(--line);padding:4px 10px 4px 0;overflow-wrap:anywhere}.list td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}.list td:last-child,.list th:last-child{padding-right:0;text-align:right}.list .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:44px}.list .lk{padding:6px 0}
 .dot::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--good);margin-right:8px}.dot.z::before{background:none;box-shadow:inset 0 0 0 2px var(--edge)}
@@ -146,10 +154,9 @@ input::placeholder,textarea::placeholder{color:#676c7c;opacity:1}
 dialog{border:0;border-radius:3px;padding:0;width:min(560px,94vw);max-height:92vh;color:inherit;box-shadow:0 40px 90px -30px #000b}dialog::backdrop{background:#0d1226b8}
 dialog form{padding:26px 28px}dialog h2{font-size:26px;margin-bottom:4px}.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;margin-top:16px}.ed .f{margin-bottom:12px}.ed .w{grid-column:1/-1}
 .end{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-/* กำลังทำงาน และแผ่นรับไฟล์ตอนลากเข้ามา */
-#busy,#air{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:24px}
-#busy{background:#fffffff2}#busy p{font:300 clamp(24px,3vw,34px)/1.5 var(--serif)}#busy i{display:block;width:210px;height:3px;margin:20px auto 0;background:var(--line);overflow:hidden}#busy i::after{content:"";display:block;width:40%;height:100%;background:#b9852c;animation:run 1.1s ease-in-out infinite alternate}@keyframes run{to{transform:translateX(150%)}}
-#air{background:#0d1226e8;color:#fff;pointer-events:none}#air::before{content:"";position:absolute;inset:20px;border:3px dashed var(--gold);border-radius:4px}#air p{font:300 clamp(28px,5vw,56px)/1.4 var(--serif)}
+/* กำลังทำงาน: งานที่เสร็จในพริบตาไม่ต้องขึ้นแผ่นขาว */
+#busy{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;padding:24px}
+#busy{background:#fffffff2;animation:in .18s .2s both}#busy.now{animation:none}@keyframes in{from{opacity:0}}#busy p{font:300 clamp(24px,3vw,34px)/1.5 var(--serif)}#busy i{display:block;width:210px;height:3px;margin:20px auto 0;background:var(--line);overflow:hidden}#busy i::after{content:"";display:block;width:40%;height:100%;background:#b9852c;animation:run 1.1s ease-in-out infinite alternate}@keyframes run{to{transform:translateX(150%)}}
 #toast{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:30;background:var(--deep);color:#fff;padding:13px 24px;border-radius:3px;max-width:92vw;box-shadow:0 18px 40px -16px #000}
 footer{background:var(--deep);color:#c9cddb;padding:34px max(5vw,18px);font-size:16px}footer .in{display:flex;flex-wrap:wrap;gap:8px 30px}footer a{color:#fff;padding:8px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -171,8 +178,8 @@ footer{background:var(--deep);color:#c9cddb;padding:34px max(5vw,18px);font-size
   <div class="in"><div class="col">
     <h1 tabindex="-1"><span lang="th"><span class="nw">ลากไฟล์ Excel มาวาง</span> <span class="nw">ได้เว็บให้นักเรียนดูคะแนน</span></span><span lang="en">Drop an Excel file. Get a score page for your students.</span></h1>
     <p class="lead"><span lang="th">นักเรียนใส่รหัสกับ PIN แล้วเห็นเฉพาะคะแนนของตัวเอง</span><span lang="en">Students enter their ID and PIN and see only their own scores.</span></p>
-    <label class="drop"><input type="file" class="file" multiple accept=".xlsx,.xlsm,.csv,.tsv"><svg class="xl" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 0h22l12 12v32a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="#14804a"/><path d="M26 0l12 12H30a4 4 0 0 1-4-4z" fill="#0b5c33"/><path d="M9 21h20v18H9zM9 27h20M9 33h20M19 21v18" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="btn y"><span lang="th">เลือกไฟล์ Excel</span><span lang="en">Choose Excel file</span></span>
-      <p><span lang="th">หรือลากไฟล์มาวางตรงนี้</span><span lang="en">or drop it here</span></p><p class="small"><span lang="th">.xlsx หรือ .csv หลายไฟล์พร้อมกันได้</span><span lang="en">.xlsx or .csv, several files at once is fine</span></p></label>
+    <label class="drop"><input type="file" class="file" multiple accept=".xlsx,.xlsm,.csv,.tsv"><svg class="xl" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 0h22l12 12v32a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z" fill="#14804a"/><path d="M26 0l12 12H30a4 4 0 0 1-4-4z" fill="#0b5c33"/><path d="M9 21h20v18H9zM9 27h20M9 33h20M19 21v18" fill="none" stroke="#fff" stroke-width="2"/></svg><span class="dsay"><span class="y"><span lang="th"><span class="nw">ลากไฟล์ Excel</span> <span class="nw">มาวางในกรอบนี้</span></span><span lang="en"><span class="nw">Drag your Excel file</span> <span class="nw">into this frame</span></span></span><span class="z" aria-hidden="true"><span lang="th">ปล่อยไฟล์ได้เลย</span><span lang="en">Let go to add it</span></span></span><span class="drow"><span class="dor"><span lang="th">หรือ</span><span lang="en">or</span></span><span class="btn y"><span lang="th">เลือกไฟล์ Excel</span><span lang="en">Choose Excel file</span></span></span>
+      <p class="small"><span lang="th">.xlsx หรือ .csv หลายไฟล์พร้อมกันได้</span><span lang="en">.xlsx or .csv, several files at once is fine</span></p></label>
     <p class="err" id="err1" role="alert"></p>
     <ul class="facts"><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ไม่ต้องสมัคร</span><span lang="en">No sign-up</span></li><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ไม่ต้องติด&#8288;ตั้ง</span><span lang="en">Nothing to install</span></li><li><svg class="i"><use href="#t-ok"/></svg><span lang="th">ลองฟรี 14&nbsp;วัน</span><span lang="en">Free for 14 days</span></li></ul>
     <p class="safe small"><svg class="i"><use href="#t-lock"/></svg><span lang="th">คะแนนถูกเข้า&#8288;รหัสในเครื่องนี้ก่อนส่ง เราเปิดดูไม่&#8288;ได้</span><span lang="en">Scores are encrypted on this device first. We cannot read them.</span></p>
@@ -219,7 +226,7 @@ footer{background:var(--deep);color:#c9cddb;padding:34px max(5vw,18px);font-size
     <details class="small"><summary class="lk"><span lang="th">ลิ&#8288;งก์เปิดไม่&#8288;ได้ในวันไหน ใช้ลิ&#8288;งก์สำรอง</span><span lang="en">Backup link, for a day the link does not open</span></summary><div class="row"><input type="text" id="link2" readonly data-al="ลิงก์สำรอง|Backup link"><button type="button" class="btn d s" id="copy2"><span lang="th">คัด&#8288;ลอก</span><span lang="en">Copy</span></button></div></details></div>
     <div class="qr"><div id="qr"></div><button type="button" class="lk" id="qrdl"><span lang="th">บันทึกรูป QR</span><span lang="en">Save the QR picture</span></button></div></div>
   <div class="pair">
-    <div class="box"><h3><span lang="th">คะแนนเปลี่ยน วางไฟล์ใหม่ที่นี่</span><span lang="en">Scores changed? Drop the new file here</span></h3><label class="drop up"><input type="file" class="file" multiple accept=".xlsx,.xlsm,.csv,.tsv"><span class="btn y"><span lang="th">เลือกไฟล์ Excel</span><span lang="en">Choose Excel file</span></span><p class="small"><span lang="th">ได้ดูก่อนว่าอะไรเปลี่ยน ลิ&#8288;งก์และ PIN ใช้ของเดิม</span><span lang="en">You see what changes first. The link and PINs stay the same.</span></p></label><p class="err" id="err3" role="alert"></p></div>
+    <div class="box"><h3><span lang="th">คะแนนเปลี่ยน วางไฟล์ใหม่ที่นี่</span><span lang="en">Scores changed? Drop the new file here</span></h3><label class="drop up"><input type="file" class="file" multiple accept=".xlsx,.xlsm,.csv,.tsv"><span class="dsay"><span class="y"><span lang="th"><span class="nw">ลากไฟล์ Excel ใหม่</span> <span class="nw">มาวางในกรอบนี้</span></span><span lang="en"><span class="nw">Drag the new Excel file</span> <span class="nw">into this frame</span></span></span><span class="z" aria-hidden="true"><span lang="th">ปล่อยไฟล์ได้เลย</span><span lang="en">Let go to add it</span></span></span><span class="drow"><span class="dor"><span lang="th">หรือ</span><span lang="en">or</span></span><span class="btn y"><span lang="th">เลือกไฟล์ Excel</span><span lang="en">Choose Excel file</span></span></span><p class="small"><span lang="th">ได้ดูก่อนว่าอะไรเปลี่ยน ลิ&#8288;งก์และ PIN ใช้ของเดิม</span><span lang="en">You see what changes first. The link and PINs stay the same.</span></p></label><p class="err" id="err3" role="alert"></p></div>
     <div class="box"><h3><span lang="th">ลิ&#8288;งก์ของอาจารย์</span><span lang="en">Your teacher link</span></h3><p id="ownS" style="margin:10px 0 12px"></p><button type="button" class="btn d s" id="copyOwn"><span lang="th">คัด&#8288;ลอกลิ&#8288;งก์อาจารย์</span><span lang="en">Copy teacher link</span></button><label class="ck" style="margin-top:16px"><input type="checkbox" id="keep2"><span><span lang="th">จำวิชานี้ไว้ในเครื่องนี้</span><span lang="en">Remember this subject on this device</span></span></label></div>
   </div>
   <div class="box"><h3><span lang="th">นักเรียน</span><span lang="en">Students</span><small><button type="button" class="lk" id="reload" style="padding:0;min-height:0"><span lang="th">โหลดใหม่</span><span lang="en">Refresh</span></button></small></h3>
@@ -250,7 +257,6 @@ footer{background:var(--deep);color:#c9cddb;padding:34px max(5vw,18px);font-size
 <dialog id="one" aria-labelledby="oneT"><form method="dialog" id="oneF" novalidate><h2 id="oneT"></h2><p class="mute" id="oneS"></p><div class="ed" id="ed"></div><p class="err" id="err6" role="alert"></p><div class="end"><button type="submit" class="btn b" id="oneGo" value="save"><span lang="th">บันทึกคะแนน</span><span lang="en">Save scores</span></button><button type="button" class="btn d" id="onePin"><span lang="th">ล้าง PIN</span><span lang="en">Reset PIN</span></button><button type="button" class="btn d" id="oneX"><span lang="th">ปิด</span><span lang="en">Close</span></button></div></form></dialog>
 <dialog id="ask" aria-labelledby="askT"><form method="dialog"><h2 id="askT"></h2><p id="askS" style="margin-top:8px"></p><div class="end" style="margin-top:22px"><button class="btn b" value="yes" id="askY"></button><button class="btn d" value="no" id="askN" autofocus><span lang="th">ยกเลิก</span><span lang="en">Cancel</span></button></div></form></dialog>
 <div id="busy" role="status" hidden><p><span id="busyT"></span><i></i></p></div>
-<div id="air" aria-hidden="true" hidden><p><span lang="th">ปล่อยไฟล์ตรงนี้ได้เลย</span><span lang="en">Drop the file here</span></p></div>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -3331,6 +3337,9 @@ var qrcode = function() {
     if (flag && flag.up) f.push(make('div', { className: 'yes' }, icon('t-ok'), make('div', {}, make('b', {}, say('อัปเดตแล้ว', 'Updated')), make('p', {}, say('นักเรียนเห็นคะแนนใหม่ภายในราว 1 นาที ลิงก์และ PIN ใช้ของเดิม', 'Students see the new scores within about a minute. The link and PINs are the same.')))));
     if (cur.on === false) f.push(make('div', { className: 'yes no' }, icon('t-lock'), make('div', {}, make('b', {}, cur.trial ? say('ครบช่วงทดลองแล้ว หน้านักเรียนปิดอยู่', 'The trial has ended and the student page is closed') : say('ครบกำหนดแล้ว หน้านักเรียนปิดอยู่', 'The due date has passed and the student page is closed')), make('p', {}, say('จ่ายเงินแล้วเปิดต่อทันที ลิงก์และ PIN ใช้ของเดิม', 'Pay and it opens again right away, with the same link and PINs.')))));
     $('flag').replaceChildren(...f);
+    // คอม: กลับมาหน้านี้ส่วนใหญ่เพื่ออัปเดตคะแนน กรอบวางไฟล์จึงอยู่บนสุด ยกเว้นตอนเพิ่งสร้างที่ต้องส่งลิงก์ก่อน
+    const give = $('room').querySelector('.give'), up = $('room').querySelector('.pair');
+    if (PC && !(flag && flag.new)) give.before(up); else give.after(up);
     $('roomT').textContent = cur.subject;
     title();
     $('roomS').textContent = [rooms(cur.rooms.length), people(total), say('อัปเดตล่าสุด ', 'last updated ') + ago(cur.at)].join(' · ');
@@ -3479,7 +3488,7 @@ var qrcode = function() {
     if (!$('room').hidden) drawRoom();
     if (!$('lost').hidden && why) drawLost();
   }
-  function busy(t) { $('busy').hidden = !t; if (t) $('busyT').textContent = t; document.querySelector('main').inert = !!t; }
+  function busy(t, now) { $('busy').hidden = !t; $('busy').className = now ? 'now' : ''; if (t) $('busyT').textContent = t; document.querySelector('main').inert = !!t; }
   let bye;
   function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(bye); bye = setTimeout(() => { $('toast').hidden = true; }, 5000); }
   function sure(title, text, yes, red) {
@@ -3570,12 +3579,16 @@ var qrcode = function() {
     if (d.files.length) load(d.files); else if (/\t[^]*\n/.test(d.getData('text/plain'))) table(d.getData('text/plain')); else return;
     e.preventDefault();
   });
-  let deep = 0;
-  const files = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files') && $('busy').hidden && $('lost').hidden && !document.querySelector('dialog[open]');
-  addEventListener('dragenter', e => { if (files(e)) { e.preventDefault(); deep++; $('air').hidden = false; } });
-  addEventListener('dragleave', () => { if (deep && !--deep) $('air').hidden = true; });
-  addEventListener('dragover', e => { if (files(e)) e.preventDefault(); });
-  addEventListener('drop', e => { deep = 0; $('air').hidden = true; if (files(e)) { e.preventDefault(); load(e.dataTransfer.files); } });
+  // ลากไฟล์: รับเฉพาะในกรอบ .drop ที่อื่นบนหน้าไม่รับ และกันเบราว์เซอร์เปิดไฟล์แทนหน้านี้
+  // dragleave ของชิ้นเก่ามาหลัง dragenter ของชิ้นใหม่ จึงดับเฉพาะเมื่อออกจากชิ้นล่าสุด = ออกจากหน้า (ไม่ใช้ตัวจับเวลา เครื่องช้าจะกะพริบ) · เมาส์ขยับได้ = ไม่ได้ลากไฟล์อยู่แล้ว
+  let frame = null, own = false, last;
+  const lit = z => { if (z === frame) return; if (frame) frame.classList.remove('over'); frame = z; if (z) z.classList.add('over'); };
+  const files = e => !own && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  const inside = e => { const n = e.target; return n.closest ? n.closest('.drop') : n.parentElement && n.parentElement.closest('.drop'); };
+  for (const t of ['dragenter', 'dragover']) addEventListener(t, e => { if (!files(e)) return; e.preventDefault(); last = e.target; const z = inside(e); e.dataTransfer.dropEffect = z ? 'copy' : 'none'; lit(z); });
+  addEventListener('dragleave', e => { if (e.target === last) lit(null); }); addEventListener('pointermove', () => lit(null));
+  addEventListener('drop', e => { if (!files(e)) return; e.preventDefault(); const z = inside(e); lit(null); if (z) load(e.dataTransfer.files); });
+  addEventListener('dragstart', () => { own = true; }); addEventListener('dragend', () => { own = false; });
 
   $('back').onclick = () => history.back();
   $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
@@ -3657,7 +3670,7 @@ var qrcode = function() {
     } catch (e) { return []; }
   }
   language(L);
-  if (/[?&]drop=1/.test(location.search)) { history.replaceState(null, '', location.pathname); show('start'); handed().then(f => load(f)); }
+  if (/[?&]drop=1/.test(location.search)) { history.replaceState(null, '', location.pathname); show('start'); busy(say('กำลังอ่านไฟล์', 'Reading the file'), true); handed().then(f => f.length ? load(f) : busy()); }
   else route();
 }
 </script>
