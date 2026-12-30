@@ -1,0 +1,12 @@
+// เว็บทั้งเว็บที่ baoraeng.com: ไฟล์นิ่งล้วน ไม่มีโค้ดฝั่งเซิร์ฟเวอร์ คนเข้ากี่คนก็ไม่นับโควตา
+// Cloudflare ขึ้นให้เองทุกครั้งที่ push branch website (Render ขึ้นจาก branch เดียวกันเป็นเว็บสำรอง)
+// ต้นฉบับไฟล์นี้: score-site/web-build/cloudflare/ (web.py คัดลอกมาวาง)
+// baoraeng.com/api/ /clip/ /part/ เป็นของ Worker baoraeng-score (ดู routes ในนั้น)
+{
+  "name": "baoraeng-web",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./public", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "baoraeng.com", "custom_domain": true }]
+}

@@ -1,0 +1,7 @@
+# ใช้เฉพาะ baoraeng.com (Cloudflare) เว็บสำรองบน Render ไม่อ่านไฟล์นี้
+/*
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
+# รูปแต่งหน้าของอาจารย์: แก้รูปใช้ชื่อไฟล์ใหม่เสมอ เครื่องนักเรียนจึงเก็บไว้ได้เลย
+/img/look/*
+  Cache-Control: public, max-age=31536000, immutable
