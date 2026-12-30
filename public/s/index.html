@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-f9rR4A2UPVW1iz5+dQgrwbRs5x9xWGNtMUg+/5jc7iA=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-RdP85nHA3ebuZB32frP3THL+FLjElaelfrSEHssNDcw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-vfTR0EKBmopavesAcXbHpn2HkgyZNA4YWzlqM/HPhIE=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-dwDxd7xpzFAG5W123uXFV7utArKrYmCFUVJ2mjy0qB0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -12,14 +12,13 @@
 <meta property="og:site_name" content="BaoRaeng">
 <meta property="og:title" content="ดูคะแนน">
 <meta property="og:description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
-<meta property="og:image" content="https://baoraeng.onrender.com/og.jpg?v=3">
-<link rel="preconnect" href="https://baoraeng-score.baoraeng.workers.dev" crossorigin>
+<meta property="og:image" content="https://baoraeng.com/og.jpg?v=3">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Noto+Serif+Thai:wght@300;400&display=swap" rel="stylesheet" media="print" id="fonts">
 <style>
-/* ไฟล์นี้ใช้ 2 ที่: หน้า exec?t= ของ Apps Script และ baoraeng.onrender.com/s/ (web.py สร้างให้) แก้ที่นี่ที่เดียว
+/* ไฟล์นี้ใช้ 2 ที่: หน้า exec?t= ของ Apps Script และ baoraeng.com/s/ (web.py สร้างให้) แก้ที่นี่ที่เดียว
    หน้าตาชุดเดียวกับเว็บ BaoRaeng: ผนังกรมท่ามีแดดส่อง ตัวเลขใหญ่ คอมเมนต์สีแดง */
 :root{color-scheme:light;--ink:#10131f;--soft:#555a69;--navy:#17234f;--deep:#0d1226;--red:#b1303b;--rule:#dddfe5;--tint:#f4f4f5;--serif:"Noto Serif Thai","Noto Serif",Georgia,serif;
 --on:#fff;--on2:#d5d9e6;--btn:#17234f;--bon:#fff;--link:#17234f;--paper:#fff;--field:#fff;--edge:#8b90a0;--hold:#676c7c;--out:#5d616d;--ring:#b9852c;--good:#0b6b3a;--page:#e9e6e1;--r:3px;--hw:300;
@@ -286,7 +285,7 @@ function buildResult_(header, row, maxRow, c) {
       LOOK.set('');
       name.replaceChildren(THAI[i], el('small', `แนวที่ ${i + 1} จาก ${all.length}`));
       // คอมเปิดแชตจากลิงก์นี้ไม่ได้ ให้ไปหน้าที่มี QR กับปุ่มคัดลอกแทน
-      use.href = (pc ? 'https://baoraeng.onrender.com/line/#' : 'https://line.me/R/oaMessage/%40722iomkm/?') + encodeURIComponent(`อยากใช้แนว ${THAI[i]} (${only}) กับหน้าดูคะแนนของนักเรียน\nลิงก์เว็บนักเรียน: ${demo ? '' : 'https://baoraeng.onrender.com/s/?t=' + T}`);
+      use.href = (pc ? 'https://baoraeng.com/line/#' : 'https://line.me/R/oaMessage/%40722iomkm/?') + encodeURIComponent(`อยากใช้แนว ${THAI[i]} (${only}) กับหน้าดูคะแนนของนักเรียน\nลิงก์เว็บนักเรียน: ${demo ? '' : 'https://baoraeng.com/s/?t=' + T}`);
       if (k) history.replaceState(null, '', `?t=${T}&look=${only}`);
     };
     bar.append(el('button', '‹', { type: 'button', ariaLabel: 'แนวก่อนหน้า', onclick: () => go(-1) }), name, el('button', '›', { type: 'button', ariaLabel: 'แนวถัดไป', onclick: () => go(1) }), use);
@@ -362,6 +361,7 @@ function buildResult_(header, row, maxRow, c) {
   const has = v => v !== '' && v != null;
   const API = 'https://script.google.com/macros/s/AKfycbzxnl1oKWQaAu2I0sXpSl0ldWbvndXlJnNcmoyVdc5qgnX_VNiyrHi9030l70emcfhI/exec';
   const EDGE = 'https://baoraeng-score.baoraeng.workers.dev'; // ทางด่วนบน Cloudflare; ว่าง = ปิด (web.py ใส่ในกฎความปลอดภัยของหน้าให้เอง)
+  const LANE = EDGE && location.hostname === 'baoraeng.com' ? '/api/' : EDGE; // ที่ baoraeng.com ทางด่วนอยู่ใต้ชื่อเดียวกับหน้า (เส้นทางใน edge/wrangler.jsonc)
   const T = window.TEACHER || '';
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const store = {
@@ -446,7 +446,7 @@ function buildResult_(header, row, maxRow, c) {
     for (let tried = false, more = 3; ; ) {
       const at = touched = Date.now();
       try {
-        const r = await post(EDGE, { ...q, fn, t: T, w: 1 }, ms);
+        const r = await post(LANE, { ...q, fn, t: T, w: 1 }, ms);
         if (r && r.wait) { if (more--) continue; return null; } // ชีตตอบช้า ทางด่วนกำลังรอให้อยู่ (ตอบทุก 5 วินาที) ถามต่อเร็วกว่าไปเริ่มใหม่ทาง Google
         if (r && r.hot) hotAt = at;
         if (r && !r.nope) return r;
