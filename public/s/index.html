@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-rVCT2M6k2Vj/1he7mE46iZfKhYdiI6UJ9fE6XqGPFCQ=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-dwDxd7xpzFAG5W123uXFV7utArKrYmCFUVJ2mjy0qB0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-R2RZz2KWakwzu5NsJjCW8/BwqDVjOEyBIJNXAgU/mE8=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-dwDxd7xpzFAG5W123uXFV7utArKrYmCFUVJ2mjy0qB0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -286,7 +286,7 @@ function buildResult_(header, row, maxRow, c) {
       name.replaceChildren(THAI[i], el('small', `ธีมที่ ${i + 1} จาก ${all.length}`));
       // คอมเปิดแชตจากลิงก์นี้ไม่ได้ ให้ไปหน้าที่มี QR กับปุ่มคัดลอกแทน
       use.href = (pc ? 'https://baoraeng.com/line/#' : 'https://line.me/R/oaMessage/%40722iomkm/?') + encodeURIComponent(`อยากใช้ธีม ${THAI[i]} (${only}) กับหน้าดูคะแนนของนักเรียน\nลิงก์เว็บนักเรียน: ${demo ? '' : 'https://baoraeng.com/s/?t=' + T}`);
-      if (k) history.replaceState(null, '', `?t=${T}&look=${only}`);
+      if (k) history.replaceState(null, '', `?t=${T}&look=${only}${location.hash}`);
     };
     bar.append(el('button', '‹', { type: 'button', ariaLabel: 'ธีมก่อนหน้า', onclick: () => go(-1) }), name, el('button', '›', { type: 'button', ariaLabel: 'ธีมถัดไป', onclick: () => go(1) }), use);
     document.body.append(bar);
