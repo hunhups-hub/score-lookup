@@ -2,7 +2,13 @@
   "name": "baoraeng-score",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "workers_dev": true, // ชื่อเดิมต้องใช้ได้ตลอด: ตัวเชื่อมในชีตดึงกุญแจจากชื่อนี้ และหน้าสำรองบน Render ใช้ทางด่วนผ่านชื่อนี้
+  // ชื่อเว็บ baoraeng.com เป็นของ Worker baoraeng-web (branch website) เฉพาะ 3 ทางนี้มาที่นี่
+  "routes": [
+    { "pattern": "baoraeng.com/api/*", "zone_name": "baoraeng.com" },
+    { "pattern": "baoraeng.com/clip/*", "zone_name": "baoraeng.com" },
+    { "pattern": "baoraeng.com/part/*", "zone_name": "baoraeng.com" }
+  ],
   "preview_urls": false, // ไม่ให้เปิดรุ่นเก่าผ่านลิงก์อื่นได้
   // ไฟล์นิ่ง: คลิปสอนของเว็บ (ตัดเป็นท่อน) และหน้านักเรียนสำรอง ส่งได้ไม่จำกัด ไม่นับโควตาคำขอต่อวัน
   "build": { "command": "node build.mjs" },

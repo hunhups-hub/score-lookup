@@ -51,8 +51,9 @@ async function post(url, body, ms, stop = new AbortController()) {
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), path = url.pathname, from = req.headers.get('origin');
-    // หน้านักเรียนมี 2 ที่: เว็บหลัก และตัวสำรองที่อยู่ที่นี่เอง (/s/)
+    const url = new URL(req.url), from = req.headers.get('origin');
+    const path = url.pathname.replace(/^\/api\//, '/'); // baoraeng.com/api/ มาที่นี่ ส่วนที่เหลือของชื่อนั้นเป็นของเว็บ (ดู routes ใน wrangler.jsonc)
+    // หน้านักเรียนมี 3 ที่: baoraeng.com (ชื่อเดียวกับทางด่วน), ตัวสำรองบน Render (env.ORIGIN) และตัวที่อยู่ที่นี่เอง (/s/)
     const head = { 'access-control-allow-origin': from === url.origin ? from : env.ORIGIN, 'vary': 'origin', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff' };
     const say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: head });
     try {
