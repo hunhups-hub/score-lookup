@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-vfTR0EKBmopavesAcXbHpn2HkgyZNA4YWzlqM/HPhIE=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-dwDxd7xpzFAG5W123uXFV7utArKrYmCFUVJ2mjy0qB0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7b01KcaV5zjcLLl1XgS2vpUvqBtf/szLEtvLv5Zqhtk=' 'sha256-rVCT2M6k2Vj/1he7mE46iZfKhYdiI6UJ9fE6XqGPFCQ=' 'sha256-HDnjhRM06g8WDVpAprpmIctMtgFJ9QZop23k5CUvISE=' 'sha256-dwDxd7xpzFAG5W123uXFV7utArKrYmCFUVJ2mjy0qB0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://baoraeng-score.baoraeng.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดูคะแนน</title>
 <meta name="description" content="ใส่รหัสนักเรียนและ PIN เพื่อดูคะแนนของตัวเอง">
@@ -271,24 +271,24 @@ function buildResult_(header, row, maxRow, c) {
       LOOK.head();
     }
   };
-  // แถบลองแนว: กดดูแนวถัดไปได้โดยไม่ต้องเข้าใหม่ และส่งชื่อแนวมาทาง LINE นักเรียนที่เปิดลิงก์ปกติไม่เห็นแถบนี้
+  // แถบลองธีม: กดดูธีมถัดไปได้โดยไม่ต้องเข้าใหม่ และส่งชื่อธีมมาทาง LINE นักเรียนที่เปิดลิงก์ปกติไม่เห็นแถบนี้
   // ชื่อเรียงตาม LOOKS (หน้า /#look ของเว็บใช้ชื่อเดียวกัน)
   const THAI = 'สวนใบไม้ กระดานดำ อวกาศ ซากุระ ลายไทย เกมพิกเซล ใต้ทะเล ภูเขาหมอก ทะเลยามเย็น เมืองกลางคืน โคมลอย ห้องสมุด สมุดโน้ต ห้องแล็บ เรขาคณิต แผงวงจร ดนตรี สนามกีฬา สีน้ำ พู่กันจีน คลื่นญี่ปุ่น เรโทร อาร์ตเดโค แมวเหมียว แผนที่โบราณ'.split(' ');
   if (only) document.addEventListener('DOMContentLoaded', () => {
     const all = Object.keys(LOOKS), T = window.TEACHER, demo = T === 'k42be50', at = id => document.getElementById(id);
     const el = (tag, text, o) => Object.assign(document.createElement(tag), { textContent: text }, o);
     const pc = !/Android|iPhone|iPad|iPod|Mobile|\bLine\//i.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    const bar = el('div', '', { className: 'try' }), name = el('b', ''), use = el('a', 'ใช้แนวนี้', { target: '_blank', rel: 'noopener' });
+    const bar = el('div', '', { className: 'try' }), name = el('b', ''), use = el('a', 'ใช้ธีมนี้', { target: '_blank', rel: 'noopener' });
     const go = k => {
       const i = (all.indexOf(only) + k + all.length) % all.length;
       only = all[i];
       LOOK.set('');
-      name.replaceChildren(THAI[i], el('small', `แนวที่ ${i + 1} จาก ${all.length}`));
+      name.replaceChildren(THAI[i], el('small', `ธีมที่ ${i + 1} จาก ${all.length}`));
       // คอมเปิดแชตจากลิงก์นี้ไม่ได้ ให้ไปหน้าที่มี QR กับปุ่มคัดลอกแทน
-      use.href = (pc ? 'https://baoraeng.com/line/#' : 'https://line.me/R/oaMessage/%40722iomkm/?') + encodeURIComponent(`อยากใช้แนว ${THAI[i]} (${only}) กับหน้าดูคะแนนของนักเรียน\nลิงก์เว็บนักเรียน: ${demo ? '' : 'https://baoraeng.com/s/?t=' + T}`);
+      use.href = (pc ? 'https://baoraeng.com/line/#' : 'https://line.me/R/oaMessage/%40722iomkm/?') + encodeURIComponent(`อยากใช้ธีม ${THAI[i]} (${only}) กับหน้าดูคะแนนของนักเรียน\nลิงก์เว็บนักเรียน: ${demo ? '' : 'https://baoraeng.com/s/?t=' + T}`);
       if (k) history.replaceState(null, '', `?t=${T}&look=${only}`);
     };
-    bar.append(el('button', '‹', { type: 'button', ariaLabel: 'แนวก่อนหน้า', onclick: () => go(-1) }), name, el('button', '›', { type: 'button', ariaLabel: 'แนวถัดไป', onclick: () => go(1) }), use);
+    bar.append(el('button', '‹', { type: 'button', ariaLabel: 'ธีมก่อนหน้า', onclick: () => go(-1) }), name, el('button', '›', { type: 'button', ariaLabel: 'ธีมถัดไป', onclick: () => go(1) }), use);
     document.body.append(bar);
     document.querySelector('main').style.paddingBottom = '110px';
     go(0);
